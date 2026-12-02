@@ -1,0 +1,37 @@
+# Production stack from the images GitHub Actions publishes to GHCR.
+#   OWNER=<github-owner> TAG=<version> docker compose -f infrastructure/compose.prod.yaml --env-file .env up -d
+# Put TLS in front (a reverse proxy or load balancer) and set COOKIE_SECURE=true.
+name: hireflow-prod
+services:
+  mongo:
+    image: mongo:7.0
+    restart: always
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 10
+
+  api:
+    image: ghcr.io/${OWNER:?set OWNER}/hireflow-ats-api:${TAG:-latest}
+    restart: always
+    depends_on:
+      mongo: { condition: service_healthy }
+    env_file: [../.env]
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/hireflow}
+      TRUST_PROXY: 1
+    volumes: [resume-storage:/data/storage]
+
+  web:
+    image: ghcr.io/${OWNER:?set OWNER}/hireflow-ats-web:${TAG:-latest}
+    restart: always
+    depends_on: [api]
+    environment:
+      API_UPSTREAM: http://api:4000
+    ports: ["${WEB_PORT:-8080}:8080"]
+
+volumes:
+  mongo-data:
+  resume-storage:

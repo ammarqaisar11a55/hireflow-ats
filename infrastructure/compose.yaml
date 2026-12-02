@@ -1,0 +1,57 @@
+# Local full stack built from source: MongoDB, Mailpit (SMTP sink), API and web.
+#   docker compose -f infrastructure/compose.yaml up --build
+#   docker compose -f infrastructure/compose.yaml run --rm api node dist/scripts/seed.js --reset
+# Web: http://localhost:8080   API docs: http://localhost:4000/api/v1/docs   Mail: http://localhost:8025
+name: hireflow
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+    ports: ["27017:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports: ["8025:8025", "1025:1025"]
+
+  api:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/hireflow
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      FILE_URL_SECRET: ${FILE_URL_SECRET:?set FILE_URL_SECRET in .env}
+      CORS_ORIGINS: http://localhost:8080
+      WEB_APP_URL: http://localhost:8080
+      PUBLIC_API_URL: http://localhost:8080
+      TRUST_PROXY: 1
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      ALLOW_DEMO_SEED: "true"
+    volumes: [resume-storage:/data/storage]
+    ports: ["4000:4000"]
+
+  web:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/web.Dockerfile
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_UPSTREAM: http://api:4000
+    ports: ["8080:8080"]
+
+volumes:
+  mongo-data:
+  resume-storage:

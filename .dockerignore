@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/storage
+.git
+.env
+.env.*
+!.env.example
+apps/android
+tools/ux-ui-kit
+.agents
+.claude
+.hallmark
+docs
