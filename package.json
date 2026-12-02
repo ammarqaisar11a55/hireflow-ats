@@ -1,0 +1,20 @@
+{
+  "name": "hireflow-ats",
+  "private": true,
+  "description": "A full-stack recruitment and applicant tracking system featuring a React web application, native Android application, centralized Node.js backend and GitHub Actions CI/CD.",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "seed": "pnpm --filter api seed",
+    "sloplint": "node .agents/skills/hallmark/scripts/sloplint.mjs apps/web/src --scope app"
+  }
+}
