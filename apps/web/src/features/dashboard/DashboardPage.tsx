@@ -47,10 +47,13 @@ export function DashboardPage() {
           {(o) => (
             <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-rule rounded-[var(--radius-card)] overflow-hidden" style={{ boxShadow: 'var(--edge-stock)' }}>
               {FIGURES.map((f) => (
-                <Link key={f.key} to={f.to} className="bg-cotton px-4 py-3.5 grid gap-1 no-underline hover:bg-paper transition-colors">
-                  <dt className="text-sm muted">{f.label}</dt>
+                <div key={f.key} className="relative bg-cotton px-4 py-3.5 grid gap-1 hover:bg-paper transition-colors">
+                  <dt className="text-sm muted">
+                    {/* The link covers the whole tile; the list keeps dt and dd as direct pairs. */}
+                    <Link to={f.to} className="no-underline after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[var(--color-focus)]">{f.label}</Link>
+                  </dt>
                   <dd className="fig text-3xl leading-none text-ink">{o[f.key] as number}</dd>
-                </Link>
+                </div>
               ))}
             </dl>
           )}

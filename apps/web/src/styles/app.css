@@ -182,10 +182,11 @@ button.chip { cursor: pointer; }
 button.chip:focus-visible { outline: var(--ring-width) solid var(--color-focus); outline-offset: var(--ring-offset); }
 
 .stamp {
-  display: inline-block; padding: var(--space-3xs) var(--space-xs); border: var(--stamp-border) solid currentColor; border-radius: var(--radius-sm);
+  position: relative; display: inline-block; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-sm);
   color: var(--color-paid); font-weight: 600; font-size: var(--text-sm); transform: rotate(-4deg);
-  filter: url(#press); opacity: 0.92;
 }
+/* Only the frame is pressed unevenly into the stock; the word stays solid so it keeps AA contrast. */
+.stamp::before { content: ""; position: absolute; inset: 0; border: var(--stamp-border) solid currentColor; border-radius: inherit; filter: url(#press); pointer-events: none; }
 
 /* ---------- tables ---------- */
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
