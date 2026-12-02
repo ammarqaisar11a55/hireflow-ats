@@ -49,3 +49,6 @@ Thumbs.db
 .claude/skills/
 .hallmark/renders/
 .hallmark/salt
+.claude/launch.json
+tools/ux-ui-kit/
+.ds-receipts/
