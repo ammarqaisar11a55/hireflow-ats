@@ -28,7 +28,7 @@ export function LandingPage() {
         <div className="wrap">
           <Wordmark />
           <nav aria-label="Account">
-            <Link to="/register" className="land-text-link land-link land-btn--sm">Create a candidate account</Link>
+            <Link to="/register" className="land-text-link land-link">Create a candidate account</Link>
             <Link to="/login" className="land-btn land-btn--card land-btn--sm">Sign in</Link>
           </nav>
         </div>

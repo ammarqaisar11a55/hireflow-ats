@@ -29,8 +29,10 @@
   /* nav */
   .land-nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(var(--blur-nav)); border-bottom: 1px solid var(--color-rule); }
   .land-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
-  .land-nav nav { display: flex; align-items: center; gap: var(--space-xs); }
+  .land-nav nav { display: flex; align-items: center; gap: var(--space-md); }
   .land-nav .land-link { display: none; }
+  /* The text link sits on the button's centre line, at the button's text size, with a full-height hit area. */
+  .land-nav .land-link { align-items: center; min-height: var(--control-h-touch); padding-inline: var(--space-2xs); font-size: var(--text-sm); }
 
   /* buttons, eight states, marketing size */
   .land-btn {
