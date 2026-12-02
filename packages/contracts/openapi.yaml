@@ -1,0 +1,746 @@
+openapi: 3.1.0
+info:
+  title: HireFlow ATS API
+  version: 1.0.0
+  summary: The single REST API shared by the HireFlow web and Android applications.
+  description: |
+    One backend, one MongoDB database, two clients. Every recruitment record (users, organizations,
+    candidate profiles, vacancies, applications, résumés, interviews, evaluations, notifications,
+    analytics and audit records) is read and written through this API.
+
+    **Conventions**
+    - Successful responses: `{ "data": ... }`; paginated lists add `meta` `{ page, pageSize, total, totalPages }`.
+    - Errors: `{ "error": { "code", "message", "details?" } }` with a meaningful HTTP status.
+    - Access tokens are short-lived JWTs sent as `Authorization: Bearer <token>`.
+    - Web refresh sessions live in an HttpOnly `hf_refresh` cookie (path `/api/v1/auth`).
+      Android clients send `X-Client-Type: android` and receive the refresh token in the body,
+      which they keep in Android Keystore-backed storage.
+    - Refresh tokens rotate on every use; reusing a rotated token revokes the whole session family.
+    - All timestamps are ISO 8601 in UTC. Organizations carry an IANA timezone for display.
+    - Skill-matching scores are decision support only; no endpoint changes status based on a score.
+servers:
+  - url: http://localhost:4000/api/v1
+tags:
+  - { name: Auth }
+  - { name: Users }
+  - { name: Organization }
+  - { name: Jobs }
+  - { name: Applications }
+  - { name: Candidates }
+  - { name: Resumes }
+  - { name: Interviews }
+  - { name: Evaluations }
+  - { name: Analytics }
+  - { name: Notifications }
+  - { name: Audit }
+  - { name: System }
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [System]
+      operationId: health
+      security: []
+      summary: Liveness and database connectivity
+      responses:
+        '200': { description: Healthy, content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } } }
+        '503': { description: Database unavailable }
+  /events/stream:
+    get:
+      tags: [System]
+      operationId: changeStream
+      summary: Server-Sent Events change feed
+      description: Emits `change` events `{ type, resource, resourceId, organizationId, at }` for records the caller may see. Clients refetch via REST. Heartbeat comment every 25 s.
+      responses:
+        '200': { description: text/event-stream, content: { text/event-stream: { schema: { type: string } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /files/{token}:
+    get:
+      tags: [System]
+      operationId: downloadSignedFile
+      security: []
+      summary: Download a privately stored file through a short-lived signed link
+      parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: File bytes, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        '403': { description: Link invalid or expired }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      security: []
+      summary: Register a candidate account (staff join by invitation only)
+      parameters: [{ $ref: '#/components/parameters/ClientType' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RegisterRequest' } } } }
+      responses:
+        '201': { description: Registered and signed in, content: { application/json: { schema: { $ref: '#/components/schemas/SessionEnvelope' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      security: []
+      parameters: [{ $ref: '#/components/parameters/ClientType' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
+      responses:
+        '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/SessionEnvelope' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Account deactivated }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refresh
+      security: []
+      summary: Rotate the refresh session and issue a new access token
+      parameters: [{ $ref: '#/components/parameters/ClientType' }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { refreshToken: { type: string, description: Android only; web uses the cookie } } } } } }
+      responses:
+        '200': { description: New session, content: { application/json: { schema: { $ref: '#/components/schemas/SessionEnvelope' } } } }
+        '401': { description: Session invalid, expired or reused (`SESSION_REUSED`) }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { refreshToken: { type: string } } } } } }
+      responses:
+        '204': { description: Session revoked }
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      operationId: forgotPassword
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } } }
+      responses:
+        '202': { description: Same response whether or not the account exists }
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token, password], properties: { token: { type: string }, password: { $ref: '#/components/schemas/Password' } } } } } }
+      responses:
+        '200': { description: Password changed; all sessions revoked }
+        '400': { description: Token invalid or expired }
+  /auth/verify-email:
+    post:
+      tags: [Auth]
+      operationId: verifyEmail
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
+      responses:
+        '200': { description: Verified }
+        '400': { description: Token invalid or expired }
+  /auth/resend-verification:
+    post:
+      tags: [Auth]
+      operationId: resendVerification
+      responses:
+        '202': { description: Sent if the account is unverified }
+  /auth/accept-invitation:
+    post:
+      tags: [Auth]
+      operationId: acceptInvitation
+      security: []
+      parameters: [{ $ref: '#/components/parameters/ClientType' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token, password], properties: { token: { type: string }, name: { type: string }, password: { $ref: '#/components/schemas/Password' } } } } } }
+      responses:
+        '201': { description: Staff account created and signed in, content: { application/json: { schema: { $ref: '#/components/schemas/SessionEnvelope' } } } }
+  /auth/change-password:
+    post:
+      tags: [Auth]
+      operationId: changePassword
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [currentPassword, newPassword], properties: { currentPassword: { type: string }, newPassword: { $ref: '#/components/schemas/Password' } } } } } }
+      responses:
+        '200': { description: Changed; other sessions revoked }
+
+  /users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: Staff in the caller's organization (staff only)
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - { name: role, in: query, schema: { $ref: '#/components/schemas/Role' } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: includeInactive, in: query, schema: { type: string, enum: ['true', 'false'] } }
+      responses:
+        '200': { description: Users, content: { application/json: { schema: { $ref: '#/components/schemas/UserPage' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/me:
+    get:
+      tags: [Users]
+      operationId: getMe
+      responses:
+        '200': { description: Current user with organization and home route, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Me' } } } } } }
+  /users/invitations:
+    post:
+      tags: [Users]
+      operationId: inviteStaff
+      summary: Invite a staff member (HR admin only)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, name, role], properties: { email: { type: string, format: email }, name: { type: string }, role: { type: string, enum: [HR_ADMIN, RECRUITER, HIRING_MANAGER] }, title: { type: string } } } } } }
+      responses:
+        '201': { description: Invitation emailed }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /users/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Users]
+      operationId: getUser
+      responses:
+        '200': { description: User, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/User' } } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Users]
+      operationId: updateUser
+      summary: Self-service name/title; HR admins may change role or deactivate
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name: { type: string }, title: { type: string }, role: { type: string, enum: [HR_ADMIN, RECRUITER, HIRING_MANAGER] }, isActive: { type: boolean } } } } } }
+      responses:
+        '200': { description: Updated }
+        '409': { description: Cannot change own role or deactivate self }
+
+  /organization:
+    get:
+      tags: [Organization]
+      operationId: getOrganization
+      responses:
+        '200': { description: Organization, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Organization' } } } } } }
+    patch:
+      tags: [Organization]
+      operationId: updateOrganization
+      summary: Name, IANA timezone, blind screening (HR admin only)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name: { type: string }, timezone: { type: string, example: Asia/Karachi }, settings: { type: object, properties: { blindScreening: { type: boolean }, allowEvaluationVisibilityBeforeSubmit: { type: boolean } } } } } } } }
+      responses:
+        '200': { description: Updated }
+
+  /jobs:
+    get:
+      tags: [Jobs]
+      operationId: listJobs
+      summary: Staff see their organization's vacancies (hiring managers only assigned ones); candidates see open vacancies
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/JobStatus' } }
+        - { name: employmentType, in: query, schema: { $ref: '#/components/schemas/EmploymentType' } }
+        - { name: workplaceType, in: query, schema: { type: string, enum: [ONSITE, HYBRID, REMOTE] } }
+        - { name: location, in: query, schema: { type: string } }
+        - { name: department, in: query, schema: { type: string } }
+        - { name: assignedToMe, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, deadline, title] } }
+      responses:
+        '200': { description: Vacancies, content: { application/json: { schema: { $ref: '#/components/schemas/JobPage' } } } }
+    post:
+      tags: [Jobs]
+      operationId: createJob
+      summary: Create a draft vacancy (HR admin, recruiter)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/JobInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Job' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /jobs/departments:
+    get:
+      tags: [Jobs]
+      operationId: listDepartments
+      responses:
+        '200': { description: Distinct department names }
+  /jobs/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      responses:
+        '200': { description: Vacancy, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Job' } } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Jobs]
+      operationId: updateJob
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/JobInput' } } } }
+      responses:
+        '200': { description: Updated }
+        '409': { description: Archived vacancies cannot be edited }
+    delete:
+      tags: [Jobs]
+      operationId: deleteJob
+      summary: Deletes an unused draft; otherwise archives to preserve records
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { deleted: { type: boolean }, archived: { type: boolean } } } } } } } }
+  /jobs/{id}/publish:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Jobs], operationId: publishJob, responses: { '200': { description: Published }, '409': { description: Invalid transition } } }
+  /jobs/{id}/unpublish:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Jobs], operationId: unpublishJob, responses: { '200': { description: Unpublished } } }
+  /jobs/{id}/archive:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Jobs], operationId: archiveJob, responses: { '200': { description: Archived } } }
+
+  /applications:
+    get:
+      tags: [Applications]
+      operationId: listApplications
+      summary: Staff see scoped applications (blind fields removed where applicable); candidates see their own
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 20 } }
+        - { name: jobId, in: query, schema: { type: string } }
+        - { name: candidateId, in: query, schema: { type: string } }
+        - { name: status, in: query, description: One status or a comma-separated list, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, oldest, match, updated] } }
+      responses:
+        '200': { description: Applications, content: { application/json: { schema: { $ref: '#/components/schemas/ApplicationPage' } } } }
+    post:
+      tags: [Applications]
+      operationId: createApplication
+      summary: Apply for a published vacancy (candidate, verified email)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ApplicationInput' } } } }
+      responses:
+        '201': { description: Submitted, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/ApplicationDetail' } } } } } }
+        '403': { description: '`EMAIL_NOT_VERIFIED`' }
+        '409': { description: '`DUPLICATE_APPLICATION` or `DEADLINE_PASSED`' }
+  /applications/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Applications]
+      operationId: getApplication
+      responses:
+        '200': { description: Detail (shape depends on role), content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/ApplicationDetail' } } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /applications/{id}/status:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Applications]
+      operationId: changeApplicationStatus
+      summary: Move an application through the pipeline (explicit human action)
+      description: Transitions are validated server-side. OFFERED, HIRED and REJECTED record a decision with optional justification and an audit entry. Send `expectedVersion` to reject stale updates.
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { $ref: '#/components/schemas/ApplicationStatus' }, reason: { type: string, maxLength: 2000 }, expectedVersion: { type: integer } } } } } }
+      responses:
+        '200': { description: Updated }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: '`INVALID_TRANSITION`, `STALE_VERSION` or `INTERVIEW_REQUIRED`' }
+  /applications/{id}/withdraw:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Applications]
+      operationId: withdrawApplication
+      requestBody: { content: { application/json: { schema: { type: object, properties: { reason: { type: string } } } } } }
+      responses: { '200': { description: Withdrawn }, '409': { description: No longer withdrawable } }
+  /applications/{id}/reveal-identity:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Applications]
+      operationId: revealIdentity
+      summary: Authorised identity reveal during blind screening (audited)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string, minLength: 5 } } } } } }
+      responses: { '200': { description: Revealed }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /applications/{id}/screening/recompute:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Applications], operationId: recomputeScreening, summary: Recalculate the explainable match from the current profile, responses: { '200': { description: Recomputed } } }
+
+  /candidates:
+    get:
+      tags: [Candidates]
+      operationId: listCandidates
+      summary: Candidates who applied to vacancies the caller can access
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: skill, in: query, schema: { type: string } }
+        - { name: jobId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ApplicationStatus' } }
+      responses:
+        '200': { description: Candidates, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Candidate' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } } }
+  /candidates/me:
+    get:
+      tags: [Candidates]
+      operationId: getMyProfile
+      responses: { '200': { description: Own profile with résumé and completeness, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Candidate' } } } } } } }
+    patch:
+      tags: [Candidates]
+      operationId: updateMyProfile
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProfileInput' } } } }
+      responses: { '200': { description: Updated profile } }
+    delete:
+      tags: [Candidates]
+      operationId: deleteMyAccount
+      summary: Erase résumés and profile data and close the account
+      responses: { '204': { description: Deleted } }
+  /candidates/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Candidates]
+      operationId: getCandidate
+      responses: { '200': { description: Candidate with applications and interviews (identity hidden while blind) }, '404': { $ref: '#/components/responses/NotFound' } }
+    patch:
+      tags: [Candidates]
+      operationId: updateCandidate
+      summary: Candidates update their own profile
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProfileInput' } } } }
+      responses: { '200': { description: Updated }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /candidates/{id}/resume:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Candidates]
+      operationId: getCandidateResume
+      responses: { '200': { description: Résumé summary with a signed download link }, '403': { description: '`BLIND_SCREENING`' } }
+
+  /resumes/upload:
+    post:
+      tags: [Resumes]
+      operationId: uploadResume
+      summary: Upload a PDF or DOCX (max 5 MB); parsed data is returned for review
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary }, makeDefault: { type: string, enum: ['true', 'false'] } } }
+      responses:
+        '201': { description: Stored and parsed, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Resume' } } } } } }
+        '413': { description: Too large }
+        '415': { description: Not a real PDF or DOCX }
+  /resumes/mine:
+    get: { tags: [Resumes], operationId: listMyResumes, responses: { '200': { description: Own résumés } } }
+  /resumes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Resumes], operationId: getResume, responses: { '200': { description: Metadata and parsed data } } }
+    delete: { tags: [Resumes], operationId: deleteResume, responses: { '204': { description: Deleted }, '409': { description: '`RESUME_IN_USE`' } } }
+  /resumes/{id}/download:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Resumes]
+      operationId: getResumeDownloadUrl
+      responses: { '200': { description: Short-lived signed URL, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { url: { type: string }, expiresIn: { type: integer }, filename: { type: string } } } } } } } } }
+
+  /interviews:
+    get:
+      tags: [Interviews]
+      operationId: listInterviews
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { name: pageSize, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: applicationId, in: query, schema: { type: string } }
+        - { name: jobId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [SCHEDULED, COMPLETED, CANCELLED, NO_SHOW] } }
+        - { name: mine, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses: { '200': { description: Interviews, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Interview' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } } } }
+    post:
+      tags: [Interviews]
+      operationId: scheduleInterview
+      summary: Schedule an interview round; moves the application to Interview scheduled
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/InterviewInput' } } } }
+      responses: { '201': { description: Scheduled }, '409': { description: '`SCHEDULE_CONFLICT` or `INVALID_STAGE`' } }
+  /interviews/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Interviews], operationId: getInterview, responses: { '200': { description: Interview with rubric and questions } } }
+    patch:
+      tags: [Interviews]
+      operationId: updateInterview
+      summary: Reschedule, reassign, complete, mark no-show or cancel
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { scheduledAt: { type: string, format: date-time }, duration: { type: integer }, interviewers: { type: array, items: { type: string } }, status: { type: string, enum: [SCHEDULED, COMPLETED, CANCELLED, NO_SHOW] }, reason: { type: string }, notes: { type: string }, location: { type: string }, meetingUrl: { type: string } } } } } }
+      responses: { '200': { description: Updated } }
+    delete: { tags: [Interviews], operationId: cancelInterview, summary: Cancels (records are never hard-deleted), responses: { '200': { description: Cancelled } } }
+
+  /evaluations:
+    get:
+      tags: [Evaluations]
+      operationId: listEvaluations
+      summary: Evaluations grouped by interview; colleagues' ratings stay hidden until the caller submits their own
+      parameters:
+        - { name: interviewId, in: query, schema: { type: string } }
+        - { name: applicationId, in: query, schema: { type: string } }
+      responses: { '200': { description: Grouped evaluations } }
+    post:
+      tags: [Evaluations]
+      operationId: createEvaluation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EvaluationInput' } } } }
+      responses: { '201': { description: Saved }, '422': { description: '`INCOMPLETE_EVALUATION` or `EVIDENCE_REQUIRED`' } }
+  /evaluations/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Evaluations], operationId: getEvaluation, responses: { '200': { description: Evaluation } } }
+    patch:
+      tags: [Evaluations]
+      operationId: updateEvaluation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EvaluationInput' } } } }
+      responses: { '200': { description: Saved }, '409': { description: '`EVALUATION_LOCKED` after submission' } }
+
+  /analytics/overview:
+    get: { tags: [Analytics], operationId: analyticsOverview, parameters: [{ name: jobId, in: query, schema: { type: string } }], responses: { '200': { description: Headline counts computed from records } } }
+  /analytics/recruitment-pipeline:
+    get: { tags: [Analytics], operationId: analyticsPipeline, parameters: [{ name: jobId, in: query, schema: { type: string } }], responses: { '200': { description: Count and share per stage } } }
+  /analytics/jobs:
+    get: { tags: [Analytics], operationId: analyticsJobs, responses: { '200': { description: Per-vacancy progress } } }
+  /analytics/hiring:
+    get: { tags: [Analytics], operationId: analyticsHiring, parameters: [{ name: jobId, in: query, schema: { type: string } }], responses: { '200': { description: Rates, time between stages, time to hire, weekly volume } } }
+  /analytics/activity:
+    get: { tags: [Analytics], operationId: analyticsActivity, responses: { '200': { description: Recent recruitment activity } } }
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }, { name: unreadOnly, in: query, schema: { type: string, enum: ['true', 'false'] } }]
+      responses: { '200': { description: Notifications with `meta.unread` } }
+  /notifications/read-all:
+    post: { tags: [Notifications], operationId: markAllNotificationsRead, responses: { '200': { description: Marked } } }
+  /notifications/{id}/read:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch: { tags: [Notifications], operationId: markNotificationRead, responses: { '200': { description: Marked } } }
+
+  /audit:
+    get:
+      tags: [Audit]
+      operationId: listAuditLogs
+      summary: Organization audit trail (HR admin only)
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { name: pageSize, in: query, schema: { type: integer, maximum: 200 } }
+        - { name: action, in: query, description: Prefix match, schema: { type: string } }
+        - { name: resourceType, in: query, schema: { type: string } }
+        - { name: resourceId, in: query, schema: { type: string } }
+        - { name: actorId, in: query, schema: { type: string } }
+      responses: { '200': { description: Audit records }, '403': { $ref: '#/components/responses/Forbidden' } }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, pattern: '^[a-f0-9]{24}$' } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    PageSize: { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    ClientType: { name: X-Client-Type, in: header, description: '`android` returns the refresh token in the body', schema: { type: string, enum: [web, android] } }
+  responses:
+    Unauthorized: { description: Missing, invalid or expired access token (`TOKEN_EXPIRED`), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Role not permitted, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Not found or outside the caller's organization, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Conflict, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    ValidationError: { description: Field validation failed, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    RateLimited: { description: Too many requests, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: {} } }
+    PageMeta: { type: object, properties: { page: { type: integer }, pageSize: { type: integer }, total: { type: integer }, totalPages: { type: integer } } }
+    Health: { type: object, properties: { status: { type: string }, database: { type: string }, uptimeSeconds: { type: integer }, version: { type: string } } }
+    Role: { type: string, enum: [HR_ADMIN, RECRUITER, HIRING_MANAGER, CANDIDATE] }
+    Password: { type: string, minLength: 10, maxLength: 128, description: At least one lowercase letter, one uppercase letter and one digit }
+    RegisterRequest: { type: object, required: [name, email, password], properties: { name: { type: string }, email: { type: string, format: email }, password: { $ref: '#/components/schemas/Password' } } }
+    LoginRequest: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string } } }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        organizationId: { type: [string, 'null'] }
+        title: { type: [string, 'null'] }
+        isVerified: { type: boolean }
+        isActive: { type: boolean }
+    Me:
+      allOf:
+        - { $ref: '#/components/schemas/User' }
+        - { type: object, properties: { organization: { oneOf: [{ $ref: '#/components/schemas/Organization' }, { type: 'null' }] }, home: { type: string } } }
+    UserPage: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/User' } }, meta: { $ref: '#/components/schemas/PageMeta' } } }
+    SessionEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            user: { $ref: '#/components/schemas/User' }
+            accessToken: { type: string }
+            accessTokenExpiresIn: { type: integer, description: Seconds }
+            refreshToken: { type: string, description: Android clients only }
+            refreshTokenExpiresAt: { type: string, format: date-time }
+    Organization:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        timezone: { type: string }
+        settings: { type: object, properties: { blindScreening: { type: boolean }, allowEvaluationVisibilityBeforeSubmit: { type: boolean } } }
+    JobStatus: { type: string, enum: [DRAFT, PUBLISHED, UNPUBLISHED, ARCHIVED] }
+    EmploymentType: { type: string, enum: [FULL_TIME, PART_TIME, CONTRACT, INTERNSHIP, TEMPORARY] }
+    EducationLevel: { type: string, enum: [NONE, HIGH_SCHOOL, DIPLOMA, BACHELOR, MASTER, DOCTORATE] }
+    JobInput:
+      type: object
+      required: [title, description, location, employmentType]
+      properties:
+        title: { type: string }
+        department: { type: string }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        requiredSkills: { type: array, items: { type: string } }
+        niceToHaveSkills: { type: array, items: { type: string } }
+        experienceRequirements: { type: object, properties: { minYears: { type: number }, description: { type: string } } }
+        educationRequirements: { type: object, properties: { minLevel: { $ref: '#/components/schemas/EducationLevel' }, fieldsOfStudy: { type: array, items: { type: string } }, description: { type: string } } }
+        location: { type: string }
+        workplaceType: { type: string, enum: [ONSITE, HYBRID, REMOTE] }
+        employmentType: { $ref: '#/components/schemas/EmploymentType' }
+        salaryRange: { type: object, properties: { min: { type: number }, max: { type: number }, currency: { type: string } } }
+        openings: { type: integer }
+        deadline: { type: [string, 'null'], format: date-time }
+        allowReapplication: { type: boolean }
+        assignedHiringManagers: { type: array, items: { type: string } }
+    Job:
+      allOf:
+        - { $ref: '#/components/schemas/JobInput' }
+        - type: object
+          properties:
+            id: { type: string }
+            organizationId: { type: string }
+            organizationName: { type: string }
+            status: { $ref: '#/components/schemas/JobStatus' }
+            isOpen: { type: boolean }
+            publishedAt: { type: [string, 'null'], format: date-time }
+            applicationCount: { type: integer }
+            pipeline: { type: object, additionalProperties: { type: integer } }
+            myApplication: { type: [object, 'null'], properties: { id: { type: string }, status: { $ref: '#/components/schemas/ApplicationStatus' } } }
+    JobPage: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Job' } }, meta: { $ref: '#/components/schemas/PageMeta' } } }
+    ApplicationStatus: { type: string, enum: [APPLIED, UNDER_REVIEW, SHORTLISTED, INTERVIEW_SCHEDULED, INTERVIEW_COMPLETED, OFFERED, HIRED, REJECTED, WITHDRAWN] }
+    ApplicationInput:
+      type: object
+      required: [jobId]
+      properties:
+        jobId: { type: string }
+        resumeId: { type: [string, 'null'] }
+        coverLetter: { type: string, maxLength: 8000 }
+        answers: { type: array, items: { type: object, properties: { question: { type: string }, answer: { type: string } } } }
+    MatchResult:
+      type: object
+      description: Explainable, deterministic match. Decision support only.
+      properties:
+        version: { type: integer }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        breakdown:
+          type: object
+          properties:
+            skills: { type: object, properties: { weight: { type: number }, score: { type: integer }, matched: { type: array, items: { type: string } }, missing: { type: array, items: { type: string } }, niceToHaveMatched: { type: array, items: { type: string } } } }
+            experience: { type: object, properties: { weight: { type: number }, score: { type: integer }, candidateYears: { type: number }, requiredYears: { type: number }, relevantRoles: { type: array, items: { type: string } } } }
+            education: { type: object, properties: { weight: { type: number }, score: { type: integer }, candidateLevel: { type: string }, requiredLevel: { type: string }, fieldMatch: { type: [boolean, 'null'] } } }
+        explanation: { type: array, items: { type: string } }
+        disclaimer: { type: string }
+    ApplicationSummary:
+      type: object
+      properties:
+        id: { type: string }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        version: { type: integer }
+        appliedAt: { type: string, format: date-time }
+        job: { type: object, properties: { id: { type: string }, title: { type: string } } }
+        candidate: { type: [object, 'null'], properties: { id: { type: string }, referenceId: { type: string }, displayName: { type: string }, name: { type: [string, 'null'] }, blind: { type: boolean } } }
+        matchScore: { type: [integer, 'null'] }
+        nextInterviewAt: { type: [string, 'null'], format: date-time }
+        blind: { type: boolean }
+    ApplicationPage: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/ApplicationSummary' } }, meta: { $ref: '#/components/schemas/PageMeta' } } }
+    ApplicationDetail:
+      allOf:
+        - { $ref: '#/components/schemas/ApplicationSummary' }
+        - type: object
+          properties:
+            statusHistory: { type: array, items: { type: object, properties: { from: { type: [string, 'null'] }, to: { type: string }, at: { type: string, format: date-time }, reason: { type: [string, 'null'] }, automatic: { type: boolean } } } }
+            screening: { $ref: '#/components/schemas/MatchResult' }
+            decision: { type: [object, 'null'], properties: { outcome: { type: string }, decidedBy: { type: string }, decidedAt: { type: string }, justification: { type: [string, 'null'] } } }
+            interviews: { type: array, items: { $ref: '#/components/schemas/Interview' } }
+            allowedTransitions: { type: array, items: { $ref: '#/components/schemas/ApplicationStatus' } }
+            canWithdraw: { type: boolean, description: Candidate view only }
+    Education: { type: object, properties: { institution: { type: string }, degree: { type: string }, fieldOfStudy: { type: string }, level: { $ref: '#/components/schemas/EducationLevel' }, startYear: { type: integer }, endYear: { type: integer } } }
+    Experience: { type: object, properties: { company: { type: string }, title: { type: string }, location: { type: string }, startDate: { type: string, format: date-time }, endDate: { type: [string, 'null'], format: date-time }, current: { type: boolean }, description: { type: string } } }
+    ProfileInput:
+      type: object
+      properties:
+        name: { type: string }
+        headline: { type: string }
+        summary: { type: string }
+        skills: { type: array, items: { type: string } }
+        education: { type: array, items: { $ref: '#/components/schemas/Education' } }
+        experience: { type: array, items: { $ref: '#/components/schemas/Experience' } }
+        contactInformation: { type: object, properties: { phone: { type: string }, location: { type: string }, linkedinUrl: { type: string }, portfolioUrl: { type: string } } }
+        resumeId: { type: [string, 'null'] }
+    Candidate:
+      type: object
+      properties:
+        id: { type: string }
+        referenceId: { type: string }
+        blind: { type: boolean }
+        displayName: { type: string }
+        name: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        headline: { type: [string, 'null'] }
+        skills: { type: array, items: { type: string } }
+        education: { type: array, items: { $ref: '#/components/schemas/Education' } }
+        experience: { type: array, items: { $ref: '#/components/schemas/Experience' } }
+        contactInformation: { type: [object, 'null'] }
+        resume: { oneOf: [{ $ref: '#/components/schemas/Resume' }, { type: 'null' }] }
+        completeness: { type: object, properties: { percent: { type: integer }, checks: { type: array, items: { type: object, properties: { key: { type: string }, label: { type: string }, done: { type: boolean } } } } } }
+    Resume:
+      type: object
+      properties:
+        id: { type: string }
+        originalFilename: { type: string }
+        mimeType: { type: string }
+        fileSize: { type: integer }
+        uploadedAt: { type: string, format: date-time }
+        parseStatus: { type: string, enum: [PARSED, FAILED] }
+        isDefault: { type: boolean }
+        parsedData:
+          type: object
+          description: Only what was found in the document; never inferred.
+          properties:
+            name: { type: [string, 'null'] }
+            email: { type: [string, 'null'] }
+            phone: { type: [string, 'null'] }
+            skills: { type: array, items: { type: string } }
+            education: { type: array, items: { type: object } }
+            experience: { type: array, items: { type: object } }
+            organizations: { type: array, items: { type: string } }
+            warnings: { type: array, items: { type: string } }
+    InterviewInput:
+      type: object
+      required: [applicationId, interviewers, scheduledAt, duration, interviewType]
+      properties:
+        applicationId: { type: string }
+        title: { type: string }
+        interviewers: { type: array, items: { type: string }, minItems: 1 }
+        scheduledAt: { type: string, format: date-time, description: UTC instant }
+        duration: { type: integer, minimum: 10, maximum: 480 }
+        interviewType: { type: string, enum: [PHONE_SCREEN, VIDEO, ONSITE, TECHNICAL, PANEL, HR] }
+        location: { type: string }
+        meetingUrl: { type: string }
+        notes: { type: string }
+        questions: { type: array, items: { type: string } }
+        criteria: { type: array, items: { type: object, properties: { key: { type: string }, label: { type: string }, description: { type: string } } } }
+    Interview:
+      type: object
+      properties:
+        id: { type: string }
+        applicationId: { type: string }
+        job: { type: object, properties: { id: { type: string }, title: { type: string } } }
+        round: { type: integer }
+        scheduledAt: { type: string, format: date-time }
+        duration: { type: integer }
+        interviewType: { type: string }
+        status: { type: string, enum: [SCHEDULED, COMPLETED, CANCELLED, NO_SHOW] }
+        interviewers: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
+        myEvaluationStatus: { type: [string, 'null'], enum: [DRAFT, SUBMITTED, null] }
+    EvaluationInput:
+      type: object
+      properties:
+        interviewId: { type: string }
+        scores: { type: array, items: { type: object, required: [criterionKey, score], properties: { criterionKey: { type: string }, score: { type: integer, minimum: 1, maximum: 5 }, comment: { type: string, description: Required (10+ chars) on submit } } } }
+        comments: { type: string, description: Evidence summary, required (20+ chars) on submit }
+        recommendation: { type: [string, 'null'], enum: [ADVANCE, HOLD, DO_NOT_ADVANCE, null] }
+        submit: { type: boolean }
