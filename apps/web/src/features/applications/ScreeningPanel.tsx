@@ -18,7 +18,7 @@ export function ScreeningPanel({ m, onRecompute, recomputing }: { m: MatchResult
           <p className="text-xs muted">Calculated {formatDateTime(m.computedAt, undefined, false)}, method v{m.version}</p>
         </div>
         <div className="text-right">
-          <span className="fig text-[2rem] leading-none">{m.score}</span>
+          <span className="fig text-3xl leading-none">{m.score}</span>
           <span className="block text-xs muted">of 100</span>
         </div>
       </div>
@@ -27,7 +27,7 @@ export function ScreeningPanel({ m, onRecompute, recomputing }: { m: MatchResult
           <div key={r.label} className="grid grid-cols-[96px_1fr_auto] items-center gap-3 text-sm">
             <span>{r.label}</span>
             <div className="score-bar" role="img" aria-label={`${r.label} ${r.score} percent`}><span style={{ width: `${r.score}%` }} /></div>
-            <span className="fig text-xs muted w-[84px] text-right">{r.score}% × {Math.round(r.weight * 100)}%</span>
+            <span className="fig text-xs muted w-21 text-right">{r.score}% × {Math.round(r.weight * 100)}%</span>
           </div>
         ))}
       </div>
@@ -41,7 +41,7 @@ export function ScreeningPanel({ m, onRecompute, recomputing }: { m: MatchResult
         {b.skills.niceToHaveMatched.length > 0 && <p className="text-xs muted">Also lists: {b.skills.niceToHaveMatched.join(', ')}</p>}
       </div>
       <dl className="dl">
-        <dt>Experience</dt><dd><span className="fig">{b.experience.candidateYears}</span> years listed, <span className="fig">{b.experience.requiredYears}</span> required</dd>
+        <dt>Experience</dt><dd>{b.experience.candidateYears} years listed, {b.experience.requiredYears} required</dd>
         {b.experience.relevantRoles.length > 0 && <><dt>Related roles</dt><dd>{b.experience.relevantRoles.join('; ')}</dd></>}
         <dt>Education</dt><dd>{EDUCATION_LABEL[b.education.candidateLevel]} listed, {EDUCATION_LABEL[b.education.requiredLevel].toLowerCase()} required{b.education.fieldMatch === false ? '; different field' : ''}</dd>
       </dl>

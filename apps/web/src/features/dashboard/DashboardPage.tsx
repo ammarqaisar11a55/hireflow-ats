@@ -43,13 +43,13 @@ export function DashboardPage() {
 
       <section aria-labelledby="figures" className="mb-8">
         <h2 id="figures" className="visually-hidden">Key figures</h2>
-        <QueryState query={overview} skeleton={<div className="grid grid-cols-2 md:grid-cols-4 gap-3">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-[84px]" />)}</div>}>
+        <QueryState query={overview} skeleton={<div className="grid grid-cols-2 md:grid-cols-4 gap-3">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-21" />)}</div>}>
           {(o) => (
             <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-rule rounded-[var(--radius-card)] overflow-hidden" style={{ boxShadow: 'var(--edge-stock)' }}>
               {FIGURES.map((f) => (
                 <Link key={f.key} to={f.to} className="bg-cotton px-4 py-3.5 grid gap-1 no-underline hover:bg-paper transition-colors">
                   <dt className="text-sm muted">{f.label}</dt>
-                  <dd className="fig text-[1.75rem] leading-none text-ink">{o[f.key] as number}</dd>
+                  <dd className="fig text-3xl leading-none text-ink">{o[f.key] as number}</dd>
                 </Link>
               ))}
             </dl>

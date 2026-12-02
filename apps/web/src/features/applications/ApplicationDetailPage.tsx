@@ -50,7 +50,7 @@ export function ApplicationDetailPage() {
       <PageHeader
         back={{ to: `/pipeline?jobId=${a.job.id}`, label: `${a.job.title} pipeline` }}
         title={c?.displayName ?? 'Application'}
-        description={<span className="inline-flex flex-wrap items-center gap-2"><StatusChip status={a.status} /> for <Link className="link" to={`/jobs/${a.job.id}`}>{a.job.title}</Link>, applied {formatDate(a.appliedAt, tz)}{a.attempt > 1 ? ` (attempt ${a.attempt})` : ''}</span>}
+        description={<span className="inline-flex flex-wrap items-center gap-2"><StatusChip status={a.status} /><span>for <Link className="link" to={`/jobs/${a.job.id}`}>{a.job.title}</Link>, applied {formatDate(a.appliedAt, tz)}{a.attempt > 1 ? ` (attempt ${a.attempt})` : ''}</span></span>}
         actions={
           <>
             {canSchedule && <Button icon={<CalendarPlus aria-hidden />} onClick={() => setScheduling(true)}>Schedule interview</Button>}
@@ -103,7 +103,7 @@ export function ApplicationDetailPage() {
                 {c?.experience.length ? c.experience.map((e, i) => (
                   <div key={i} className="text-sm">
                     <div className="font-medium">{e.title}</div>
-                    <div className="muted">{e.company}, <span className="fig">{formatDate(e.startDate)}</span> to <span className="fig">{e.current ? 'present' : formatDate(e.endDate)}</span></div>
+                    <div className="muted">{e.company}, {formatDate(e.startDate)} to {e.current ? 'present' : formatDate(e.endDate)}</div>
                     {e.description && <p className="pt-1 text-ink-2">{e.description}</p>}
                   </div>
                 )) : <p className="text-sm muted">None listed.</p>}
@@ -113,7 +113,7 @@ export function ApplicationDetailPage() {
                 {c?.education.length ? c.education.map((e, i) => (
                   <div key={i} className="text-sm">
                     <div className="font-medium">{e.degree || EDUCATION_LABEL[e.level]}</div>
-                    <div className="muted">{e.institution}{e.endYear ? <>, <span className="fig">{e.endYear}</span></> : null}</div>
+                    <div className="muted">{e.institution}{e.endYear ? `, ${e.endYear}` : null}</div>
                   </div>
                 )) : <p className="text-sm muted">None listed.</p>}
               </div>
@@ -159,7 +159,7 @@ export function ApplicationDetailPage() {
             <ol className="grid gap-3 border-l border-rule-2 pl-4">
               {[...a.statusHistory].reverse().map((h, i) => (
                 <li key={i} className="grid gap-0.5 text-sm relative">
-                  <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-cotton border border-ink-2" aria-hidden />
+                  <span className="absolute -left-5.25 top-1.5 w-2.5 h-2.5 rounded-full bg-cotton border border-ink-2" aria-hidden />
                   <span className="font-medium">{STATUS_LABEL[h.to]}</span>
                   <span className="text-xs muted">{formatDateTime(h.at, tz)}{h.changedBy ? `, ${h.automatic ? 'after an action by' : 'by'} ${h.changedBy.name}` : ''}</span>
                   {h.reason && <span className="text-xs text-ink-2">{h.reason}</span>}

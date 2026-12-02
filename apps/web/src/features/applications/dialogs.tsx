@@ -113,8 +113,8 @@ export function ScheduleInterviewDialog({ open, onClose, applicationId, candidat
     >
       <div className="grid md:grid-cols-2 gap-x-4 gap-y-2">
         <TextField label="Date and time" type="datetime-local" required value={v.when} error={errors.when} onChange={(e) => setV({ ...v, when: e.target.value })} />
-        <SelectField label="Duration" value={v.duration} onChange={(e) => setV({ ...v, duration: e.target.value })} options={[30, 45, 60, 90, 120].map((n) => ({ value: String(n), label: `${n} minutes` }))} />
-        <SelectField label="Interview type" value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as InterviewType })} options={Object.entries(INTERVIEW_TYPE_LABEL).map(([value, label]) => ({ value, label }))} />
+        <SelectField label="Duration" value={v.duration} onChange={(x) => setV({ ...v, duration: x })} options={[30, 45, 60, 90, 120].map((n) => ({ value: String(n), label: `${n} minutes` }))} />
+        <SelectField label="Interview type" value={v.type} onChange={(x) => setV({ ...v, type: x as InterviewType })} options={Object.entries(INTERVIEW_TYPE_LABEL).map(([value, label]) => ({ value, label }))} />
         {v.type === 'ONSITE' || v.type === 'HR' || v.type === 'PANEL' ? (
           <TextField label="Location" value={v.location} onChange={(e) => setV({ ...v, location: e.target.value })} />
         ) : (

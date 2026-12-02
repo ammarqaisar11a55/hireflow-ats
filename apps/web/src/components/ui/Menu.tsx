@@ -6,10 +6,11 @@ interface Props {
   children: (close: () => void) => ReactNode;
   align?: 'left' | 'right';
   className?: string;
+  panelClassName?: string;
 }
 
 /** Disclosure menu with outside-click and Escape dismissal and arrow-key movement. */
-export function Menu({ trigger, children, align = 'right', className }: Props) {
+export function Menu({ trigger, children, align = 'right', className, panelClassName }: Props) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -40,7 +41,7 @@ export function Menu({ trigger, children, align = 'right', className }: Props) {
     <div className={clsx('relative', className)} ref={ref}>
       {trigger({ onClick: () => setOpen((o) => !o), 'aria-expanded': open, 'aria-controls': id, 'aria-haspopup': 'menu' })}
       {open && (
-        <div id={id} role="menu" className={clsx('menu mt-1', align === 'right' ? 'right-0' : 'left-0')}>
+        <div id={id} role="menu" className={clsx('menu mt-1', align === 'right' ? 'right-0' : 'left-0', panelClassName)}>
           {children(() => setOpen(false))}
         </div>
       )}

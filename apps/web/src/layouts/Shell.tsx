@@ -5,7 +5,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu } from '@/components/ui/Menu';
 import { PressFilter } from '@/components/StatusChip';
 import { useChangeSync } from '@/hooks/useChangeSync';
-import { ROLE_LABEL, initials } from '@/lib/format';
+import { ROLE_LABEL, excerpt, initials } from '@/lib/format';
 import { qk } from '@/lib/queryKeys';
 import { getPage, post } from '@/services/api';
 import { useAuth } from '@/stores/auth';
@@ -13,12 +13,12 @@ import type { Notification } from '@/types/api';
 
 export function Wordmark() {
   return (
-    <Link to="/" className="inline-flex items-center gap-2 font-semibold text-[1.05rem] tracking-[-0.02em] no-underline" aria-label="HireFlow home">
+    <Link to="/" className="inline-flex items-center gap-2 font-semibold text-lg tracking-[-0.02em] no-underline" aria-label="HireFlow home">
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
         <rect width="32" height="32" rx="8" fill="var(--color-board)" />
         <path d="M9 8v16M9 16h9M18 8v16M23 13l-2 3 2 3" stroke="var(--color-board-type)" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      HireFlow
+      <span className="hidden min-[22.5rem]:inline">HireFlow</span>
     </Link>
   );
 }
@@ -54,15 +54,16 @@ export function NotificationBell() {
   const unread = q.data?.meta.unread ?? 0;
   return (
     <Menu
+      panelClassName="menu--sheet"
       trigger={(p) => (
         <button type="button" className="btn btn--quiet btn--icon relative" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} {...p}>
           <Bell />
-          {unread > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-cotton text-[11px] leading-[18px] fig text-center">{unread > 9 ? '9+' : unread}</span>}
+          {unread > 0 && <span className="absolute top-0.5 right-0.5 min-w-4.5 h-4.5 px-1 rounded-full bg-ink text-cotton text-xs leading-4.5 fig text-center">{unread > 9 ? '9+' : unread}</span>}
         </button>
       )}
     >
       {(close) => (
-        <div className="w-[min(340px,calc(100vw-32px))]">
+        <div>
           <div className="flex items-center justify-between px-2 py-1.5">
             <strong className="text-sm">Notifications</strong>
             {unread > 0 && (
@@ -86,7 +87,7 @@ export function NotificationBell() {
               >
                 <span className="grid gap-0.5">
                   <span className={n.isRead ? 'text-sm' : 'text-sm font-semibold'}>{n.title}</span>
-                  <span className="text-xs muted line-clamp-2">{n.message}</span>
+                  <span className="text-xs muted">{excerpt(n.message, 110)}</span>
                 </span>
               </button>
             ))

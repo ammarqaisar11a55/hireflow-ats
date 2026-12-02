@@ -15,7 +15,7 @@ export function CandidateLayout() {
   return (
     <ShellFrame>
       <header className="sticky top-0 z-[200] bg-paper/95 backdrop-blur-sm rule-b">
-        <div className="max-w-[1200px] mx-auto h-[var(--topbar-h)] flex items-center gap-2 px-4 md:px-8">
+        <div className="max-w-300 mx-auto h-[var(--topbar-h)] flex items-center gap-2 px-3 sm:px-4 md:px-8">
           <MobileNavButton open={open} onClick={() => setOpen(!open)} />
           <Wordmark />
           <nav aria-label="Main" className="hidden lg:flex items-center gap-1 ml-8">
@@ -41,7 +41,7 @@ export function CandidateLayout() {
         )}
       </header>
       <SessionBanner />
-      <main id="main" className="max-w-[1200px] mx-auto w-full px-4 md:px-8 py-6 md:py-10">
+      <main id="main" className="max-w-300 mx-auto w-full px-4 md:px-8 py-6 md:py-10">
         <AnimatedOutlet />
       </main>
     </ShellFrame>

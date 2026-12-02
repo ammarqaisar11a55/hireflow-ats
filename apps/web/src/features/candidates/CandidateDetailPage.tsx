@@ -37,7 +37,7 @@ export function CandidateDetailPage() {
                   <tr key={a.id}>
                     <td><Link to={`/applications/${a.id}`} className="font-medium no-underline hover:underline">{a.job.title}</Link><div className="text-xs muted">{a.statusHistory.map((h) => STATUS_LABEL[h.to]).join(' to ')}</div></td>
                     <td data-label="Stage"><StatusChip status={a.status} /></td>
-                    <td data-label="Match" className="num fig">{a.matchScore ?? '—'}</td>
+                    <td data-label="Match" className="num fig">{a.matchScore ?? 'n/a'}</td>
                     <td data-label="Applied" className="fig text-sm">{formatDate(a.appliedAt, tz)}</td>
                   </tr>
                 ))}

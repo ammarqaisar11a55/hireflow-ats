@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { SelectField, TextField } from '@/components/ui/Field';
+import { Listbox } from '@/components/ui/Listbox';
 import { EmptyState, ErrorState, QueryState, SkeletonRows } from '@/components/ui/States';
 import { ROLE_LABEL, formatDate, relativeTime } from '@/lib/format';
 import { qk } from '@/lib/queryKeys';
@@ -42,9 +43,7 @@ export function TeamPage() {
                     <td><div className="font-medium">{u.name}{u.id === me?.id && <span className="muted font-normal"> (you)</span>}</div><div className="text-xs muted">{u.email}{u.title ? `, ${u.title}` : ''}</div></td>
                     <td data-label="Role">
                       {isAdmin && u.id !== me?.id ? (
-                        <select className="select !w-44" aria-label={`Role for ${u.name}`} value={u.role} disabled={update.isPending} onChange={(e) => update.mutate({ id: u.id, body: { role: e.target.value } })}>
-                          {(['HR_ADMIN', 'RECRUITER', 'HIRING_MANAGER'] as const).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-                        </select>
+                        <Listbox className="w-44" ariaLabel={`Role for ${u.name}`} value={u.role} disabled={update.isPending} onChange={(v) => update.mutate({ id: u.id, body: { role: v } })} options={(['HR_ADMIN', 'RECRUITER', 'HIRING_MANAGER'] as const).map((r) => ({ value: r, label: ROLE_LABEL[r] }))} />
                       ) : ROLE_LABEL[u.role]}
                     </td>
                     <td data-label="Last sign-in" className="text-sm muted">{u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Never'}</td>
@@ -62,7 +61,7 @@ export function TeamPage() {
         <div className="grid gap-2">
           <TextField label="Full name" required value={form.name} error={fe.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <TextField label="Work email" type="email" required value={form.email} error={fe.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <SelectField label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} options={[{ value: 'RECRUITER', label: 'Recruiter' }, { value: 'HIRING_MANAGER', label: 'Hiring manager' }, { value: 'HR_ADMIN', label: 'HR admin' }]} />
+          <SelectField label="Role" value={form.role} onChange={(v) => setForm({ ...form, role: v })} options={[{ value: 'RECRUITER', label: 'Recruiter' }, { value: 'HIRING_MANAGER', label: 'Hiring manager' }, { value: 'HR_ADMIN', label: 'HR admin' }]} />
           <TextField label="Job title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           {invite.isError && !Object.keys(fe).length && <ErrorState error={invite.error} title="The invitation was not sent" />}
         </div>

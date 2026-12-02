@@ -9,8 +9,9 @@ import { qk } from '@/lib/queryKeys';
 import { get } from '@/services/api';
 import type { HiringStats, JobStats, Overview, PipelineStats } from '@/types/api';
 import { PipelineBars, StageDurations, WeeklyApplications } from './charts';
+import { Listbox } from '@/components/ui/Listbox';
 
-const pct = (v: number | null) => (v === null ? '—' : `${v}%`);
+const pct = (v: number | null) => (v === null ? 'No data' : `${v}%`);
 
 export function AnalyticsPage() {
   const [f, set] = useUrlState({ jobId: '' });
@@ -25,26 +26,21 @@ export function AnalyticsPage() {
         title="Recruitment analytics"
         description={<>Calculated from your organization's records at request time{overview.data ? `, ${formatDateTime(overview.data.generatedAt, undefined, false)}` : ''}. Small samples move quickly; read rates with their counts.</>}
         actions={
-          <label className="w-64"><span className="visually-hidden">Vacancy</span>
-            <select className="select" value={f.jobId} onChange={(e) => set({ jobId: e.target.value })}>
-              <option value="">All vacancies</option>
-              {jobs.data?.map((j) => <option key={j.jobId} value={j.jobId}>{j.title}</option>)}
-            </select>
-          </label>
+          <div className="w-full sm:w-64"><Listbox ariaLabel="Vacancy" value={f.jobId} onChange={(v) => set({ jobId: v })} options={[{ value: '', label: 'All vacancies' }, ...(jobs.data ?? []).map((j) => ({ value: j.jobId, label: j.title }))]} /></div>
         }
       />
-      <QueryState query={hiring} skeleton={<div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px]" />)}</div>}>
+      <QueryState query={hiring} skeleton={<div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-23" />)}</div>}>
         {(h) => (
           <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-rule rounded-[var(--radius-card)] overflow-hidden mb-6" style={{ boxShadow: 'var(--edge-stock)' }}>
             {[
               { l: 'Shortlisting rate', v: pct(h.rates.shortlistingRate), s: `${h.totals.reachedShortlist} of ${h.totals.applications} applications` },
               { l: 'Interview completion', v: pct(h.rates.interviewCompletionRate), s: `${h.interviews.completed} completed, ${h.interviews.noShow} no-show` },
               { l: 'Offers extended', v: String(h.totals.reachedOffer), s: `${pct(h.rates.offerAcceptanceRate)} accepted so far` },
-              { l: 'Median time to hire', v: h.timeToHire.medianDays === null ? '—' : `${h.timeToHire.medianDays}d`, s: `${h.totals.hired} hired` },
+              { l: 'Median time to hire', v: h.timeToHire.medianDays === null ? 'No data' : `${h.timeToHire.medianDays}d`, s: `${h.totals.hired} hired` },
             ].map((x) => (
               <div key={x.l} className="bg-cotton px-4 py-3.5 grid gap-1">
                 <dt className="text-sm muted">{x.l}</dt>
-                <dd className="fig text-[1.75rem] leading-none">{x.v}</dd>
+                <dd className="fig text-3xl leading-none">{x.v}</dd>
                 <dd className="text-xs muted">{x.s}</dd>
               </div>
             ))}

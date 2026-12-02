@@ -41,7 +41,7 @@ export function StaffLayout() {
   );
   return (
     <ShellFrame>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)]">
+      <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)] lg:gap-x-2">
         <aside className="sidebar hidden lg:flex flex-col sticky top-0 h-dvh">
           <div className="h-[var(--topbar-h)] flex items-center px-6 rule-b">
             <Wordmark />
@@ -55,7 +55,7 @@ export function StaffLayout() {
           {nav}
         </aside>
         <div className="min-w-0 flex flex-col">
-          <header className="sticky top-0 z-[200] h-[var(--topbar-h)] flex items-center gap-3 px-4 md:px-6 bg-paper/95 backdrop-blur-sm rule-b">
+          <header className="sticky top-0 z-[200] h-[var(--topbar-h)] flex items-center gap-2 sm:gap-3 px-3 sm:px-4 md:px-6 bg-paper/95 backdrop-blur-sm rule-b">
             <MobileNavButton open={open} onClick={() => setOpen(!open)} />
             <div className="lg:hidden"><Wordmark /></div>
             <div className="flex-1" />

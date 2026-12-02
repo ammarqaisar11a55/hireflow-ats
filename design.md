@@ -38,7 +38,7 @@ Coral is never a band, a fill behind text or a heading colour.
 ## Typography
 - One family: General Sans 400/500/600 (Fontshare), with system sans fallback. Android: General Sans bundled when present, else the platform sans.
 - Figures in columns, scores, dates in tables: Geist Mono 400 with tabular numerals.
-- App scale, ratio 1.2: 12 / 14 / 16 / 19.2 / 23 / 27.6 px. Body 16px (14px in dense tables). Page titles 23–28px, weight 600, tracking -0.03em, line-height 1.1.
+- App scale, ratio 1.2: 12 / 14 / 16 / 19.2 / 23 / 27.6 px for UI; page titles 36px (2.5x the 14px dense body, the ux-ui-agent-skills display ratio), weight 600, tracking -0.03em, line-height 1.08. Body 16px (14px in dense tables).
 - Labels: body face, a step smaller, sentence case, `--color-muted`. Never tracked capitals, never small caps, never an eyebrow.
 
 ## Spacing and dimensions
@@ -83,7 +83,7 @@ Coral is never a band, a fill behind text or a heading colour.
 - Hired: the word pressed into the card in `--color-paid`, tilted a few degrees. Rejected and withdrawn: muted text, no red.
 
 ## Interaction and motion
-- Durations: micro 120ms, short 220ms, long 420ms; ease-out `cubic-bezier(0.16, 1, 0.3, 1)`.
+- Durations: micro 120ms, short 220ms, long 420ms (kit rule: UI transitions 100 to 300ms; long is reserved for overlays and reveals); ease-out `cubic-bezier(0.16, 1, 0.3, 1)`.
 - Transform and opacity only; never `transition: all`; never animate width, height, top or left.
 - Route change: content fades and rises 4px (short). Dialogs scale from 0.98 and fade. Menus fade and drop 4px. Tab indicator slides with transform. Skeletons shimmer with an opacity pulse. Charts enter once.
 - `prefers-reduced-motion: reduce` ends every animation at once. Android follows the system animator scale.

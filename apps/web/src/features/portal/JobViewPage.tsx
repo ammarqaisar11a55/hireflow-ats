@@ -92,7 +92,7 @@ export function JobViewPage() {
               <p className="muted text-xs">{p.experience.length} experience entries, {p.education.length} education entries. Profile {p.completeness.percent}% complete.</p>
             </div>
           )}
-          <SelectField label="Resume" value={resumeId} onChange={(e) => setResumeId(e.target.value)} help={resumes.data?.length ? 'The team can open it only after initial screening, or with a recorded reason.' : 'No resume uploaded. You can still apply, or upload one on your profile first.'}
+          <SelectField label="Resume" value={resumeId} onChange={(v) => setResumeId(v)} help={resumes.data?.length ? 'The team can open it only after initial screening, or with a recorded reason.' : 'No resume uploaded. You can still apply, or upload one on your profile first.'}
             options={[{ value: '', label: resumes.data?.length ? 'Default resume' : 'No resume' }, ...(resumes.data ?? []).map((r) => ({ value: r.id, label: `${r.originalFilename}${r.isDefault ? ' (default)' : ''}` }))]} />
           <TextAreaField label="Cover letter (optional)" rows={6} maxLength={8000} help="Why this role, and anything your profile does not show." value={cover} onChange={(e) => setCover(e.target.value)} />
           {apply.isError && <ErrorState error={apply.error} title={apply.error instanceof ApiError && apply.error.code === 'DUPLICATE_APPLICATION' ? 'You already applied' : 'Your application was not sent'} />}

@@ -29,8 +29,13 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: Props<T
           onClick={() => onChange(t.value)}
           onKeyDown={(e) => {
             const i = tabs.findIndex((x) => x.value === value);
-            if (e.key === 'ArrowRight') onChange(tabs[(i + 1) % tabs.length].value);
-            if (e.key === 'ArrowLeft') onChange(tabs[(i - 1 + tabs.length) % tabs.length].value);
+            const keys: Record<string, number> = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 };
+            if (!(e.key in keys)) return;
+            e.preventDefault();
+            const next = tabs[(keys[e.key] + tabs.length) % tabs.length];
+            onChange(next.value);
+            // Roving tabindex: focus follows the selection so the keyboard user is never stranded.
+            requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(`[data-value="${next.value}"]`)?.focus());
           }}
         >
           {t.label}

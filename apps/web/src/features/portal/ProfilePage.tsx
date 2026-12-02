@@ -124,7 +124,7 @@ export function ProfilePage() {
           <ExperienceEditor items={draft.experience} onChange={(experience) => update({ experience })} />
           <EducationEditor items={draft.education} onChange={(education) => update({ education })} />
           {save.isError && <ErrorState error={save.error} title="Your profile was not saved" />}
-          <div className="flex items-center justify-end gap-3 sticky bottom-0 py-3 bg-paper/95 rule-t">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 rule-t">
             {save.isSuccess && !dirty && <span className="text-sm text-[var(--color-success)]" role="status">Saved. Your profile is up to date on every device.</span>}
             {dirty && <span className="text-sm muted">Unsaved changes</span>}
             <Button type="submit" variant="primary" loading={save.isPending} disabled={!dirty}>Save profile</Button>
@@ -201,7 +201,7 @@ function EducationEditor({ items, onChange }: { items: Education[]; onChange: (v
           <TextField label="Institution" value={e.institution} onChange={(ev) => set(i, { institution: ev.target.value })} />
           <TextField label="Degree" value={e.degree ?? ''} onChange={(ev) => set(i, { degree: ev.target.value })} />
           <TextField label="Field of study" value={e.fieldOfStudy ?? ''} onChange={(ev) => set(i, { fieldOfStudy: ev.target.value })} />
-          <SelectField label="Level" value={e.level} onChange={(ev) => set(i, { level: ev.target.value as EducationLevel })} options={Object.entries(EDUCATION_LABEL).filter(([v]) => v !== 'NONE').map(([value, label]) => ({ value, label }))} />
+          <SelectField label="Level" value={e.level} onChange={(v) => set(i, { level: v as EducationLevel })} options={Object.entries(EDUCATION_LABEL).filter(([v]) => v !== 'NONE').map(([value, label]) => ({ value, label }))} />
           <TextField label="Start year" type="number" inputMode="numeric" value={e.startYear ?? ''} onChange={(ev) => set(i, { startYear: ev.target.value ? Number(ev.target.value) : null })} />
           <TextField label="End year" type="number" inputMode="numeric" value={e.endYear ?? ''} onChange={(ev) => set(i, { endYear: ev.target.value ? Number(ev.target.value) : null })} />
           <div className="md:col-span-2"><Button size="sm" variant="quiet" icon={<Trash2 aria-hidden />} onClick={() => onChange(items.filter((_, k) => k !== i))}>Remove</Button></div>

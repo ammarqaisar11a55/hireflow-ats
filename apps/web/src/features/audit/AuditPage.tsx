@@ -8,6 +8,7 @@ import { qk } from '@/lib/queryKeys';
 import { getPage } from '@/services/api';
 import { useAuth } from '@/stores/auth';
 import type { AuditEntry, Role } from '@/types/api';
+import { Listbox } from '@/components/ui/Listbox';
 
 const FILTERS = [
   { value: '', label: 'All actions' },
@@ -35,9 +36,7 @@ export function AuditPage() {
   return (
     <>
       <PageHeader title="Audit log" description="An append-only record of sensitive actions: decisions, identity reveals, resume downloads, sign-ins and permission changes." />
-      <label className="w-64 block pb-4"><span className="visually-hidden">Filter</span>
-        <select className="select" value={f.action} onChange={(e) => set({ action: e.target.value })}>{FILTERS.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
-      </label>
+      <div className="w-full sm:w-64 block pb-4"><Listbox ariaLabel="Filter" value={f.action} onChange={(v) => set({ action: v })} options={[...(FILTERS ?? []).map((x) => ({ value: x.value, label: x.label }))]} /></div>
       <QueryState query={q} skeleton={<SkeletonRows rows={10} height={40} />} isEmpty={(r) => r.data.length === 0} empty={<EmptyState title="No entries" body="Nothing matches this filter yet." />}>
         {(r) => (
           <div className="panel px-2 overflow-x-auto">
@@ -49,7 +48,7 @@ export function AuditPage() {
                     <td className="fig text-xs whitespace-nowrap">{formatDateTime(e.timestamp, tz)}</td>
                     <td data-label="Action" className="text-sm"><span className="font-medium">{e.action}</span><div className="text-xs muted">{e.resourceType} <span className="fig">{e.resourceId?.slice(-6)}</span></div></td>
                     <td data-label="Who" className="text-sm">{e.actor?.name ?? 'System'}<div className="text-xs muted">{e.actorRole ? ROLE_LABEL[e.actorRole as Role] : ''}</div></td>
-                    <td data-label="Change" className="text-xs max-w-[420px]">
+                    <td data-label="Change" className="text-xs max-w-105">
                       {describe(e.previousValues) && <div className="muted">Before: {describe(e.previousValues)}</div>}
                       {describe(e.newValues) && <div>After: {describe(e.newValues)}</div>}
                     </td>

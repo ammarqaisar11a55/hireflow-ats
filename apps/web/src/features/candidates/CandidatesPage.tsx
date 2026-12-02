@@ -13,6 +13,7 @@ import { PIPELINE, STATUS_LABEL, relativeTime } from '@/lib/format';
 import { qk } from '@/lib/queryKeys';
 import { getPage } from '@/services/api';
 import type { CandidateListItem, Job } from '@/types/api';
+import { Listbox } from '@/components/ui/Listbox';
 
 export function CandidatesPage() {
   const [f, set] = useUrlState({ q: '', jobId: '', status: '', skill: '', page: '1' });
@@ -26,23 +27,13 @@ export function CandidatesPage() {
     <>
       <PageHeader title="Candidates" description="Everyone who applied to your vacancies. Names stay hidden while every one of a person's applications is in blind screening." />
       <div className="flex flex-wrap gap-3 pb-4">
-        <label className="relative flex-1 min-w-[220px] max-w-sm">
+        <label className="relative flex-1 min-w-55 max-w-sm">
           <span className="visually-hidden">Search candidates</span>
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 muted" aria-hidden />
           <input className="input !pl-9" type="search" placeholder="Skill, headline or reference" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
-        <label className="w-56"><span className="visually-hidden">Vacancy</span>
-          <select className="select" value={f.jobId} onChange={(e) => set({ jobId: e.target.value })}>
-            <option value="">All vacancies</option>
-            {jobs.data?.data.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
-          </select>
-        </label>
-        <label className="w-52"><span className="visually-hidden">Stage</span>
-          <select className="select" value={f.status} onChange={(e) => set({ status: e.target.value })}>
-            <option value="">Any stage</option>
-            {PIPELINE.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-          </select>
-        </label>
+        <div className="w-full sm:w-56"><Listbox ariaLabel="Vacancy" value={f.jobId} onChange={(v) => set({ jobId: v })} options={[{ value: '', label: 'All vacancies' }, ...(jobs.data?.data ?? []).map((j) => ({ value: j.id, label: j.title }))]} /></div>
+        <div className="w-full sm:w-52"><Listbox ariaLabel="Stage" value={f.status} onChange={(v) => set({ status: v })} options={[{ value: '', label: 'Any stage' }, ...(PIPELINE ?? []).map((s) => ({ value: s, label: STATUS_LABEL[s] }))]} /></div>
       </div>
       <QueryState query={list} skeleton={<SkeletonRows rows={6} height={60} />} isEmpty={(r) => r.data.length === 0} empty={<EmptyState title="No candidates found" body={f.q || f.jobId || f.status ? 'Try a broader search or another vacancy.' : 'Candidates appear once they apply to one of your published vacancies.'} />}>
         {(r) => (

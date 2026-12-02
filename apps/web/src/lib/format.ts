@@ -16,11 +16,11 @@ export const RECOMMENDATION_LABEL = { ADVANCE: 'Advance to next stage', HOLD: 'H
 const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function formatDate(iso: string | null | undefined, tz?: string): string {
-  if (!iso) return '—';
+  if (!iso) return 'Not set';
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz ?? browserTz }).format(new Date(iso));
 }
 export function formatDateTime(iso: string | null | undefined, tz?: string, withZone = true): string {
-  if (!iso) return '—';
+  if (!iso) return 'Not set';
   return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz ?? browserTz, ...(withZone ? { timeZoneName: 'short' } : {}) }).format(new Date(iso));
 }
 export function relativeTime(iso: string): string {
@@ -56,4 +56,12 @@ function tzOffset(date: Date, tz: string): number {
   const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   const asUtc = Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second'));
   return asUtc - Math.floor(date.getTime() / 1000) * 1000;
+}
+
+/** A whole-word excerpt, so nothing is clipped mid-line (the full text stays one click away). */
+export function excerpt(text: string, max = 140): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:]$/, '')}…`;
 }

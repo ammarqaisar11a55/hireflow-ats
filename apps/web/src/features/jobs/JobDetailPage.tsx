@@ -83,7 +83,7 @@ export function JobDetailPage() {
                           {a.blind && <div className="text-xs muted">Identity hidden during screening</div>}
                         </td>
                         <td data-label="Stage"><StatusChip status={a.status} /></td>
-                        <td data-label="Match" className="num fig">{a.matchScore ?? '—'}</td>
+                        <td data-label="Match" className="num fig">{a.matchScore ?? 'n/a'}</td>
                         <td data-label="Applied" className="text-sm muted">{relativeTime(a.appliedAt)}</td>
                       </tr>
                     ))}
@@ -95,11 +95,11 @@ export function JobDetailPage() {
 
           <section className="panel p-5 grid gap-3" aria-labelledby="desc">
             <h2 id="desc">Description</h2>
-            <p className="whitespace-pre-line text-[0.95rem] leading-relaxed prose-measure">{j.description}</p>
+            <p className="whitespace-pre-line text-base leading-relaxed prose-measure">{j.description}</p>
             {j.requirements.length > 0 && (
               <>
                 <h3 className="pt-2">Requirements</h3>
-                <ul className="list-disc pl-5 grid gap-1 text-[0.95rem]">{j.requirements.map((r) => <li key={r}>{r}</li>)}</ul>
+                <ul className="list-disc pl-5 grid gap-1 text-base">{j.requirements.map((r) => <li key={r}>{r}</li>)}</ul>
               </>
             )}
           </section>

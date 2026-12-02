@@ -79,7 +79,7 @@ function parseDateToken(token: string): { iso: string | null; current: boolean }
 }
 
 const DATE_PART = '(?:[A-Za-z]{3,9}\\.?\\s+\\d{4}|\\d{1,2}[/.-]\\d{4}|\\d{4})';
-const RANGE_RE = new RegExp(`(${DATE_PART})\\s*(?:-|–|—|to|until)\\s*(${DATE_PART}|present|current|now|ongoing|to date|today)`, 'i');
+const RANGE_RE = new RegExp(`(${DATE_PART})\\s*(?:-|\u2013|\u2014|to|until)\\s*(${DATE_PART}|present|current|now|ongoing|to date|today)`, 'i');
 
 function levelFromText(text: string): EducationLevel | null {
   const t = text.toLowerCase();
@@ -136,7 +136,7 @@ export function parseResumeText(raw: string): ParsedResume {
 
   // Skills: explicit skills section items plus dictionary terms found anywhere.
   const explicit = (sections.skills ?? [])
-    .flatMap((l) => l.replace(/^[•*\-–]\s*/, '').split(/[,;|•·]/))
+    .flatMap((l) => l.replace(/^[•*\-\u2013]\s*/, '').split(/[,;|•·]/))
     .map((s) => s.replace(/^[A-Za-z ]{2,30}:\s*/, '').trim())
     .filter((s) => s.length > 1 && s.length <= 40 && s.split(' ').length <= 4);
   const skills = normalizeSkills([...explicit, ...findSkillsInText(text)]).slice(0, 60);
@@ -153,10 +153,10 @@ export function parseResumeText(raw: string): ParsedResume {
     const years = (window.match(/\b(19|20)\d{2}\b/g) ?? []).map(Number);
     const institutionLine = isInstitution ? line : INSTITUTION_RE.test(eduLines[i + 1] ?? '') ? eduLines[i + 1] : null;
     const degreeLine = level ? line : levelFromText(eduLines[i + 1] ?? '') ? eduLines[i + 1] : null;
-    const field = degreeLine?.match(/\b(?:in|of)\s+([A-Z][A-Za-z &]+?)(?:[,(|–-]|\s\d|$)/)?.[1]?.trim() ?? null;
+    const field = degreeLine?.match(/\b(?:in|of)\s+([A-Z][A-Za-z &]+?)(?:[,(|\u2013-]|\s\d|$)/)?.[1]?.trim() ?? null;
     const entry = {
-      institution: institutionLine ? institutionLine.replace(RANGE_RE, '').replace(/[,|–-]\s*$/, '').trim() : null,
-      degree: degreeLine ? degreeLine.replace(RANGE_RE, '').replace(/\b(19|20)\d{2}\b/g, '').replace(/[,|–-]\s*$/, '').trim() : null,
+      institution: institutionLine ? institutionLine.replace(RANGE_RE, '').replace(/[,|\u2013-]\s*$/, '').trim() : null,
+      degree: degreeLine ? degreeLine.replace(RANGE_RE, '').replace(/\b(19|20)\d{2}\b/g, '').replace(/[,|\u2013-]\s*$/, '').trim() : null,
       fieldOfStudy: field,
       level: level ?? levelFromText(eduLines[i + 1] ?? ''),
       startYear: years.length > 1 ? Math.min(...years) : null,
@@ -177,12 +177,12 @@ export function parseResumeText(raw: string): ParsedResume {
     if (!range) continue;
     const start = parseDateToken(range[1]);
     const end = parseDateToken(range[2]);
-    const rest = line.replace(RANGE_RE, '').replace(/[()|,–—-]+\s*$/, '').replace(/^\s*[()|,–—-]+/, '').trim();
+    const rest = line.replace(RANGE_RE, '').replace(/[()|,\u2013\u2014-]+\s*$/, '').replace(/^\s*[()|,\u2013\u2014-]+/, '').trim();
     const context = rest.length > 2 ? rest : (expLines[i - 1] ?? '');
     let title: string | null = null;
     let company: string | null = null;
     const at = context.match(/^(.+?)\s+(?:at|@)\s+(.+)$/i);
-    const sep = context.split(/\s+[|–—-]\s+|,\s+/);
+    const sep = context.split(/\s+[|\u2013\u2014-]\s+|,\s+/);
     if (at) {
       title = at[1].trim();
       company = at[2].trim();

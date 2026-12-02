@@ -75,7 +75,7 @@ export function InterviewDetailPage() {
           {i.questions.length > 0 && (
             <section className="panel p-5 grid gap-3" aria-labelledby="q-h">
               <h2 id="q-h">Standard questions</h2>
-              <ol className="list-decimal pl-5 grid gap-1.5 text-[0.95rem]">{i.questions.map((x) => <li key={x}>{x}</li>)}</ol>
+              <ol className="list-decimal pl-5 grid gap-1.5 text-base">{i.questions.map((x) => <li key={x}>{x}</li>)}</ol>
             </section>
           )}
         </div>
@@ -89,8 +89,8 @@ export function InterviewDetailPage() {
               {i.location && <><dt>Location</dt><dd>{i.location}</dd></>}
               {i.meetingUrl && <><dt>Link</dt><dd><a className="link inline-flex items-center gap-1" href={i.meetingUrl} target="_blank" rel="noreferrer">Join meeting <ExternalLink className="w-3.5 h-3.5" aria-hidden /></a></dd></>}
               <dt>Panel</dt><dd>{i.interviewers.map((p) => p.name).join(', ')}</dd>
-              <dt>Scheduled by</dt><dd>{i.scheduledBy ?? '—'}</dd>
-              <dt>Stage</dt><dd>{i.applicationStatus ? STATUS_LABEL[i.applicationStatus] : '—'}</dd>
+              <dt>Scheduled by</dt><dd>{i.scheduledBy ?? 'Not recorded'}</dd>
+              <dt>Stage</dt><dd>{i.applicationStatus ? STATUS_LABEL[i.applicationStatus] : 'Not available'}</dd>
             </dl>
             {i.notes && <p className="text-sm muted whitespace-pre-line">{i.notes}</p>}
             {i.cancellationReason && <p className="text-sm">Cancelled: {i.cancellationReason}</p>}
@@ -115,7 +115,7 @@ export function InterviewDetailPage() {
       >
         <div className="grid gap-2">
           <TextField label="New date and time" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
-          <SelectField label="Duration" value={duration} onChange={(e) => setDuration(e.target.value)} options={[30, 45, 60, 90, 120].map((n) => ({ value: String(n), label: `${n} minutes` }))} />
+          <SelectField label="Duration" value={duration} onChange={(v) => setDuration(v)} options={[30, 45, 60, 90, 120].map((n) => ({ value: String(n), label: `${n} minutes` }))} />
           <TextAreaField label="Reason (optional)" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
           {update.isError && <ErrorState error={update.error} />}
         </div>

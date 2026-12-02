@@ -96,15 +96,15 @@ export function JobFormPage() {
   return (
     <>
       <PageHeader title={editing ? `Edit ${job.data?.title}` : 'New vacancy'} description="Saved as a draft. Publish it from the vacancy page when it is ready for candidates." back={{ to: editing ? `/jobs/${id}` : '/jobs', label: editing ? 'Back to vacancy' : 'Vacancies' }} />
-      <form className="grid gap-8 max-w-[860px]" noValidate onSubmit={form.handleSubmit((v) => save.mutate(v), (errs) => form.setFocus(Object.keys(errs)[0] as keyof FormValues))}>
+      <form className="grid gap-8 max-w-215" noValidate onSubmit={form.handleSubmit((v) => save.mutate(v), (errs) => form.setFocus(Object.keys(errs)[0] as keyof FormValues))}>
         <section className="panel p-5 md:p-6 grid gap-4" aria-labelledby="basics">
           <h2 id="basics">The role</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <TextField label="Job title" required error={e.title?.message} {...form.register('title')} className="md:col-span-2" />
             <TextField label="Department" {...form.register('department')} />
             <TextField label="Location" required placeholder="Lahore" error={e.location?.message} {...form.register('location')} />
-            <SelectField label="Employment type" options={Object.entries(EMPLOYMENT_LABEL).map(([value, label]) => ({ value, label }))} {...form.register('employmentType')} />
-            <SelectField label="Workplace" options={Object.entries(WORKPLACE_LABEL).map(([value, label]) => ({ value, label }))} {...form.register('workplaceType')} />
+            <Controller control={form.control} name="employmentType" render={({ field }) => <SelectField label="Employment type" value={field.value} onChange={field.onChange} onBlur={field.onBlur} options={Object.entries(EMPLOYMENT_LABEL).map(([value, label]) => ({ value, label }))} />} />
+            <Controller control={form.control} name="workplaceType" render={({ field }) => <SelectField label="Workplace" value={field.value} onChange={field.onChange} onBlur={field.onBlur} options={Object.entries(WORKPLACE_LABEL).map(([value, label]) => ({ value, label }))} />} />
             <TextField label="Openings" type="number" min={1} inputMode="numeric" error={e.openings?.message} {...form.register('openings')} />
             <TextField label="Application deadline" type="date" help="Applications close at the end of this day." {...form.register('deadline')} />
           </div>
@@ -121,7 +121,7 @@ export function JobFormPage() {
           <Controller control={form.control} name="niceToHaveSkills" render={({ field }) => <TagInput label="Nice-to-have skills" value={field.value} onChange={field.onChange} />} />
           <div className="grid md:grid-cols-2 gap-4">
             <TextField label="Minimum years of experience" type="number" min={0} step={0.5} inputMode="decimal" error={e.minYears?.message} {...form.register('minYears')} />
-            <SelectField label="Minimum education" options={Object.entries(EDUCATION_LABEL).map(([value, label]) => ({ value, label }))} {...form.register('minLevel')} />
+            <Controller control={form.control} name="minLevel" render={({ field }) => <SelectField label="Minimum education" value={field.value} onChange={field.onChange} onBlur={field.onBlur} options={Object.entries(EDUCATION_LABEL).map(([value, label]) => ({ value, label }))} />} />
           </div>
           <TextField label="Experience notes" placeholder="Backend development in a product team" {...form.register('experienceDescription')} />
           <Controller control={form.control} name="fieldsOfStudy" render={({ field }) => <TagInput label="Preferred fields of study" help="Reported to reviewers; equivalent experience is never penalised to zero." value={field.value} onChange={field.onChange} />} />
@@ -157,7 +157,7 @@ export function JobFormPage() {
         </section>
 
         {save.isError && !(save.error instanceof ApiError && save.error.status === 422) && <ErrorState error={save.error} title="The vacancy was not saved" />}
-        <div className="flex gap-2 justify-end sticky bottom-0 py-3 bg-paper/95 rule-t">
+        <div className="flex gap-2 justify-end flex-wrap pt-4 rule-t">
           <Button onClick={() => navigate(-1)}>Cancel</Button>
           <Button type="submit" variant="primary" loading={save.isPending}>{editing ? 'Save changes' : 'Save draft'}</Button>
         </div>

@@ -15,6 +15,7 @@ import { qk } from '@/lib/queryKeys';
 import { getPage } from '@/services/api';
 import { useAuth } from '@/stores/auth';
 import type { Job } from '@/types/api';
+import { Listbox } from '@/components/ui/Listbox';
 
 const DEFAULTS = { status: '', q: '', employmentType: '', page: '1', sort: 'newest' };
 
@@ -44,26 +45,13 @@ export function JobsPage() {
         tabs={[{ value: '', label: 'All active' }, { value: 'PUBLISHED', label: 'Published' }, { value: 'DRAFT', label: 'Drafts' }, { value: 'UNPUBLISHED', label: 'Unpublished' }, { value: 'ARCHIVED', label: 'Archived' }]}
       />
       <div className="flex flex-wrap gap-3 py-4">
-        <label className="relative flex-1 min-w-[220px] max-w-md">
+        <label className="relative flex-1 min-w-55 max-w-md">
           <span className="visually-hidden">Search vacancies</span>
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 muted" aria-hidden />
           <input className="input !pl-9" type="search" placeholder="Title, skill or location" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
-        <label className="w-48">
-          <span className="visually-hidden">Employment type</span>
-          <select className="select" value={f.employmentType} onChange={(e) => set({ employmentType: e.target.value })}>
-            <option value="">Any employment type</option>
-            {Object.entries(EMPLOYMENT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
-        </label>
-        <label className="w-44">
-          <span className="visually-hidden">Sort</span>
-          <select className="select" value={f.sort} onChange={(e) => set({ sort: e.target.value })}>
-            <option value="newest">Newest first</option>
-            <option value="deadline">Closing soonest</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </label>
+        <div className="w-full sm:w-48"><Listbox ariaLabel="Employment type" value={f.employmentType} onChange={(v) => set({ employmentType: v })} options={[{ value: '', label: 'Any employment type' }, ...Object.entries(EMPLOYMENT_LABEL).map(([v, l]) => ({ value: v, label: l }))]} /></div>
+        <div className="w-full sm:w-44"><Listbox ariaLabel="Sort" value={f.sort} onChange={(v) => set({ sort: v })} options={[{ value: 'newest', label: 'Newest first' }, { value: 'deadline', label: 'Closing soonest' }, { value: 'title', label: 'Title A to Z' }]} /></div>
       </div>
       <QueryState
         query={jobs}

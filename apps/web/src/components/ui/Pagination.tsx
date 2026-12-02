@@ -9,7 +9,7 @@ export function Pagination({ meta, onPage }: { meta: PageMeta; onPage: (p: numbe
   return (
     <nav className="flex items-center justify-between gap-4 pt-4" aria-label="Pagination">
       <p className="text-sm muted">
-        <span className="fig">{from}</span>–<span className="fig">{to}</span> of <span className="fig">{meta.total}</span>
+        <span className="fig">{from}</span> to <span className="fig">{to}</span> of <span className="fig">{meta.total}</span>
       </p>
       <div className="flex gap-2">
         <Button size="sm" icon={<ChevronLeft />} disabled={meta.page <= 1} onClick={() => onPage(meta.page - 1)}>

@@ -12,7 +12,7 @@ export function EvaluationSummary({ groups }: { groups: EvaluationGroup[] }) {
             {g.summary?.overall !== null && g.summary && <span className="text-sm">Panel average <span className="fig">{g.summary.overall}</span> / 5</span>}
           </div>
           {!g.canViewOthers && g.hiddenCount > 0 && (
-            <p className="banner !py-2.5 text-sm"><Lock aria-hidden /> {g.hiddenCount} colleague{g.hiddenCount > 1 ? 's have' : ' has'} submitted. Their ratings unlock after you submit yours, so every evaluation stays independent.</p>
+            <p className="banner !py-2.5 text-sm"><Lock aria-hidden /> {g.hiddenCount} colleague{g.hiddenCount > 1 ? 's have' : ' has'} submitted. Their ratings stay hidden until you submit yours, so every evaluation stays independent.</p>
           )}
           {g.summary && g.summary.submitted > 0 && (
             <div className="overflow-x-auto">
@@ -30,9 +30,9 @@ export function EvaluationSummary({ groups }: { groups: EvaluationGroup[] }) {
                       <td>{c.label}</td>
                       {[...(g.mine?.status === 'SUBMITTED' ? [g.mine] : []), ...g.evaluations].map((e) => {
                         const s = e.scores.find((x) => x.criterionKey === c.key);
-                        return <td key={e.id} className="num fig" title={s?.comment}>{s?.score ?? '—'}</td>;
+                        return <td key={e.id} className="num fig" title={s?.comment}>{s?.score ?? 'n/a'}</td>;
                       })}
-                      <td className="num fig font-medium">{g.summary?.averages[c.key] ?? '—'}</td>
+                      <td className="num fig font-medium">{g.summary?.averages[c.key] ?? 'n/a'}</td>
                     </tr>
                   ))}
                 </tbody>

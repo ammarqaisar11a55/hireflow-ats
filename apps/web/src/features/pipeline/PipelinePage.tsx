@@ -9,13 +9,14 @@ import { Menu } from '@/components/ui/Menu';
 import { ErrorState, Skeleton } from '@/components/ui/States';
 import { useDebounced } from '@/hooks/useDebounced';
 import { useUrlState } from '@/hooks/useUrlState';
-import { PIPELINE, STATUS_LABEL, formatDateTime, relativeTime } from '@/lib/format';
+import { PIPELINE, STATUS_LABEL, excerpt, formatDateTime, relativeTime } from '@/lib/format';
 import { DECISIONS, canMove } from '@/lib/pipeline';
 import { qk } from '@/lib/queryKeys';
 import { ApiError, errorMessage, getPage, patch } from '@/services/api';
 import { useAuth } from '@/stores/auth';
 import type { ApplicationListItem, ApplicationStatus, Job, Page } from '@/types/api';
 import { ScheduleInterviewDialog, StatusChangeDialog } from '../applications/dialogs';
+import { Listbox } from '@/components/ui/Listbox';
 
 const OPEN_LANES: ApplicationStatus[] = PIPELINE.slice(0, 7);
 
@@ -90,14 +91,8 @@ export function PipelinePage() {
     <>
       <PageHeader title="Pipeline" description="Drag a card to move an application, or use its menu. Every move is a person's decision, checked by the server and recorded in the history." />
       <div className="flex flex-wrap items-center gap-3 pb-4">
-        <label className="w-full sm:w-72">
-          <span className="visually-hidden">Vacancy</span>
-          <select className="select" value={f.jobId} onChange={(e) => set({ jobId: e.target.value })}>
-            <option value="">All vacancies</option>
-            {jobs.data?.data.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
-          </select>
-        </label>
-        <label className="relative flex-1 min-w-[200px] max-w-sm">
+        <div className="w-full sm:w-72"><Listbox ariaLabel="Vacancy" value={f.jobId} onChange={(v) => set({ jobId: v })} options={[{ value: '', label: 'All vacancies' }, ...(jobs.data?.data ?? []).map((j) => ({ value: j.id, label: j.title }))]} /></div>
+        <label className="relative flex-1 min-w-50 max-w-sm">
           <span className="visually-hidden">Search applications</span>
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 muted" aria-hidden />
           <input className="input !pl-9" type="search" placeholder="Skill, reference or vacancy" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -144,11 +139,11 @@ function Lane({ status, items, render, loading, over, blocked }: { status: Appli
   return (
     <section ref={setNodeRef} className="lane p-1" data-over={over && !blocked} data-blocked={blocked} aria-labelledby={`lane-${status}`}>
       <header className="flex items-baseline justify-between px-2 pt-1 pb-3">
-        <h2 id={`lane-${status}`} className="!text-[0.95rem]">{STATUS_LABEL[status]}</h2>
+        <h2 id={`lane-${status}`} className="!text-base">{STATUS_LABEL[status]}</h2>
         <span className="fig text-sm muted">{loading ? '' : items.length}</span>
       </header>
       <ol className="grid gap-2.5 content-start min-h-24 pb-2">
-        {loading ? [0, 1].map((i) => <li key={i}><Skeleton className="h-[104px]" /></li>) : items.length ? items.map(render) : <li className="text-xs muted px-2 py-6 text-center border border-dashed border-rule-2 rounded-md">No applications</li>}
+        {loading ? [0, 1].map((i) => <li key={i}><Skeleton className="h-26" /></li>) : items.length ? items.map(render) : <li className="text-xs muted px-2 py-6 text-center border border-dashed border-rule-2 rounded-md">No applications</li>}
       </ol>
     </section>
   );
@@ -166,7 +161,7 @@ function AppCard({ app, tz, onMove, role }: { app: ApplicationListItem; tz?: str
           </button>
         )}
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <Link to={`/applications/${app.id}`} className="font-medium text-[0.95rem] leading-snug no-underline hover:underline truncate">{app.candidate?.displayName}</Link>
+          <Link to={`/applications/${app.id}`} className="font-medium text-base leading-snug no-underline hover:underline truncate">{app.candidate?.displayName}</Link>
           <span className="text-xs muted truncate">{app.job.title}</span>
         </div>
         {targets.length > 0 && (
@@ -188,7 +183,7 @@ function AppCard({ app, tz, onMove, role }: { app: ApplicationListItem; tz?: str
 function CardMeta({ app, tz }: { app: ApplicationListItem; tz?: string }) {
   return (
     <>
-      {app.candidate?.headline && <p className="text-xs text-ink-2 line-clamp-2">{app.candidate.headline}</p>}
+      {app.candidate?.headline && <p className="text-xs text-ink-2">{excerpt(app.candidate.headline, 70)}</p>}
       <div className="flex items-center justify-between gap-2 pt-0.5">
         {app.status === 'HIRED' ? <StatusChip status="HIRED" /> : <span className="text-xs muted">{relativeTime(app.updatedAt)}</span>}
         {app.matchScore !== null && <span className="text-xs muted">match <span className="fig text-ink">{app.matchScore}</span></span>}
@@ -202,9 +197,9 @@ function CardMeta({ app, tz }: { app: ApplicationListItem; tz?: string }) {
 
 function CardBody({ app, tz, overlay }: { app: ApplicationListItem; tz?: string; overlay?: boolean }) {
   return (
-    <div className={`index-card ${overlay ? 'index-card--overlay' : ''} w-[260px]`}>
+    <div className={`index-card ${overlay ? 'index-card--overlay' : ''} w-65`}>
       <div className="grid gap-0.5">
-        <span className="font-medium text-[0.95rem]">{app.candidate?.displayName}</span>
+        <span className="font-medium text-base">{app.candidate?.displayName}</span>
         <span className="text-xs muted">{app.job.title}</span>
       </div>
       <CardMeta app={app} tz={tz} />

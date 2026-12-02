@@ -26,13 +26,13 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="grid gap-6 max-w-[760px]">
+      <div className="grid gap-6 max-w-190">
         <section className="panel p-5 md:p-6 grid gap-4" aria-labelledby="org-h">
           <div className="grid gap-1"><h2 id="org-h">Organization</h2>{!isAdmin && <p className="text-sm muted">Only HR admins can change these settings.</p>}</div>
           {!o ? <SkeletonRows rows={3} /> : (
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); saveOrg.mutate(); }}>
               <TextField label="Name" value={o.name} disabled={!isAdmin} onChange={(e) => setO({ ...o, name: e.target.value })} />
-              <SelectField label="Timezone" help="Interview times are shown and entered in this zone; everything is stored in UTC." value={o.timezone} disabled={!isAdmin} onChange={(e) => setO({ ...o, timezone: e.target.value })} options={ZONES.map((z) => ({ value: z, label: z }))} />
+              <SelectField label="Timezone" help="Interview times are shown and entered in this zone; everything is stored in UTC." value={o.timezone} disabled={!isAdmin} onChange={(v) => setO({ ...o, timezone: v })} options={ZONES.map((z) => ({ value: z, label: z }))} />
               <label className="check"><input type="checkbox" disabled={!isAdmin} checked={o.settings.blindScreening} onChange={(e) => setO({ ...o, settings: { ...o.settings, blindScreening: e.target.checked } })} /> Blind screening: hide names, contact details and resumes while applications are in initial review</label>
               <label className="check"><input type="checkbox" disabled={!isAdmin} checked={Boolean(o.settings.allowEvaluationVisibilityBeforeSubmit)} onChange={(e) => setO({ ...o, settings: { ...o.settings, allowEvaluationVisibilityBeforeSubmit: e.target.checked } })} /> Let interviewers see colleagues' ratings before submitting their own (not recommended)</label>
               {saveOrg.isError && <ErrorState error={saveOrg.error} />}

@@ -124,7 +124,7 @@ export function MyInterviewsPage() {
   const q = useQuery({ queryKey: qk.interviews({ mine: true, tab: f.tab }), queryFn: () => getPage<InterviewSummary>('/interviews', params) });
   return (
     <>
-      <header className="grid gap-1.5 pb-4"><h1>Interviews</h1><p className="muted text-sm">Times are shown in your device's timezone.</p></header>
+      <header className="grid gap-1.5 pb-4"><h1>Interviews</h1><p className="muted text-sm">Times are shown in your device’s timezone.</p></header>
       <Tabs label="Interview filter" value={f.tab} onChange={(tab) => set({ tab })} tabs={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All' }]} />
       <div className="pt-4">
         <QueryState query={q} skeleton={<SkeletonRows rows={3} height={72} />} isEmpty={(r) => r.data.length === 0} empty={<EmptyState title="No interviews" body="When a hiring team books an interview, it appears here and you get a notification and an email." />}>

@@ -1,5 +1,6 @@
 import clsx from 'clsx';
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { Listbox, type ListboxOption } from './Listbox';
 
 interface FieldProps {
   label: string;
@@ -49,19 +50,33 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, AreaProps>(function
   );
 });
 
-type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { label: string; error?: string; help?: ReactNode; options: { value: string; label: string }[] };
-export const SelectField = forwardRef<HTMLSelectElement, SelectProps>(function SelectField({ label, error, help, required, className, options, ...rest }, ref) {
+type SelectFieldProps = {
+  label: string;
+  error?: string;
+  help?: ReactNode;
+  required?: boolean;
+  disabled?: boolean;
+  className?: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  options: ListboxOption[];
+  name?: string;
+};
+
+/** A labelled Listbox (select-only combobox pattern). The kit's house rule: never a native <select>. */
+export function SelectField({ label, error, help, required, className, ...rest }: SelectFieldProps) {
+  const labelId = useId();
   return (
-    <Field label={label} error={error} help={help} required={required} className={className}>
-      {({ id, describedBy, invalid }) => (
-        <select ref={ref} id={id} className="select" aria-describedby={describedBy} aria-invalid={invalid || undefined} aria-required={required || undefined} {...rest}>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      )}
-    </Field>
+    <div className={clsx('field', className)}>
+      <span className="field__label" id={labelId}>
+        {label}
+        {required ? <span className="req"> (required)</span> : null}
+      </span>
+      <Listbox {...rest} labelledBy={labelId} describedBy={`${labelId}-help`} invalid={Boolean(error)} required={required} />
+      <p className="field__help" id={`${labelId}-help`} data-error={Boolean(error) || undefined} role={error ? 'alert' : undefined}>
+        {error ?? help ?? ''}
+      </p>
+    </div>
   );
-});
+}
