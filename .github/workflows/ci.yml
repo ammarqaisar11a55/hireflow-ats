@@ -1,0 +1,196 @@
+# Continuous integration: lint, typecheck, test and build every component that changed,
+# plus the design gates (Hallmark + ux-ui-agent-skills) on the running web app.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
+      android: ${{ steps.filter.outputs.android }}
+      contracts: ${{ steps.filter.outputs.contracts }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: filter
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        with:
+          filters: |
+            web: ['apps/web/**', 'pnpm-lock.yaml', 'design.md', 'tools/design-gates/**', '.github/workflows/ci.yml']
+            api: ['services/api/**', 'packages/contracts/**', 'pnpm-lock.yaml', '.github/workflows/ci.yml']
+            android: ['apps/android/**', '.github/workflows/ci.yml']
+            contracts: ['packages/contracts/**']
+
+  contracts:
+    name: OpenAPI contract
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @hireflow/contracts lint
+
+  api:
+    name: Backend (lint, typecheck, test, build)
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017/hireflow_ci
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api lint
+      - run: pnpm --filter api typecheck
+      - run: pnpm --filter api test
+      - run: pnpm --filter api build
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-test-results
+          path: services/api/test-results/
+          retention-days: 14
+
+  web:
+    name: Web (lint, typecheck, test, build)
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web lint
+      - run: pnpm --filter web typecheck
+      - run: pnpm --filter web test
+      - run: pnpm --filter web build
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-test-results
+          path: apps/web/test-results/
+          retention-days: 14
+
+  design-gates:
+    name: Design gates (Hallmark + ux-ui-agent-skills)
+    needs: [changes, web]
+    if: needs.changes.outputs.web == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ["27017:27017"]
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/hireflow
+      NODE_ENV: development
+      ENABLE_SCHEDULER: "false"
+      LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Install pinned design skills
+        run: |
+          npx -y skills@1.7.6 add https://github.com/nutlope/hallmark --skill hallmark -y || true
+          mkdir -p tools/ux-ui-kit
+          cd tools/ux-ui-kit
+          npx -y ux-ui-agent-skills@3.1.1 init
+          npm init -y > /dev/null
+          npm i --no-audit --no-fund playwright@1.63.0 puppeteer-core@24
+          npx playwright install --with-deps chrome
+      - name: Start API (seeded with fictional demo data) and web
+        run: |
+          pnpm --filter api seed -- --reset
+          (pnpm --filter api dev > /tmp/api.log 2>&1 &)
+          (pnpm --filter web dev > /tmp/web.log 2>&1 &)
+          npx -y wait-on@8 -t 120000 http://127.0.0.1:4000/api/v1/health http://127.0.0.1:5173/
+      - name: ux-ui-agent-skills gates
+        run: tools/design-gates/run-gates.sh tools/design-gates/out
+      - name: Hallmark sloplint
+        if: always()
+        env:
+          HALLMARK_PUPPETEER: ${{ github.workspace }}/tools/ux-ui-kit
+        run: |
+          if [ -f .agents/skills/hallmark/scripts/sloplint.mjs ]; then
+            node .agents/skills/hallmark/scripts/sloplint.mjs apps/web/src/styles/app.css apps/web/src/components apps/web/src/layouts apps/web/src/features --scope app --genre modern-minimal
+            node .agents/skills/hallmark/scripts/sloplint.mjs apps/web/src/styles/landing.css apps/web/src/features/landing --genre modern-minimal --render --url http://127.0.0.1:5173/
+          else
+            echo "Hallmark skill could not be installed; sloplint not run (not a pass)." && exit 1
+          fi
+      - name: Upload gate logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: design-gate-logs
+          path: |
+            tools/design-gates/out/logs/
+            .hallmark/shots/
+          retention-days: 14
+
+  android:
+    name: Android (unit tests, lint, debug build)
+    needs: changes
+    if: needs.changes.outputs.android == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - run: ./gradlew --no-daemon testDebugUnitTest
+      - run: ./gradlew --no-daemon lintDebug
+      - run: ./gradlew --no-daemon assembleDebug
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-reports
+          path: |
+            apps/android/app/build/reports/
+            apps/android/app/build/test-results/
+          retention-days: 14

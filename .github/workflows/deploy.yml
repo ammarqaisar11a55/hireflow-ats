@@ -1,0 +1,40 @@
+# Optional deployment to a host you control, run by hand. Does nothing until these secrets exist:
+# DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (and the host has Docker plus the repo's compose files and .env).
+name: Deploy (optional)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag to deploy (for example 1.2.0 or main)
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check deployment secrets
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$HOST" ]; then
+            echo "::error::DEPLOY_HOST is not configured. Add DEPLOY_HOST, DEPLOY_USER and DEPLOY_SSH_KEY as environment secrets."
+            exit 1
+          fi
+      - name: Pull and restart over SSH
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          TAG: ${{ inputs.tag }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new "$USER@$HOST" \
+            "cd ~/hireflow-ats && OWNER=$OWNER TAG=$TAG docker compose -f infrastructure/compose.prod.yaml --env-file .env pull && OWNER=$OWNER TAG=$TAG docker compose -f infrastructure/compose.prod.yaml --env-file .env up -d"
+          rm -f key
