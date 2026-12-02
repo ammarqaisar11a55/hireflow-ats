@@ -1,0 +1,55 @@
+[
+ {
+  "shape": "Feature Stack",
+  "theme": "coral",
+  "axes": "light/grotesk-sans/warm",
+  "hero": "Stage",
+  "nav": "edge-aligned",
+  "footer": "letter close",
+  "imagery": "screenshots 6 (playwright capture, fictional demo data)",
+  "photos": [],
+  "entry": "landing",
+  "fingerprint": "c3037b",
+  "sections": [
+   "Hero (pipeline board)",
+   "Stack (blind screening and score)",
+   "Stack (structured interview)",
+   "Rows (what stays human)",
+   "Split (web and Android)",
+   "Table (four roles)",
+   "Band (close)",
+   "Footer"
+  ],
+  "signature": "the real pipeline board with the hire pressed in coral",
+  "waived": [],
+  "prompt": "Public landing page for HireFlow ATS",
+  "date": "2026-12-02",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "coral",
+  "axes": "light/grotesk-sans/warm",
+  "hero": "none",
+  "nav": "sidebar staff, top bar candidates",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "dashboard",
+  "fingerprint": "coral-app-sidebar-board",
+  "sections": [
+   "dashboard",
+   "pipeline board",
+   "application review",
+   "structured interview",
+   "analytics",
+   "candidate portal"
+  ],
+  "signature": "the pipeline board, applications as index cards with the hire pressed in coral",
+  "waived": [],
+  "prompt": "HireFlow ATS app screens",
+  "date": "2026-12-02",
+  "mode": "build"
+ }
+]

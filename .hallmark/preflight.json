@@ -1,0 +1,12 @@
+{
+  "scanned": "2026-12-03",
+  "findings": {
+    "fonts": "General Sans (Fontshare) + Geist Mono for figures (apps/web/index.html)",
+    "palette": "Coral OKLCH tokens (apps/web/src/styles/tokens.css), locked in design.md",
+    "motion": "CSS only, token durations, prefers-reduced-motion respected",
+    "spacing": "4px scale tokens (--space-*), mobile-first gutters",
+    "framework": "Vite + React 18 + Tailwind CSS v4 (apps/web)"
+  },
+  "preserve": ["design.md system", "tokens.css", "font stack", "spacing scale"],
+  "introduce": ["landing page shape", "captures of the running product"]
+}
