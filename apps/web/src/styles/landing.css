@@ -1,0 +1,147 @@
+/* Hallmark · shape: Feature Stack (draw c3037b) · genre: modern-minimal · theme: Coral (locked by design.md)
+ * nav: edge-aligned, wordmark and sign in (swapped from search-led: a signed-out page has nothing to search) · footer: letter close · hero: Stage, the captured pipeline board bleeding off the right edge
+ * signature: the real pipeline board, applications as index cards on the felt desk with the hire pressed in coral · imagery: screenshots 6 (playwright capture of the running app, fictional demo data) · photos: none
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, captures carry small UI type; answered by setting each capture at 1:1 or larger and cropping to the part that sells */
+/* Hallmark · dismissed F4 · .land-btn--card is Coral's secondary letterpress card (cotton stock, edge and cast), not a second filled primary; the only ink-filled primary is the hero's Sign in */
+/* ux-ui-agent-skills · Brief Inference: mood accountable · motion subtle feedback · mobile is the base, wider layouts layer on with min-width */
+
+/* Declare Tailwind's layer order here too: this file can load before app.css. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .landing {
+    --land-display: clamp(2.75rem, 1.6rem + 4.2vw, 5.25rem);
+    --land-section: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    --land-title: 1.5625rem;
+    --land-lead: 1.3125rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .landing h1, .landing h2, .landing h3 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  .landing h1 { font-size: var(--land-display); line-height: 1.02; max-width: 14ch; }
+  .landing h2 { font-size: var(--land-section); line-height: 1.06; max-width: 18ch; }
+  .landing h3 { font-size: var(--land-title); line-height: 1.2; max-width: 24ch; letter-spacing: -0.015em; }
+  .landing p { font-size: var(--text-md); line-height: 1.6; max-width: 60ch; }
+  .landing .lead { font-size: var(--land-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 34ch; }
+  .landing .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+
+  /* nav */
+  .land-nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(var(--blur-nav)); border-bottom: 1px solid var(--color-rule); }
+  .land-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
+  .land-nav nav { display: flex; align-items: center; gap: var(--space-xs); }
+  .land-nav .land-link { display: none; }
+
+  /* buttons, eight states, marketing size */
+  .land-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    min-height: var(--control-h-lg); padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-stock);
+    font: 500 var(--text-md)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer;
+    transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  }
+  .land-btn--ink { background: var(--color-board); color: var(--color-board-type); box-shadow: var(--cast-stock); }
+  .land-btn--card { background-color: var(--color-cotton); background-image: var(--tex-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock); }
+  .land-btn--sm { min-height: var(--control-h-touch); padding: 0 var(--space-md); font-size: var(--text-sm); }
+  @media (hover: hover) { .land-btn:hover { transform: translateY(-1px); box-shadow: var(--edge-stock), var(--cast-stock-lift); } }
+  .land-btn:focus-visible { outline: var(--ring-width) solid var(--color-focus); outline-offset: var(--ring-offset); }
+  .land-btn:active { transform: translateY(1px); box-shadow: var(--edge-stock); }
+  .land-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .land-text-link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-2); text-underline-offset: 0.2em; font-weight: 500; }
+  .land-text-link:hover { text-decoration-color: var(--color-accent-2); }
+  .land-text-link:focus-visible { outline: var(--ring-width) solid var(--color-focus); outline-offset: var(--ring-offset); border-radius: var(--radius-xs); }
+
+  /* hero: Stage. Phone first: text, then the board. */
+  .land-hero { padding-block: var(--space-xl) var(--space-2xl); }
+  .land-hero__grid { display: grid; gap: var(--space-xl); align-items: center; }
+  .land-hero__text { display: grid; gap: var(--space-lg); align-content: center; }
+  .land-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+  .land-hero__note { font-size: var(--text-sm); color: var(--color-muted); }
+
+  /* captures: real screens, framed in the theme (radius, inset outline), never in a drawn browser */
+  .capture { position: relative; margin: 0; border-radius: var(--radius-card); overflow: hidden; background: var(--color-desk); box-shadow: var(--edge-stock), var(--cast-stock-lift); }
+  .capture > img { display: block; width: 100%; height: auto; outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
+  .capture-caption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); max-width: 52ch; }
+
+  /* feature stack: phone stacks the pane above its captures; wide pins the pane */
+  .land-stack { padding-block: var(--section-gap-s); border-top: 1px solid var(--color-rule); }
+  .land-stack__grid { display: grid; gap: var(--space-xl); }
+  .land-stack__pane { display: grid; gap: var(--space-md); align-content: start; }
+  .land-stack__captures { display: grid; gap: var(--space-2xl); }
+  .land-facts { display: grid; gap: var(--space-sm); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+  .land-facts li { display: grid; grid-template-columns: var(--size-icon-lg) minmax(0, 1fr); gap: var(--space-sm); font-size: var(--text-md); line-height: 1.5; color: var(--color-ink-2); }
+  .land-facts svg { width: var(--size-icon-lg); height: var(--size-icon-lg); margin-top: var(--space-3xs); color: var(--color-ink); }
+
+  /* rows: what stays human */
+  .land-rows { padding-block: var(--section-gap); background: var(--color-paper-2); }
+  .land-rows__head { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
+  .land-rows ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule-2); }
+  .land-rows li { display: grid; gap: var(--space-xs); padding-block: var(--space-lg); border-bottom: 1px solid var(--color-rule-2); }
+  .land-rows li p { color: var(--color-ink-2); }
+
+  /* split: one record, two clients */
+  .land-split { padding-block: var(--section-gap); }
+  .land-split__grid { display: grid; gap: var(--space-2xl); align-items: center; }
+  .land-split__phone { justify-self: center; width: min(100%, var(--phone-frame-w)); border-radius: var(--radius-device); }
+  .land-split__text { display: grid; gap: var(--space-md); }
+
+  /* table: four roles */
+  .land-roles { padding-block: var(--section-gap-s) var(--section-gap); border-top: 1px solid var(--color-rule); }
+  .land-roles__head { display: grid; gap: var(--space-md); margin-bottom: var(--space-xl); }
+  .land-table { width: 100%; border-collapse: collapse; }
+  .land-table th, .land-table td { text-align: left; vertical-align: top; padding: var(--space-md) var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+  .land-table thead { display: none; }
+  .land-table tr { display: grid; gap: var(--space-2xs); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+  .land-table td, .land-table th[scope="row"] { padding: 0; border: 0; }
+  .land-table th[scope="row"] { font-size: var(--text-lg); font-weight: 600; }
+  .land-table td { font-size: var(--text-md); color: var(--color-ink-2); }
+  .land-table td[data-label]::before { content: attr(data-label) ": "; color: var(--color-muted); }
+
+  /* band: the close */
+  .land-band { padding-block: var(--section-gap-s); background: var(--color-board); color: var(--color-board-type); }
+  .land-band__grid { display: grid; gap: var(--space-lg); align-items: center; }
+  .land-band h2 { color: var(--color-board-type); }
+  .land-band p { color: color-mix(in oklab, var(--color-board-type) 78%, transparent); }
+  .land-band .land-btn--card { background-image: none; }
+  .land-band .land-text-link { color: var(--color-board-type); text-decoration-color: color-mix(in oklab, var(--color-board-type) 45%, transparent); }
+  .land-band .land-text-link:focus-visible, .land-band .land-btn:focus-visible { outline-color: var(--color-accent); }
+
+  /* footer: letter close */
+  .land-footer { padding-block: var(--space-2xl) var(--space-xl); }
+  .land-footer__grid { display: grid; gap: var(--space-xl); }
+  .land-footer__letter { display: grid; gap: var(--space-sm); max-width: 56ch; }
+  .land-footer__sign { font-weight: 600; }
+  .land-footer nav ul { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-lg); margin: 0; padding: 0; list-style: none; }
+  .land-footer small { display: block; margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+
+  /* one reveal, visible by default; no script means nothing hidden */
+  @media (prefers-reduced-motion: no-preference) {
+    .land-hero__visual { animation: land-settle var(--dur-settle) var(--ease-out) both; }
+    @keyframes land-settle { from { opacity: 0; transform: translateY(var(--space-xs)); } to { opacity: 1; transform: none; } }
+  }
+
+  /* wider screens layer on */
+  @media (min-width: 40rem) {
+    .land-nav .land-link { display: inline-flex; }
+    .land-table thead { display: table-header-group; }
+    .land-table tr { display: table-row; padding: 0; }
+    .land-table th, .land-table td, .land-table th[scope="row"] { padding: var(--space-md) var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+    .land-table th[scope="col"] { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+    .land-table td[data-label]::before { content: none; }
+  }
+  @media (min-width: 60rem) {
+    .land-hero { padding-block: var(--space-2xl) var(--space-3xl); min-height: calc(100dvh - var(--nav-h) - 1px); display: grid; align-items: center; }
+    .land-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); }
+    /* Stage: the board runs into the right gutter and is cut by the page edge, like a desk seen past the frame. */
+    .land-hero__visual { margin-right: calc(var(--gutter) * -1); border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .land-stack__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); }
+    .land-stack__pane { position: sticky; top: calc(var(--space-2xl) + var(--space-xl)); align-self: start; }
+    .land-rows__head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; gap: var(--space-3xl); }
+    .land-rows li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: baseline; }
+    .land-split__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); }
+    .land-split__phone { grid-row: 1; grid-column: 1; }
+    .land-band__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .land-band__actions { justify-self: end; }
+    .land-footer__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+    .land-footer nav ul { justify-content: flex-end; }
+  }
+}

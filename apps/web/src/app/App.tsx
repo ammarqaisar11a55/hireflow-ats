@@ -7,6 +7,7 @@ import { AcceptInvitationPage, ForgotPasswordPage, LoginPage, RegisterPage, Rese
 import { CandidateDetailPage } from '@/features/candidates/CandidateDetailPage';
 import { CandidatesPage } from '@/features/candidates/CandidatesPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { LandingPage } from '@/features/landing/LandingPage';
 import { InterviewDetailPage } from '@/features/interviews/InterviewDetailPage';
 import { InterviewsPage } from '@/features/interviews/InterviewsPage';
 import { JobDetailPage } from '@/features/jobs/JobDetailPage';
@@ -28,10 +29,12 @@ import { StaffLayout } from '@/layouts/StaffLayout';
 import { useAuth } from '@/stores/auth';
 import { queryClient } from './queryClient';
 
+/** Signed-in people go to their home; everyone else sees the public landing page. */
 function RootRedirect() {
   const { status, user } = useAuth();
-  if (status === 'unknown') return null;
-  return <Navigate to={status === 'authenticated' && user ? homeFor(user.role) : '/login'} replace />;
+  if (status === 'authenticated' && user) return <Navigate to={homeFor(user.role)} replace />;
+  if (status === 'unknown') return <LandingPage />;
+  return <LandingPage />;
 }
 
 function NotFound() {
