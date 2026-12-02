@@ -348,6 +348,54 @@ dialog.dialog::backdrop { background: oklch(var(--deep) / 0.4); animation: fade-
 .select-option[aria-selected="true"] { font-weight: 500; }
 .select-option__check { flex: none; width: var(--size-icon-sm); height: var(--size-icon-sm); }
 
+/* ---------- auth (ux-ui-agent-skills Auth Template, split variant; mobile is the base) ---------- */
+.auth { min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--color-paper); }
+.auth__panel { padding: var(--space-md) var(--space-md) 0; }
+.auth__panel-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--control-h-touch); }
+.auth__home { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: var(--hit-target); font-size: var(--text-sm); color: var(--color-ink-2); }
+.auth__home svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.auth__panel-body { display: none; }
+.auth__main { display: grid; align-items: start; padding: var(--space-lg) var(--space-md) var(--space-xl); }
+.auth__form { display: grid; gap: var(--space-lg); width: 100%; max-width: 26rem; margin-inline: auto; }
+.auth__header { display: grid; gap: var(--space-xs); }
+.auth__header h1 { font-size: 2.25rem; line-height: 1.05; }
+.auth__lead { color: var(--color-muted); font-size: var(--text-md); max-width: 44ch; }
+.auth__fields { display: grid; gap: var(--space-sm); }
+.auth__note { font-size: var(--text-sm); color: var(--color-muted); }
+.auth__footer { display: grid; gap: var(--space-xs); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.auth__statement { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); font-size: 2.5rem; line-height: 1.05; max-width: 16ch; color: var(--color-ink); text-wrap: balance; }
+.auth__facts { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.auth__facts li { display: grid; grid-template-columns: var(--size-icon-lg) minmax(0, 1fr); gap: var(--space-sm); color: var(--color-ink-2); line-height: 1.5; max-width: 46ch; }
+.auth__facts svg { width: var(--size-icon-lg); height: var(--size-icon-lg); color: var(--color-ink); margin-top: var(--space-3xs); }
+.auth__capture { margin: 0; max-height: 40vh; border-radius: var(--radius-card); overflow: hidden; background: var(--color-desk); box-shadow: var(--edge-stock), var(--cast-stock-lift); }
+.auth__capture img { width: 100%; height: 100%; object-fit: cover; object-position: left top; outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
+@media (min-width: 60rem) {
+  .auth { grid-template-rows: none; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .auth__panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-xl); padding: var(--space-lg) var(--space-2xl) var(--space-xl); border-right: 1px solid var(--color-rule); }
+  .auth__panel-body { display: grid; align-content: center; gap: var(--space-lg); }
+  .auth__main { align-items: center; background: var(--color-cotton); padding: var(--space-xl) var(--space-2xl); }
+  .auth__header h1 { font-size: 2.5rem; }
+}
+
+/* ---------- password field ---------- */
+.pw { position: relative; }
+.pw__input { padding-right: calc(var(--hit-target) + var(--space-2xs)); }
+.pw__toggle {
+  position: absolute; top: 50%; right: var(--space-2xs); transform: translateY(-50%);
+  display: inline-grid; place-items: center; width: var(--hit-target); height: var(--control-h);
+  border: 0; border-radius: var(--radius-input); background: transparent; color: var(--color-muted); cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.pw__toggle svg { width: var(--size-icon); height: var(--size-icon); }
+@media (hover: hover) { .pw__toggle:hover { background: var(--color-paper-2); color: var(--color-ink); } }
+.pw__toggle:focus-visible { outline: var(--ring-width) solid var(--color-focus); outline-offset: calc(var(--ring-offset) * -1); }
+.pw__toggle:active { background: var(--color-paper-3); }
+.pw__toggle[aria-pressed="true"] { color: var(--color-ink); }
+.pw__rules { display: grid; gap: var(--space-2xs); margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.pw__rules li { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-muted); }
+.pw__rules li[data-met="true"] { color: var(--color-success); }
+.pw__rules svg { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
+
 /* Headings focused by route changes are a reading position, not a control. */
 [tabindex="-1"]:focus { outline: none; }
 

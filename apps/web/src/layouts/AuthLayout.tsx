@@ -1,21 +1,59 @@
-import type { ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
+import { Link } from 'react-router-dom';
 import { Wordmark } from './Shell';
 
-/** Sign-in surfaces: one sheet of cotton stock on the desk. */
-export function AuthLayout({ title, description, children, footer }: { title: string; description?: string; children: ReactNode; footer?: ReactNode }) {
+export interface AuthPanel {
+  heading: string;
+  facts: { icon: ComponentType<SVGProps<SVGSVGElement>>; text: string }[];
+  image?: { src: string; width: number; height: number; alt: string };
+}
+
+/**
+ * Auth pages (ux-ui-agent-skills Auth Template, split variant): from 60rem a brand panel with
+ * real content sits beside the form; on phones the panel folds to the wordmark so the heading
+ * and primary action are on the first screen. The form is left-aligned, never a card floating
+ * in an empty field.
+ */
+export function AuthLayout({ title, description, children, footer, panel }: { title: string; description?: ReactNode; children: ReactNode; footer?: ReactNode; panel?: AuthPanel }) {
   return (
-    <div className="desk min-h-dvh grid place-items-center px-4 py-10">
+    <div className="auth">
       <a href="#main" className="skip-link">Skip to content</a>
-      <main id="main" className="w-full max-w-105 grid gap-6">
-        <div className="justify-self-center"><Wordmark /></div>
-        <section className="stock p-6 md:p-8 grid gap-5 page-enter" aria-labelledby="auth-title">
-          <div className="grid gap-1.5">
-            <h1 id="auth-title">{title}</h1>
-            {description && <p className="muted text-sm">{description}</p>}
+      <aside className="auth__panel desk" aria-label="About HireFlow">
+        <div className="auth__panel-top">
+          <Wordmark />
+          <Link to="/" className="auth__home link">
+            <ArrowLeft aria-hidden /> Home
+          </Link>
+        </div>
+        {panel && (
+          <div className="auth__panel-body">
+            <p className="auth__statement">{panel.heading}</p>
+            <ul className="auth__facts">
+              {panel.facts.map(({ icon: Icon, text }) => (
+                <li key={text}>
+                  <Icon aria-hidden />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+            {panel.image && (
+              <figure className="auth__capture" style={{ aspectRatio: `${panel.image.width} / ${panel.image.height}` }}>
+                <img src={panel.image.src} width={panel.image.width} height={panel.image.height} alt={panel.image.alt} loading="lazy" />
+              </figure>
+            )}
           </div>
+        )}
+      </aside>
+      <main id="main" className="auth__main">
+        <div className="auth__form page-enter">
+          <header className="auth__header">
+            <h1 id="auth-title">{title}</h1>
+            {description && <p className="auth__lead">{description}</p>}
+          </header>
           {children}
-        </section>
-        {footer && <div className="text-sm text-center muted">{footer}</div>}
+          {footer && <div className="auth__footer">{footer}</div>}
+        </div>
       </main>
     </div>
   );

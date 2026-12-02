@@ -19,7 +19,7 @@ async function session(email) {
   if (!email) return { ctx, page };
   await page.goto(`${BASE}/login`);
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('HireFlow@Demo1');
+  await page.getByLabel('Password', { exact: true }).fill('HireFlow@Demo1');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL((u) => !u.pathname.startsWith('/login'));
   return { ctx, page };

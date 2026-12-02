@@ -1,14 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { CheckCircle2 } from 'lucide-react';
+import { CalendarClock, CheckCircle2, EyeOff, FileText, KanbanSquare, ListChecks, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { ErrorState } from '@/components/ui/States';
-import { AuthLayout } from '@/layouts/AuthLayout';
+import { AuthLayout, type AuthPanel } from '@/layouts/AuthLayout';
 import { ApiError, api, get, post } from '@/services/api';
 import { useAuth } from '@/stores/auth';
 import type { Me, User } from '@/types/api';
@@ -16,6 +17,33 @@ import { homeFor } from '../session';
 import { emailSchema, passwordSchema } from './schemas';
 
 type Session = { user: User; accessToken: string };
+
+/* Brand panels: real facts about the product, no invented figures or testimonials. */
+const SIGN_IN_PANEL: AuthPanel = {
+  heading: 'Pick up where your team left off.',
+  facts: [
+    { icon: KanbanSquare, text: 'The pipeline board, applications and interviews, exactly as your colleagues left them.' },
+    { icon: EyeOff, text: 'Initial review hides names, so skills are read first.' },
+    { icon: ShieldCheck, text: 'Every decision is made by a person and recorded with its reason.' },
+  ],
+  image: { src: '/landing/pipeline-screen.jpg', width: 2048, height: 1096, alt: 'The HireFlow pipeline board with applications in interview, offer and hired columns' },
+};
+const SIGN_UP_PANEL: AuthPanel = {
+  heading: 'Follow every application, stage by stage.',
+  facts: [
+    { icon: ListChecks, text: 'See each stage as it changes, on the web and in the Android app.' },
+    { icon: CalendarClock, text: 'Interview times, formats and links arrive with a notification and an email.' },
+    { icon: FileText, text: 'Your resume stays private; teams you apply to open it through links that expire.' },
+  ],
+  image: { src: '/landing/candidate-phone.jpg', width: 780, height: 1688, alt: 'A candidate’s application on a phone showing progress through the interview stage' },
+};
+const ACCOUNT_PANEL: AuthPanel = {
+  heading: 'Structured hiring, decided by people.',
+  facts: [
+    { icon: ShieldCheck, text: 'Reset links work once and expire after an hour.' },
+    { icon: ListChecks, text: 'Changing your password signs out every other device, including Android.' },
+  ],
+};
 
 async function completeSignIn(token: string) {
   useAuth.getState().setSession(token);
@@ -49,17 +77,25 @@ export function LoginPage() {
   if (status === 'authenticated' && user && !m.isPending) return <Navigate to={homeFor(user.role)} replace />;
   return (
     <AuthLayout
-      title="Sign in to HireFlow"
-      description="One account for the web and the Android app."
-      footer={<>New candidate? <Link to="/register" className="link">Create an account</Link></>}
+      title="Sign in"
+      description="One account for HireFlow on the web and on Android."
+      panel={SIGN_IN_PANEL}
+      footer={
+        <>
+          <span>New candidate? <Link to="/register" className="link">Create an account</Link></span>
+          <span>HR teams join by invitation from their administrator.</span>
+        </>
+      }
     >
       {sessionExpired && <p className="banner" role="status">Your session expired. Sign in again to pick up where you left off.</p>}
-      <form className="grid gap-3" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v), () => form.setFocus(Object.keys(form.formState.errors)[0] as 'email'))}>
-        <TextField label="Email" type="email" autoComplete="email" inputMode="email" error={form.formState.errors.email?.message} {...form.register('email')} />
-        <TextField label="Password" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register('password')} />
+      <form className="grid gap-4" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v), () => form.setFocus(Object.keys(form.formState.errors)[0] as 'email'))}>
+        <div className="auth__fields">
+          <TextField label="Email" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} error={form.formState.errors.email?.message} {...form.register('email')} />
+          <PasswordField label="Password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register('password')} />
+          <Link to="/forgot-password" className="link text-sm justify-self-start">Forgot your password?</Link>
+        </div>
         <FormError error={m.error} />
-        <Button type="submit" variant="primary" loading={m.isPending} className="w-full mt-1">Sign in</Button>
-        <Link to="/forgot-password" className="link text-sm justify-self-center">Forgot your password?</Link>
+        <Button type="submit" variant="primary" loading={m.isPending} className="w-full">Sign in</Button>
       </form>
     </AuthLayout>
   );
@@ -69,24 +105,35 @@ const registerSchema = z.object({ name: z.string().trim().min(2, 'Enter your ful
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const form = useForm<z.infer<typeof registerSchema>>({ resolver: zodResolver(registerSchema), mode: 'onTouched' });
+  const form = useForm<z.infer<typeof registerSchema>>({ resolver: zodResolver(registerSchema), mode: 'onTouched', defaultValues: { name: '', email: '', password: '' } });
+  const password = form.watch('password');
   const m = useMutation({
     mutationFn: async (v: z.infer<typeof registerSchema>) => completeSignIn((await post<Session>('/auth/register', v)).accessToken),
     onSuccess: () => navigate('/my/profile?welcome=1', { replace: true }),
   });
+  const e = form.formState.errors;
   return (
     <AuthLayout
       title="Create your candidate account"
-      description="Apply for vacancies and follow every application in one place. HR staff join by invitation from their organization."
-      footer={<>Already have an account? <Link to="/login" className="link">Sign in</Link></>}
+      description="Apply for vacancies and follow each application on the web and on Android."
+      panel={SIGN_UP_PANEL}
+      footer={
+        <>
+          <span>Already have an account? <Link to="/login" className="link">Sign in</Link></span>
+          <span>HR staff join by invitation from their organization.</span>
+        </>
+      }
     >
-      <form className="grid gap-3" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v))}>
-        <TextField label="Full name" autoComplete="name" required error={form.formState.errors.name?.message} {...form.register('name')} />
-        <TextField label="Email" type="email" autoComplete="email" required error={form.formState.errors.email?.message} {...form.register('email')} />
-        <TextField label="Password" type="password" autoComplete="new-password" required help="At least 10 characters with upper and lower case letters and a number." error={form.formState.errors.password?.message} {...form.register('password')} />
+      <form className="grid gap-4" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v), (errs) => form.setFocus(Object.keys(errs)[0] as 'name'))}>
+        <p className="auth__note">All fields are required.</p>
+        <div className="auth__fields">
+          <TextField label="Full name" autoComplete="name" error={e.name?.message} {...form.register('name')} />
+          <TextField label="Email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} error={e.email?.message} {...form.register('email')} />
+          <PasswordField label="Password" autoComplete="new-password" rules value={password} error={e.password ? 'Your password does not meet every requirement yet' : undefined} {...form.register('password')} />
+        </div>
         <FormError error={m.error} />
-        <Button type="submit" variant="primary" loading={m.isPending} className="w-full mt-1">Create account</Button>
-        <p className="text-xs muted">We store your profile and resume privately and share them only with organizations you apply to.</p>
+        <Button type="submit" variant="primary" loading={m.isPending} className="w-full">Create account</Button>
+        <p className="auth__note">We keep your profile and resume private and share them only with organizations you apply to.</p>
       </form>
     </AuthLayout>
   );
@@ -96,7 +143,7 @@ export function ForgotPasswordPage() {
   const form = useForm<{ email: string }>({ resolver: zodResolver(z.object({ email: emailSchema })), mode: 'onTouched' });
   const m = useMutation({ mutationFn: (v: { email: string }) => post<{ message: string }>('/auth/forgot-password', v) });
   return (
-    <AuthLayout title="Reset your password" description="Enter the email you sign in with. If it has an account, we send a link that works for one hour." footer={<Link to="/login" className="link">Back to sign in</Link>}>
+    <AuthLayout panel={ACCOUNT_PANEL} title="Reset your password" description="Enter the email you sign in with. If it has an account, we send a link that works for one hour." footer={<Link to="/login" className="link">Back to sign in</Link>}>
       {m.isSuccess ? (
         <p className="banner" role="status"><CheckCircle2 aria-hidden className="text-[var(--color-success)]" /> {m.data.message}</p>
       ) : (
@@ -118,7 +165,7 @@ export function ResetPasswordPage() {
   const form = useForm<z.infer<typeof resetSchema>>({ resolver: zodResolver(resetSchema), mode: 'onTouched' });
   const m = useMutation({ mutationFn: (v: z.infer<typeof resetSchema>) => post<{ message: string }>('/auth/reset-password', { token, password: v.password }) });
   return (
-    <AuthLayout title="Choose a new password" description="Signing in again on your other devices will be required." footer={<Link to="/login" className="link">Back to sign in</Link>}>
+    <AuthLayout panel={ACCOUNT_PANEL} title="Choose a new password" description="Signing in again on your other devices will be required." footer={<Link to="/login" className="link">Back to sign in</Link>}>
       {!token ? (
         <p className="banner banner--error" role="alert">This link is missing its token. Request a new reset link.</p>
       ) : m.isSuccess ? (
@@ -128,8 +175,8 @@ export function ResetPasswordPage() {
         </div>
       ) : (
         <form className="grid gap-3" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v))}>
-          <TextField label="New password" type="password" autoComplete="new-password" error={form.formState.errors.password?.message} help="At least 10 characters with upper and lower case letters and a number." {...form.register('password')} />
-          <TextField label="Confirm new password" type="password" autoComplete="new-password" error={form.formState.errors.confirm?.message} {...form.register('confirm')} />
+          <PasswordField label="New password" autoComplete="new-password" rules value={form.watch('password') ?? ''} error={form.formState.errors.password ? 'Your password does not meet every requirement yet' : undefined} {...form.register('password')} />
+          <PasswordField label="Confirm new password" autoComplete="new-password" error={form.formState.errors.confirm?.message} {...form.register('confirm')} />
           <FormError error={m.error} />
           <Button type="submit" variant="primary" loading={m.isPending} className="w-full">Change password</Button>
         </form>
@@ -157,7 +204,7 @@ export function VerifyEmailPage() {
       });
   }, [token]);
   return (
-    <AuthLayout title="Confirm your email" footer={<Link to="/" className="link">Continue to HireFlow</Link>}>
+    <AuthLayout panel={SIGN_UP_PANEL} title="Confirm your email" footer={<Link to="/" className="link">Continue to HireFlow</Link>}>
       {!token && <p className="banner banner--error" role="alert">This link is missing its token. Request a new confirmation email from your profile.</p>}
       {token && state === 'pending' && <p role="status" className="inline-flex items-center gap-2 muted"><span className="spinner" aria-hidden /> Confirming…</p>}
       {state === 'ok' && <p className="banner" role="status"><CheckCircle2 aria-hidden className="text-[var(--color-success)]" /> Your email address is confirmed. You can now apply for vacancies.</p>}
@@ -178,10 +225,10 @@ export function AcceptInvitationPage() {
     onSuccess: (me) => navigate(homeFor(me.role), { replace: true }),
   });
   return (
-    <AuthLayout title="Join your HR team" description="Set your name and a password to accept the invitation.">
+    <AuthLayout panel={SIGN_IN_PANEL} title="Join your HR team" description="Set your name and a password to accept the invitation.">
       <form className="grid gap-3" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v))}>
         <TextField label="Full name" autoComplete="name" error={form.formState.errors.name?.message} {...form.register('name')} />
-        <TextField label="Password" type="password" autoComplete="new-password" help="At least 10 characters with upper and lower case letters and a number." error={form.formState.errors.password?.message} {...form.register('password')} />
+        <PasswordField label="Password" autoComplete="new-password" rules value={form.watch('password') ?? ''} error={form.formState.errors.password ? 'Your password does not meet every requirement yet' : undefined} {...form.register('password')} />
         <FormError error={m.error} />
         <Button type="submit" variant="primary" loading={m.isPending} className="w-full">Accept invitation</Button>
       </form>
