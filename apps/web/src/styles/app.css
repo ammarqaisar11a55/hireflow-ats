@@ -146,7 +146,7 @@ a.link:hover, .link:hover { text-decoration-color: var(--color-accent-2); }
 .field { display: grid; gap: var(--space-xs); min-width: 0; align-content: start; }
 .field__label { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
 .field__label .req { color: var(--color-muted); font-weight: 400; }
-.field__help { font-size: var(--text-xs); color: var(--color-muted); min-height: 1lh; line-height: 1.4; }
+.field__help { font-size: var(--text-xs); color: var(--color-muted); min-height: 1lh; line-height: 1.4; padding-top: var(--space-3xs); }
 .field__help[data-error="true"] { color: var(--color-error); }
 .input, .textarea {
   width: 100%; min-inline-size: 0; min-height: var(--control-h);
@@ -268,7 +268,7 @@ dialog.dialog::backdrop { background: oklch(var(--deep) / 0.4); animation: fade-
 .menu__item:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ---------- tabs ---------- */
-.tabs { position: relative; display: flex; gap: var(--space-xs); border-bottom: 1px solid var(--color-rule); overflow-x: auto; scrollbar-width: none; }
+.tabs { position: relative; display: flex; gap: var(--space-xs); border-bottom: 1px solid var(--color-rule); overflow-x: auto; scrollbar-width: thin; }
 .tab { position: relative; min-height: var(--hit-target); padding: 0 var(--space-sm); border: 0; background: transparent; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); cursor: pointer; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
 .tab[aria-selected="true"] { color: var(--color-ink); }
 .tab:focus-visible { outline: var(--ring-width) solid var(--color-focus); outline-offset: calc(var(--ring-offset) * -1); }
@@ -303,7 +303,7 @@ dialog.dialog::backdrop { background: oklch(var(--deep) / 0.4); animation: fade-
 .score-bar { height: var(--space-xs); border-radius: var(--radius-xs); background: var(--color-paper-3); overflow: hidden; }
 .score-bar > span { display: block; height: 100%; background: var(--color-accent-2); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; transform-origin: left; animation: grow var(--dur-long) var(--ease-out) both; }
 @keyframes grow { from { transform: scaleX(0); } }
-.banner { display: flex; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); border: 1px solid var(--color-rule); font-size: var(--text-sm); }
+.banner { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: flex-start; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); border: 1px solid var(--color-rule); font-size: var(--text-sm); }
 .banner--error { border-color: var(--color-error); background: var(--color-cotton); }
 .banner svg { flex: none; width: var(--size-icon); height: var(--size-icon); margin-top: 1px; }
 .dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-xs) var(--space-md); font-size: var(--text-sm); }
@@ -395,6 +395,18 @@ dialog.dialog::backdrop { background: oklch(var(--deep) / 0.4); animation: fade-
 .pw__rules li { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-muted); }
 .pw__rules li[data-met="true"] { color: var(--color-success); }
 .pw__rules svg { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
+
+/* Disclosure: a button that shows or hides the content it controls (aria-expanded). */
+.disclosure { display: inline-flex; align-items: center; gap: var(--space-xs); justify-self: start; min-height: var(--hit-target); padding: 0; background: none; border: 0; color: var(--color-ink); font: inherit; font-weight: 500; cursor: pointer; border-radius: var(--radius-sm); }
+.disclosure:hover { text-decoration: underline; text-decoration-color: var(--color-accent-2); text-underline-offset: 0.18em; }
+.disclosure:focus-visible { outline: var(--ring-width) solid var(--color-focus); outline-offset: var(--ring-offset); }
+.disclosure:active { color: var(--color-ink-2); }
+.disclosure:disabled { opacity: 0.5; cursor: not-allowed; }
+.disclosure__icon { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; transition: transform var(--dur-micro) var(--ease-out); }
+.disclosure[aria-expanded="true"] .disclosure__icon { transform: rotate(180deg); }
+
+/* A fieldset defaults to min-inline-size: min-content, which lets wide fields push past a phone screen. */
+fieldset { min-inline-size: 0; }
 
 /* Headings focused by route changes are a reading position, not a control. */
 [tabindex="-1"]:focus { outline: none; }

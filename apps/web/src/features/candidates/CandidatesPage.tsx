@@ -27,7 +27,7 @@ export function CandidatesPage() {
     <>
       <PageHeader title="Candidates" description="Everyone who applied to your vacancies. Names stay hidden while every one of a person's applications is in blind screening." />
       <div className="flex flex-wrap gap-3 pb-4">
-        <label className="relative flex-1 min-w-55 max-w-sm">
+        <label className="relative flex-1 basis-55 min-w-0 max-w-sm">
           <span className="visually-hidden">Search candidates</span>
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 muted" aria-hidden />
           <input className="input !pl-9" type="search" placeholder="Skill, headline or reference" value={search} onChange={(e) => setSearch(e.target.value)} />

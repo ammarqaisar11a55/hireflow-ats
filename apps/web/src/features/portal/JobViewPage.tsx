@@ -86,7 +86,7 @@ export function JobViewPage() {
         <div className="grid gap-4">
           {p && (
             <div className="grid gap-2 text-sm">
-              <div className="flex items-baseline justify-between"><strong>{user?.name}</strong><Link to="/my/profile" className="link text-xs">Edit profile</Link></div>
+              <div className="flex flex-wrap gap-x-3 gap-y-2 items-baseline justify-between"><strong>{user?.name}</strong><Link to="/my/profile" className="link text-xs">Edit profile</Link></div>
               {p.headline && <p className="muted">{p.headline}</p>}
               <SkillList skills={p.skills} matched={j.requiredSkills} />
               <p className="muted text-xs">{p.experience.length} experience entries, {p.education.length} education entries. Profile {p.completeness.percent}% complete.</p>

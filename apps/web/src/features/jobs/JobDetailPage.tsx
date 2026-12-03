@@ -67,7 +67,7 @@ export function JobDetailPage() {
           </section>
 
           <section className="panel p-5 grid gap-3" aria-labelledby="applicants">
-            <div className="flex items-baseline justify-between">
+            <div className="flex flex-wrap gap-x-3 gap-y-2 items-baseline justify-between">
               <h2 id="applicants">Applicants by match</h2>
               <span className="text-xs muted">The score assists review; people decide.</span>
             </div>

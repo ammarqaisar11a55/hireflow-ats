@@ -63,7 +63,7 @@ export function EvaluationForm({ interviewId, criteria, existing, canSubmit }: {
         <fieldset key={c.key} className="grid gap-2 rule-b pb-4" aria-describedby={`desc-${c.key}`}>
           <legend className="font-medium">{c.label}</legend>
           {c.description && <p id={`desc-${c.key}`} className="text-sm muted prose-measure">{c.description}</p>}
-          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={`${c.label} score`}>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-3" role="radiogroup" aria-label={`${c.label} score`}>
             {[1, 2, 3, 4, 5].map((n) => {
               const current = scores[c.key]?.score;
               const on = current === n;

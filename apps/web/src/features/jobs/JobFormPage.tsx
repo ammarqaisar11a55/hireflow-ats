@@ -135,7 +135,7 @@ export function JobFormPage() {
             render={({ field }) => (
               <Field label="Hiring managers" help="Assigned managers see this vacancy, its applicants and can evaluate candidates.">
                 {() => (
-                  <div className="grid gap-1">
+                  <div className="grid gap-2">
                     {managers.data?.data.length ? (
                       managers.data.data.map((m) => (
                         <label key={m.id} className="check">

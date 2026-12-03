@@ -39,11 +39,11 @@ export function PortalHome() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-6 content-start">
           <section className="panel p-5 grid gap-3" aria-labelledby="active-h">
-            <div className="flex items-baseline justify-between"><h2 id="active-h">Active applications</h2><Link className="link text-sm" to="/my/applications">All applications</Link></div>
+            <div className="flex flex-wrap gap-x-3 gap-y-2 items-baseline justify-between"><h2 id="active-h">Active applications</h2><Link className="link text-sm" to="/my/applications">All applications</Link></div>
             <QueryState query={apps} skeleton={<SkeletonRows rows={3} />} isEmpty={(r) => r.data.length === 0} empty={<EmptyState title="No active applications" body="Find a vacancy that fits and apply in a few minutes with your saved profile and resume." action={<ButtonLink to="/my/jobs" variant="primary">Browse vacancies</ButtonLink>} />}>
               {(r) => (
                 <ul>{r.data.map((a) => (
-                  <li key={a.id} className="rule-b last:border-0"><Link to={`/my/applications/${a.id}`} className="flex items-center justify-between gap-3 py-3 no-underline">
+                  <li key={a.id} className="rule-b last:border-0"><Link to={`/my/applications/${a.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 no-underline">
                     <span className="grid min-w-0"><span className="font-medium truncate">{a.job.title}</span><span className="text-xs muted">{a.job.organizationName}, updated {relativeTime(a.updatedAt)}</span></span>
                     <StatusChip status={a.status} />
                   </Link></li>
@@ -80,7 +80,7 @@ export function PortalHome() {
             </QueryState>
           </section>
           <section className="panel p-5 grid gap-3" aria-labelledby="n-h">
-            <div className="flex items-baseline justify-between"><h2 id="n-h">Notifications</h2><Link className="link text-sm" to="/my/notifications">All</Link></div>
+            <div className="flex flex-wrap gap-x-3 gap-y-2 items-baseline justify-between"><h2 id="n-h">Notifications</h2><Link className="link text-sm" to="/my/notifications">All</Link></div>
             <QueryState query={notes} skeleton={<SkeletonRows rows={3} height={28} />} isEmpty={(r) => r.data.length === 0} empty={<p className="text-sm muted">Nothing new.</p>}>
               {(r) => <ul className="grid gap-2.5">{r.data.map((n) => <li key={n.id} className="text-sm grid"><span className={n.isRead ? '' : 'font-semibold'}>{n.title}</span><span className="text-xs muted">{relativeTime(n.createdAt)}</span></li>)}</ul>}
             </QueryState>

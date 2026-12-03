@@ -1,10 +1,13 @@
-import { Info } from 'lucide-react';
+import { ChevronDown, Info } from 'lucide-react';
+import { useId, useState } from 'react';
 import { EDUCATION_LABEL, formatDateTime } from '@/lib/format';
 import type { MatchResult } from '@/types/api';
 
 /** Every input and partial score behind the match, so reviewers can check it rather than trust it. */
 export function ScreeningPanel({ m, onRecompute, recomputing }: { m: MatchResult; onRecompute?: () => void; recomputing?: boolean }) {
   const b = m.breakdown;
+  const [showWorking, setShowWorking] = useState(false);
+  const workingId = useId();
   const rows = [
     { label: 'Skills', weight: b.skills.weight, score: b.skills.score },
     { label: 'Experience', weight: b.experience.weight, score: b.experience.score },
@@ -45,11 +48,18 @@ export function ScreeningPanel({ m, onRecompute, recomputing }: { m: MatchResult
         {b.experience.relevantRoles.length > 0 && <><dt>Related roles</dt><dd>{b.experience.relevantRoles.join('; ')}</dd></>}
         <dt>Education</dt><dd>{EDUCATION_LABEL[b.education.candidateLevel]} listed, {EDUCATION_LABEL[b.education.requiredLevel].toLowerCase()} required{b.education.fieldMatch === false ? '; different field' : ''}</dd>
       </dl>
-      <details className="text-sm">
-        <summary className="cursor-pointer font-medium">How this was worked out</summary>
-        <ul className="list-disc pl-5 grid gap-1 pt-2 muted">{m.explanation.map((e) => <li key={e}>{e}</li>)}</ul>
-        <p className="pt-2 muted">Inputs: candidate skills ({m.inputs.candidateSkills.join(', ') || 'none'}); required ({m.inputs.requiredSkills.join(', ') || 'none'}).</p>
-      </details>
+      <div className="text-sm grid">
+        <button type="button" className="disclosure" aria-expanded={showWorking} aria-controls={workingId} onClick={() => setShowWorking((v) => !v)}>
+          <ChevronDown aria-hidden className="disclosure__icon" />
+          How this was worked out
+        </button>
+        {showWorking && (
+          <div id={workingId} className="grid gap-2 pt-1">
+            <ul className="list-disc pl-5 grid gap-1 muted">{m.explanation.map((e) => <li key={e}>{e}</li>)}</ul>
+            <p className="muted">Inputs: candidate skills ({m.inputs.candidateSkills.join(', ') || 'none'}); required ({m.inputs.requiredSkills.join(', ') || 'none'}).</p>
+          </div>
+        )}
+      </div>
       <p className="banner !py-2.5 text-xs"><Info aria-hidden />{m.disclaimer}</p>
       {onRecompute && <button type="button" className="link text-sm justify-self-start" onClick={onRecompute} disabled={recomputing}>{recomputing ? 'Recalculating…' : 'Recalculate from the current profile'}</button>}
     </section>

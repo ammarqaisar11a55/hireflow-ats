@@ -27,7 +27,7 @@ export function StaffLayout() {
     <nav aria-label="Main" className="grid gap-5 px-3 py-4">
       {NAV.map((g) => (
         <div key={g.group} className="grid gap-0.5">
-          <p className="label px-3 pb-1">{g.group}</p>
+          <p className="label px-3 pb-2">{g.group}</p>
           {g.items
             .filter((i) => !('roles' in i) || (i.roles as readonly string[]).includes(user?.role ?? ''))
             .map(({ to, label, icon: Icon }) => (

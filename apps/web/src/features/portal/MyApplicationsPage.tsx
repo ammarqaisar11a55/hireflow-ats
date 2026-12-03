@@ -72,7 +72,7 @@ export function MyApplicationDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-6 content-start">
           <section className="panel p-5 grid gap-4" aria-labelledby="prog-h">
-            <div className="flex items-center justify-between gap-3"><h2 id="prog-h">Progress</h2><StatusChip status={a.status} /></div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><h2 id="prog-h">Progress</h2><StatusChip status={a.status} /></div>
             {closed ? (
               <p className="text-sm muted">{a.status === 'WITHDRAWN' ? 'You withdrew this application.' : 'The team decided not to move forward with this application. Thank you for applying.'}</p>
             ) : (

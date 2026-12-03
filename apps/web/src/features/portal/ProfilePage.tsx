@@ -171,7 +171,7 @@ function ExperienceEditor({ items, onChange }: { items: Experience[]; onChange: 
   const set = (i: number, p: Partial<Experience>) => onChange(items.map((x, k) => (k === i ? { ...x, ...p } : x)));
   return (
     <section className="panel p-5 md:p-6 grid gap-4" aria-labelledby="ex">
-      <div className="flex items-center justify-between"><h2 id="ex">Experience</h2><Button size="sm" icon={<Plus aria-hidden />} onClick={() => onChange([...items, { company: '', title: '', current: false, startDate: '', endDate: '' }])}>Add role</Button></div>
+      <div className="flex flex-wrap gap-x-3 gap-y-2 items-center justify-between"><h2 id="ex">Experience</h2><Button size="sm" icon={<Plus aria-hidden />} onClick={() => onChange([...items, { company: '', title: '', current: false, startDate: '', endDate: '' }])}>Add role</Button></div>
       {!items.length && <p className="text-sm muted">No roles yet. Add your work history, most recent first.</p>}
       {items.map((e, i) => (
         <fieldset key={i} className="grid md:grid-cols-2 gap-x-4 rule-b pb-4 last:border-0">
@@ -193,7 +193,7 @@ function EducationEditor({ items, onChange }: { items: Education[]; onChange: (v
   const set = (i: number, p: Partial<Education>) => onChange(items.map((x, k) => (k === i ? { ...x, ...p } : x)));
   return (
     <section className="panel p-5 md:p-6 grid gap-4" aria-labelledby="ed">
-      <div className="flex items-center justify-between"><h2 id="ed">Education</h2><Button size="sm" icon={<Plus aria-hidden />} onClick={() => onChange([...items, { institution: '', degree: '', level: 'BACHELOR' }])}>Add education</Button></div>
+      <div className="flex flex-wrap gap-x-3 gap-y-2 items-center justify-between"><h2 id="ed">Education</h2><Button size="sm" icon={<Plus aria-hidden />} onClick={() => onChange([...items, { institution: '', degree: '', level: 'BACHELOR' }])}>Add education</Button></div>
       {!items.length && <p className="text-sm muted">No education yet.</p>}
       {items.map((e, i) => (
         <fieldset key={i} className="grid md:grid-cols-2 gap-x-4 rule-b pb-4 last:border-0">

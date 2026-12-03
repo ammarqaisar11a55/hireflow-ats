@@ -45,7 +45,7 @@ export function JobsPage() {
         tabs={[{ value: '', label: 'All active' }, { value: 'PUBLISHED', label: 'Published' }, { value: 'DRAFT', label: 'Drafts' }, { value: 'UNPUBLISHED', label: 'Unpublished' }, { value: 'ARCHIVED', label: 'Archived' }]}
       />
       <div className="flex flex-wrap gap-3 py-4">
-        <label className="relative flex-1 min-w-55 max-w-md">
+        <label className="relative flex-1 basis-55 min-w-0 max-w-md">
           <span className="visually-hidden">Search vacancies</span>
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 muted" aria-hidden />
           <input className="input !pl-9" type="search" placeholder="Title, skill or location" value={search} onChange={(e) => setSearch(e.target.value)} />

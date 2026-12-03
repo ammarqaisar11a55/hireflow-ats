@@ -48,7 +48,7 @@ export function CandidateDetailPage() {
             <h2 id="iv-h">Interview records</h2>
             {c.interviews.length ? (
               <ul className="grid">{c.interviews.map((i) => (
-                <li key={i.id} className="rule-b last:border-0"><Link to={`/interviews/${i.id}`} className="flex justify-between gap-3 py-2.5 no-underline text-sm">
+                <li key={i.id} className="rule-b last:border-0"><Link to={`/interviews/${i.id}`} className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-2.5 no-underline text-sm">
                   <span>Round {i.round}: {i.title ?? INTERVIEW_TYPE_LABEL[i.interviewType]} <span className="muted">with {i.interviewers.map((p) => p.name).join(', ')}</span></span>
                   <span className="fig muted whitespace-nowrap">{formatDateTime(i.scheduledAt, tz, false)}</span>
                 </Link></li>
