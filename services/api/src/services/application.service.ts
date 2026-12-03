@@ -458,6 +458,10 @@ export async function changeStatus(auth: AuthContext, id: Types.ObjectId, input:
       allowed: pipeline.TRANSITIONS[from],
     });
   }
+  // A final decision is a person's, and it is recorded with the evidence behind it.
+  if (DECISION_STATUSES.includes(input.status) && (input.reason?.trim().length ?? 0) < 5) {
+    throw new AppError(422, 'REASON_REQUIRED', `Write a short justification (at least 5 characters) for ${STATUS_LABELS[input.status].toLowerCase()}. It stays in the internal history and audit log.`);
+  }
   if (input.status === 'INTERVIEW_SCHEDULED' && !(await Interview.exists({ applicationId: app!._id, status: 'SCHEDULED' }))) {
     throw new AppError(409, 'INTERVIEW_REQUIRED', 'Schedule an interview first; the application moves to this stage when the interview is booked.');
   }

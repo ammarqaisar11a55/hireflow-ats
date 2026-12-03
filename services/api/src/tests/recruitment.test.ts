@@ -140,10 +140,14 @@ describe('applications and the pipeline', () => {
     expect(stale.body.error.code).toBe('STALE_VERSION');
     const needsInterview = await move(s.tokens.recruiter, 'INTERVIEW_SCHEDULED');
     expect(needsInterview.body.error.code).toBe('INTERVIEW_REQUIRED');
+    // A final decision without its justification is refused and changes nothing.
+    const unexplained = await move(s.tokens.manager, 'OFFERED', { reason: '  ' });
+    expect(unexplained.status).toBe(422);
+    expect(unexplained.body.error.code).toBe('REASON_REQUIRED');
     const offered = await move(s.tokens.manager, 'OFFERED', { reason: 'Panel agreed after reviewing the work sample' });
     expect(offered.status).toBe(200);
     expect(offered.body.data.decision).toMatchObject({ outcome: 'OFFERED', justification: 'Panel agreed after reviewing the work sample' });
-    const hired = await move(s.tokens.manager, 'HIRED');
+    const hired = await move(s.tokens.manager, 'HIRED', { reason: 'Candidate accepted the written offer' });
     expect(hired.body.data.statusHistory.map((h: { to: string }) => h.to)).toEqual(['APPLIED', 'UNDER_REVIEW', 'SHORTLISTED', 'OFFERED', 'HIRED']);
     expect(hired.body.data.statusHistory.every((h: { automatic: boolean }, i: number) => i === 0 || h.automatic === false)).toBe(true);
     const decisions = await AuditLog.find({ action: 'application.decision_recorded', resourceId: id }).lean();

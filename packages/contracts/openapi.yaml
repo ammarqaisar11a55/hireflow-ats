@@ -320,12 +320,13 @@ paths:
       tags: [Applications]
       operationId: changeApplicationStatus
       summary: Move an application through the pipeline (explicit human action)
-      description: Transitions are validated server-side. OFFERED, HIRED and REJECTED record a decision with optional justification and an audit entry. Send `expectedVersion` to reject stale updates.
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { $ref: '#/components/schemas/ApplicationStatus' }, reason: { type: string, maxLength: 2000 }, expectedVersion: { type: integer } } } } } }
+      description: Transitions are validated server-side. OFFERED, HIRED and REJECTED record a human decision and require a written `reason` (at least 5 characters), kept in the internal history and audit log. Send `expectedVersion` to reject stale updates.
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { $ref: '#/components/schemas/ApplicationStatus' }, reason: { type: string, maxLength: 2000, description: 'Required (min 5 characters) for OFFERED, HIRED and REJECTED' }, expectedVersion: { type: integer } } } } } }
       responses:
         '200': { description: Updated }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { description: '`INVALID_TRANSITION`, `STALE_VERSION` or `INTERVIEW_REQUIRED`' }
+        '422': { description: '`REASON_REQUIRED`: a final decision was sent without its justification' }
   /applications/{id}/withdraw:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
