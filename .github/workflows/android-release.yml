@@ -98,6 +98,9 @@ jobs:
           HIREFLOW_VERSION_CODE: ${{ steps.version.outputs.code }}
           HIREFLOW_UPDATE_OWNER: ${{ github.repository_owner }}
           HIREFLOW_UPDATE_REPO: ${{ github.event.repository.name }}
+          # Deployed backend for this build (repository variable). Unset keeps the emulator default,
+          # http://10.0.2.2:4000, for local demonstrations.
+          HIREFLOW_API_BASE_URL: ${{ vars.HIREFLOW_API_BASE_URL }}
         run: |
           ./gradlew --no-daemon assembleRelease
           mkdir -p "$RUNNER_TEMP/out"
