@@ -1,0 +1,229 @@
+# HireFlow ATS
+
+A full-stack recruitment and applicant tracking system: a React web app, a native Kotlin Android
+app, and one Node.js/Express API over one MongoDB database, built and released by GitHub Actions.
+
+HireFlow is decision support, not a decision maker. It screens on skills before names, structures
+interviews around one rubric scored on evidence, and keeps every hiring decision an explicit,
+recorded action by a person. A match score never rejects anyone.
+
+## What it does
+
+| For | Web | Android |
+| --- | --- | --- |
+| HR admins | Dashboard, vacancies, pipeline board, analytics, team invitations, audit log, organization settings (timezone, blind screening) | Overview, candidates, interviews, vacancies |
+| Recruiters | Create and publish vacancies, screen applications with an explainable match, move cards on the Kanban board, schedule interviews, record decisions | Recent applications, candidate profiles, screening, status changes, interview scheduling |
+| Hiring managers | Their assigned vacancies, shortlisted candidates, structured evaluations | Assigned vacancies, shortlisted candidates, interview schedules, evaluation forms |
+| Candidates | Profile, resume upload with parsed details to review, job search, applications, interviews, notifications, withdrawal, account deletion | The same, natively, plus background notifications and in-app updates |
+
+Highlights:
+
+- **Explainable, deterministic matching.** Skills 60%, experience 25%, education 15%; every input,
+  matched and missing skill, and partial score is shown. No status ever changes because of a score.
+- **Blind screening.** Names, contact details and resume files are hidden in initial review. Revealing
+  needs a written reason and lands in the audit log.
+- **Structured interviews.** Five criteria scored 1 to 5, each with written evidence. Interviewers
+  cannot see colleagues' ratings until they submit their own; submitted evaluations are locked.
+- **Server-enforced pipeline.** Applied, Under review, Shortlisted, Interview scheduled, Interview
+  completed, Offered, Hired, Rejected, Withdrawn. Invalid transitions, stale updates and role overreach
+  are refused by the API.
+- **One backend, live on both clients.** A change on either client reaches the other immediately
+  through a Server-Sent Events change feed (web, and Android in the foreground) plus TanStack Query /
+  repository refetch; Android also polls notifications every 15 minutes in the background.
+- **Signed Android updates from GitHub Releases.** Draft-first release workflow, SHA-256 and signing
+  certificate verification on the device, installation through Android's PackageInstaller with the
+  user's confirmation.
+
+## Architecture
+
+```text
+                HIREFLOW ATS
+                      |
+          +-----------+-----------+
+          |                       |
+      WEB APP                 ANDROID APP
+  React + TypeScript      Kotlin + Jetpack Compose
+  TanStack Query, SSE     MVVM, Hilt, Retrofit, SSE
+          |                       |
+          +-----------+-----------+
+                      |
+            REST API  /api/v1  (OpenAPI 3.1)
+           Node.js + Express + TypeScript
+                      |
+                   MongoDB
+                      |
+       Private resume storage (local or S3)
+```
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), API: [docs/API.md](docs/API.md) and
+[packages/contracts/openapi.yaml](packages/contracts/openapi.yaml), security:
+[docs/SECURITY.md](docs/SECURITY.md).
+
+## Technology
+
+- **Web:** React 18, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zustand, React
+  Hook Form, Zod, Recharts, Lucide, dnd-kit. Vitest and Testing Library.
+- **Android:** Kotlin, Jetpack Compose (Material 3), MVVM, Navigation Compose, Hilt, Retrofit, OkHttp,
+  kotlinx.serialization, Coroutines and Flow, DataStore, Android Keystore, WorkManager, PackageInstaller.
+- **Backend:** Node.js 22, Express, TypeScript, MongoDB with Mongoose, Zod, JWT access tokens with
+  rotating refresh sessions, bcrypt, Multer, unpdf and Mammoth for resume text, Nodemailer, Swagger UI,
+  Pino, Helmet, rate limiting. Vitest, Supertest and mongodb-memory-server.
+- **Infrastructure:** GitHub Actions, Docker, Docker Compose, GitHub Container Registry, GitHub Releases.
+- **Design:** the [Hallmark](https://github.com/nutlope/hallmark) skill (Coral theme, locked in
+  [design.md](design.md)) and [ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills)
+  (doctrine and measured gates). See [Design and quality gates](#design-and-quality-gates).
+
+## Repository layout
+
+```text
+hireflow-ats/
+├── apps/
+│   ├── web/                 React app (staff workspace, candidate portal, public landing page)
+│   └── android/             Native Kotlin + Compose app with the in-app updater
+├── services/api/            Express API: config, models, services, controllers, routes, tests, seed
+├── packages/contracts/      OpenAPI 3.1 contract and its validator
+├── infrastructure/          Dockerfiles, nginx template, compose (local) and compose.prod (GHCR images)
+├── tools/design-gates/      Runs the ux-ui-agent-skills gates against the real app
+├── docs/                    Architecture, API, security, demo guide, HRM documents
+├── .github/workflows/       CI, builds, container publish, deploy, Android release
+├── design.md                The locked design system
+└── .env.example             Every environment variable, documented
+```
+
+## Development setup
+
+Requirements: Node.js 22, pnpm 9 (`corepack enable`), MongoDB 7 (or Docker), and for Android: JDK 17
+and the Android SDK (platform 35).
+
+```bash
+cp .env.example .env          # then set JWT_ACCESS_SECRET and FILE_URL_SECRET
+pnpm install
+pnpm --filter api seed -- --reset   # fictional demo organizations, staff, candidates and jobs
+pnpm dev                      # API on :4000, web on :5173
+```
+
+- Web: http://localhost:5173 (the Vite proxy forwards `/api` to the API)
+- API docs: http://localhost:4000/api/v1/docs
+- Development mailbox (verification and reset emails without SMTP): http://localhost:4000/api/v1/dev/mailbox
+
+Demo accounts and a walkthrough: [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md).
+
+### Environment variables
+
+All of them, with defaults and explanations, are in [.env.example](.env.example). Production refuses
+to start with the development secrets. The important ones:
+
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | The one database both clients use |
+| `JWT_ACCESS_SECRET`, `FILE_URL_SECRET` | Sign access tokens and short-lived file links (32+ random characters each) |
+| `CORS_ORIGINS`, `WEB_APP_URL`, `PUBLIC_API_URL` | Allowed browser origins and the URLs put in emails and signed links |
+| `STORAGE_DRIVER` | `local` (private directory) or `s3` (S3 or MinIO) for resumes |
+| `SMTP_*` | Transactional email; unset uses the development mailbox |
+| `REQUIRE_VERIFIED_EMAIL_TO_APPLY` | Candidates confirm their email before applying |
+| `RETENTION_DAYS` | Resumes of fully closed applications are purged after this many days |
+
+### Backend
+
+```bash
+pnpm --filter api dev         # watch mode
+pnpm --filter api test        # 44 integration and unit tests (in-memory MongoDB, or MONGODB_TEST_URI)
+pnpm --filter api lint && pnpm --filter api typecheck && pnpm --filter api build
+```
+
+### Web
+
+```bash
+pnpm --filter web dev
+pnpm --filter web test
+pnpm --filter web lint && pnpm --filter web typecheck && pnpm --filter web build
+```
+
+### Android
+
+```bash
+cd apps/android
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+The debug app talks to `http://10.0.2.2:4000/api/v1/` (the emulator's address for your machine). Point
+it elsewhere with `hireflow.apiBaseUrl=https://your-host/api/v1/` in `apps/android/local.properties`,
+or `HIREFLOW_API_BASE_URL` in CI. Cleartext HTTP is allowed only when the base URL is a local
+development host; a build for an `https://` backend gets an HTTPS-only network security config.
+
+## Docker
+
+```bash
+# local stack from source: MongoDB, Mailpit, API, web (http://localhost:8080)
+JWT_ACCESS_SECRET=... FILE_URL_SECRET=... docker compose -f infrastructure/compose.yaml up --build
+docker compose -f infrastructure/compose.yaml run --rm api node dist/scripts/seed.js --reset
+
+# production, from the images Actions publishes
+OWNER=<github-owner> TAG=1.0.0 docker compose -f infrastructure/compose.prod.yaml --env-file .env up -d
+```
+
+## GitHub Actions
+
+| Workflow | When | What |
+| --- | --- | --- |
+| `ci.yml` | Pull requests and pushes to main | Changed components only: contract validation; backend lint, typecheck, tests against a MongoDB service, build; web lint, typecheck, tests, build; design gates; Android unit tests, lint, debug build. Test reports uploaded. |
+| `web-build.yml` | main | Production web bundle as an artifact |
+| `backend-build.yml` | main | Compiled API artifact and a container build check |
+| `container-publish.yml` | main and version tags | `ghcr.io/<owner>/hireflow-ats-api` and `-web`, multi-arch |
+| `android-build.yml` | main | Debug APK artifact |
+| `android-release.yml` | Tags `vX.Y.Z` | The signed release, draft first (below) |
+| `deploy.yml` | Manual | Optional SSH deploy of a tag to your host, once deployment secrets exist |
+
+Every third-party action is pinned to a commit SHA, and every workflow has least-privilege permissions.
+
+## Releasing the Android app
+
+1. Create the signing key once (keep it safe; it can never change for in-place upgrades):
+   `keytool -genkeypair -v -keystore hireflow-release.jks -alias hireflow -keyalg RSA -keysize 4096 -validity 10000`
+2. Add repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 hireflow-release.jks`),
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Optionally set the repository
+   variable `ANDROID_SIGNING_CERT_SHA256` so CI refuses an APK signed by any other key, and
+   `HIREFLOW_API_BASE_URL` for the production backend.
+3. Tag and push: `git tag -a v1.1.0 -m "What changed" && git push origin v1.1.0`.
+
+The workflow builds, signs, verifies the certificate, computes the SHA-256, writes
+`release-manifest.json`, creates a **draft** release, uploads the APK, manifest and checksum, downloads
+them again to verify every byte, and only then publishes. Any failure leaves at most a draft. Tags with
+a suffix (`v1.2.0-beta.1`) publish as prereleases, which the app ignores. `versionCode` is
+`MAJOR*10000 + MINOR*100 + PATCH`. Raise `apps/android/min-supported-version-code.txt` to force
+older installs to update.
+
+## The in-app updater
+
+On startup, on return to the foreground (at most every six hours) and from **Settings, Check for
+updates**, the app reads `GET https://api.github.com/repos/<owner>/<repo>/releases/latest` (stable
+only; drafts and prereleases are ignored), fetches `release-manifest.json`, and compares version codes.
+If newer, a bottom sheet shows the installed and available versions, release notes and size, with
+**Update now** and **Remind me later**. The APK downloads through WorkManager with progress, resume and
+retries, then is accepted only if its SHA-256 matches the manifest, its package is HireFlow, its
+version matches, and it is signed by the same certificate as the installed app. Installation goes
+through PackageInstaller; if Android requires the "install unknown apps" permission, the app explains
+why, opens the right settings page and continues when you return. Android always asks you to confirm.
+Owner and repository come from build configuration (`hireflow.update.owner`, `hireflow.update.repo`).
+
+## Design and quality gates
+
+The UI follows two skills, used together:
+
+- **Hallmark** (nutlope/hallmark v2.0.0, commit `04977e15f3dfd6ee4b74c887dac3eb52665d6c92`, pinned in
+  `skills-lock.json`). It dealt the Coral theme, locked in [design.md](design.md), built the public
+  landing page, and its `sloplint` checks the floor (tokens, focus, motion, copy) in CI.
+- **ux-ui-agent-skills** (plugin87/ux-ui-agent-skills, `ux-ui-agent-skills@3.1.1`). Its doctrine
+  (token by intent, one theme, eight states, mobile-first, no native select, no emoji or dashes) applies
+  to every web screen and the Compose theme, and its gates run against the real app through
+  [tools/design-gates](tools/design-gates/README.md): states, axe, responsive at 1.25x text, target
+  size, reduced motion, overflow, spacing, mobile-first, keyboard, slop tells and taste.
+
+## Documentation
+
+- [docs/HRM-PROBLEM-STATEMENT.md](docs/HRM-PROBLEM-STATEMENT.md): the HR problems and how the platform addresses them
+- [docs/HRM-Comparison.docx](docs/HRM-Comparison.docx): traditional recruitment versus HireFlow
+- [docs/Ethics-and-Privacy.docx](docs/Ethics-and-Privacy.docx): privacy, bias, matching limits and human decisions
+- [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md): demo accounts and a cross-platform walkthrough
+
+All people, organizations and data in the demo are fictional.
