@@ -313,6 +313,8 @@ dialog.dialog::backdrop { background: oklch(var(--deep) / 0.4); animation: fade-
 .chart-frame { position: relative; overflow: clip; min-width: 0; }
 .recharts-text { font-family: var(--font-body); fill: var(--color-muted); font-size: var(--text-chart); }
 .recharts-cartesian-axis-tick-value { font-family: var(--font-outlier); }
+/* Stage names on category axes are words, not figures: body face, so they fit and wrap as measured. */
+.chart-category-axis .recharts-cartesian-axis-tick-value { font-family: var(--font-body); }
 .recharts-tooltip-wrapper .recharts-default-tooltip { border-radius: var(--radius-input) !important; border: 0 !important; box-shadow: var(--edge-stock), var(--cast-stock) !important; background: var(--color-cotton) !important; font-size: var(--text-chart); }
 
 /* ---------- select (listbox pattern; never a native <select>) ---------- */

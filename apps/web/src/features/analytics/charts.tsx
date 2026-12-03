@@ -14,7 +14,7 @@ export function PipelineBars({ data, compact = false }: { data: PipelineStats; c
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 40, bottom: 0, left: 0 }} barCategoryGap={8}>
           <CartesianGrid horizontal={false} stroke="var(--color-rule)" />
           <XAxis type="number" allowDecimals={false} hide domain={[0, 'dataMax']} />
-          <YAxis type="category" dataKey="label" width={150} {...AXIS} axisLine={false} tick={{ fill: 'var(--color-ink-2)', fontSize: 13 }} />
+          <YAxis type="category" dataKey="label" className="chart-category-axis" width={150} {...AXIS} axisLine={false} tick={{ fill: 'var(--color-ink-2)', fontSize: 13 }} />
           <Tooltip cursor={{ fill: 'var(--color-paper-2)' }} formatter={(v: number, _n, p) => [`${v} (${p.payload.share}%)`, 'Applications']} />
           <Bar dataKey="count" fill="var(--color-accent-2)" barSize={18} radius={[0, 2, 2, 0]} isAnimationActive={!reduced} animationDuration={420} label={{ position: 'right', fill: 'var(--color-ink)', fontSize: 12, fontFamily: 'var(--font-outlier)' }} />
         </BarChart>
@@ -49,7 +49,7 @@ export function StageDurations({ data }: { data: HiringStats['stageDurations'] }
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 48, bottom: 0, left: 0 }}>
           <CartesianGrid horizontal={false} stroke="var(--color-rule)" />
           <XAxis type="number" hide />
-          <YAxis type="category" dataKey="label" width={230} {...AXIS} axisLine={false} tick={{ fill: 'var(--color-ink-2)', fontSize: 13 }} />
+          <YAxis type="category" dataKey="label" className="chart-category-axis" width={230} {...AXIS} axisLine={false} tick={{ fill: 'var(--color-ink-2)', fontSize: 13 }} />
           <Tooltip formatter={(v: number, _n, p) => [p.payload.averageDays === null ? 'No data yet' : `${v} days (median ${p.payload.medianDays}, n=${p.payload.sample})`, 'Average']} />
           <Bar dataKey="value" fill="var(--color-accent-2)" barSize={16} radius={[0, 2, 2, 0]} isAnimationActive={!reduced} label={{ position: 'right', fill: 'var(--color-ink)', fontSize: 12, fontFamily: 'var(--font-outlier)', formatter: (v: number) => (v ? `${v}d` : 'no data') }} />
         </BarChart>
