@@ -178,7 +178,10 @@ Every third-party action is pinned to a commit SHA, and every workflow has least
 
 ## Releasing the Android app
 
-1. Create the signing key once (keep it safe; it can never change for in-place upgrades):
+1. Run `tools/release/setup-android-signing.sh` once. It asks for a password, creates the key in
+   `~/.hireflow/`, and sets the four secrets and `ANDROID_SIGNING_CERT_SHA256` below with `gh`.
+   Back up the keystore and its password: every future update must be signed with the same key.
+   Or do it by hand: create the signing key once (keep it safe; it can never change for in-place upgrades):
    `keytool -genkeypair -v -keystore hireflow-release.jks -alias hireflow -keyalg RSA -keysize 4096 -validity 10000`
 2. Add repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 hireflow-release.jks`),
    `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Optionally set the repository
