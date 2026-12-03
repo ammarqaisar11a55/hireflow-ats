@@ -13,25 +13,25 @@ Built with the Hallmark skill v2.0.0 (`nutlope/hallmark`, commit `04977e15f3dfd6
 - Signature: the pipeline board. Applications are cotton index cards on a felt desk, moved between stages by a person. A hire is the one place coral is pressed in.
 
 ## Tokens
-`apps/web/src/styles/tokens.css` is the source of truth (Hallmark scaffold). Android mirrors the same values in `ui/theme/Color.kt`.
+`apps/web/src/styles/tokens.css` is the source of truth (Hallmark scaffold). Hex values are the exact sRGB conversions of the OKLCH tokens; Android uses the same hex values in `ui/theme/Color.kt`.
 
 | Role | Token | Value | Use |
 | --- | --- | --- | --- |
-| Paper | `--color-paper` | oklch(97% 0.006 55) / #F7F3F0 | App background |
-| Paper 2 | `--color-paper-2` | oklch(94.5% 0.007 55) / #EFEAE6 | Sidebar, toolbars, hover |
-| Paper 3 | `--color-paper-3` | oklch(91.5% 0.009 55) / #E6E0DB | Selected row, pressed |
-| Cotton | `--color-cotton` | oklch(98.8% 0.0045 80) / #FCFBF8 | Cards, panels, dialogs |
-| Desk | `--color-desk` | oklch(94.3% 0.008 64) / #EEE9E3 | Pipeline board ground |
-| Ink | `--color-ink` | oklch(21% 0.012 38) / #211B18 | Text, primary buttons (board) |
-| Ink 2 | `--color-ink-2` | oklch(29% 0.013 40) / #342C28 | Secondary text emphasis |
-| Muted | `--color-muted` | oklch(47% 0.013 45) / #685E59 | Labels, helper text, input borders (3:1) |
-| Rule | `--color-rule` | oklch(87% 0.009 55) / #DCD6D1 | Dividers, table rules |
-| Accent | `--color-accent` | oklch(74% 0.125 30) / #EE8F7A | Chart fills, selection marker |
-| Accent 2 | `--color-accent-2` | oklch(54% 0.165 29) / #B9412F | Link underline hover, focus |
-| Focus | `--color-focus` | oklch(54% 0.17 30) | Focus ring, 2px, offset 2px |
-| Paid / settled | `--color-paid` | oklch(55.5% 0.15 33) | The pressed "Hired" stamp only |
-| Error | `--color-error` | oklch(52% 0.19 27) | Field errors, destructive confirm |
-| Success | `--color-success` | oklch(50% 0.12 150) | Server-confirmed success text |
+| Paper | `--color-paper` | oklch(97% 0.006 55) / #F8F4F1 | App background |
+| Paper 2 | `--color-paper-2` | oklch(94.5% 0.007 55) / #F1ECE8 | Sidebar, toolbars, hover |
+| Paper 3 | `--color-paper-3` | oklch(91.5% 0.009 55) / #E8E1DD | Selected row, pressed |
+| Cotton | `--color-cotton` | oklch(98.8% 0.0045 80) / #FDFBF8 | Cards, panels, dialogs |
+| Desk | `--color-desk` | oklch(94.3% 0.008 64) / #F0EBE7 | Pipeline board ground |
+| Ink | `--color-ink` | oklch(21% 0.012 38) / #1D1614 | Text, primary buttons (board) |
+| Ink 2 | `--color-ink-2` | oklch(29% 0.013 40) / #312926 | Secondary text emphasis |
+| Muted | `--color-muted` | oklch(47% 0.013 45) / #615955 | Labels, helper text, input borders (3:1) |
+| Rule | `--color-rule` | oklch(87% 0.009 55) / #D9D3CF | Dividers, table rules |
+| Accent | `--color-accent` | oklch(74% 0.125 30) / #EF8B7B | Chart fills, selection marker |
+| Accent 2 | `--color-accent-2` | oklch(54% 0.165 29) / #BB3D31 | Link underline hover, focus |
+| Focus | `--color-focus` | oklch(54% 0.17 30) / #BD3A2B | Focus ring, 2px, offset 2px |
+| Paid / settled | `--color-paid` | oklch(55.5% 0.15 33) / #BA4A34 | The pressed "Hired" stamp only |
+| Error | `--color-error` | oklch(52% 0.19 27) / #BE2323 | Field errors, destructive confirm |
+| Success | `--color-success` | oklch(50% 0.12 150) / #21763C | Server-confirmed success text |
 
 Coral is never a band, a fill behind text or a heading colour.
 
@@ -93,9 +93,15 @@ Coral is never a band, a fill behind text or a heading colour.
 - Recharts on web, Compose Canvas on Android, both drawn in the Hallmark data-viz rules: one accent series, neutral context, 1px rule-coloured grid, bars at most 24px with zero baselines, horizontal bars for stage comparisons, no pies or gauges, tabular numerals, labels in ink not in the data colour.
 
 ## Accessibility
-- Contrast: body ink on paper above 14:1; muted on paper 5.6:1; focus ring 3:1 against both surfaces.
+- Contrast (WCAG 2.x, computed from the exact token values above): ink on paper 16.3:1, ink on cotton 17.3:1; muted on paper 6.3:1, on paper 2 5.8:1, on cotton 6.6:1; focus ring 5.1:1 on paper and 5.3:1 on cotton; error on cotton 5.9:1; success on cotton 5.5:1; board type on board 15.7:1. Rendered pages are also measured in every state by the kit's `verify_states` and `axe_audit` gates.
 - Keyboard: every action reachable; the pipeline board supports drag with pointer or keyboard and a "Move to" menu on every card.
 - Screen readers: landmarks, labelled icon buttons, live region for background errors and sync status.
+
+## Doctrine and gates (ux-ui-agent-skills)
+The UI also follows [ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) `3.1.1`, used with Hallmark rather than instead of it: Hallmark set the theme and the floor; the kit adds the doctrine and the measured gates.
+- Doctrine applied everywhere: token by intent (destructive actions use the danger variant on the trigger and in the confirm dialog), one theme from one token source, all eight states on every control, mobile-first base styles, no native `<select>` (the `Listbox` component instead), no one-sided coloured borders, no emoji and no em or en dashes in UI copy, one thing leads on every screen.
+- Redesigns done with the kit: the sign-in and sign-up pages (`/redesign`, split auth template with a brand panel, show and hide password, a live password checklist, the first invalid field focused on submit).
+- Gates run against the real app by `tools/design-gates/run-gates.sh` (signed-in snapshots of every route): `lint_hardcodes`, `lint_native_select`, `check_no_emoji`, `verify_states`, `axe_audit`, `verify_responsive --scale=1.25`, `verify_target_size`, `verify_reduced_motion`, `verify_overflow`, `verify_spacing`, `verify_mobile_first`, `verify_keyboard`, `slop_tells --strict` and `taste_audit --strict`, all with `DS_REQUIRE_BROWSER=1` so a missing browser fails instead of skipping. Gates prove objective correctness, not taste.
 
 ## Exports
 `apps/web/src/styles/tokens.css` (web) and `apps/android/app/src/main/java/com/hireflow/ats/ui/theme/` (Android).
