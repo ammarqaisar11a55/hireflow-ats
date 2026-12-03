@@ -1,11 +1,26 @@
 # HireFlow ATS
 
-A full-stack recruitment and applicant tracking system: a React web app, a native Kotlin Android
-app, and one Node.js/Express API over one MongoDB database, built and released by GitHub Actions.
+**HireFlow ATS is a recruitment and selection management system for HR teams and the candidates
+they hire.** It replaces inboxes and spreadsheets with one structured hiring process: vacancies with
+explicit requirements, applications screened on skills before names, interviews scored against one
+rubric with written evidence, and final decisions that are always made, justified and recorded by a
+person.
 
-HireFlow is decision support, not a decision maker. It screens on skills before names, structures
-interviews around one rubric scored on evidence, and keeps every hiring decision an explicit,
-recorded action by a person. A match score never rejects anyone.
+It ships as three parts built from this monorepo:
+
+- a **React web app** for HR admins, recruiters, hiring managers and candidates;
+- a **native Android app** (Kotlin and Jetpack Compose) with an in-app updater for signed releases;
+- one **Node.js/Express API** over one **MongoDB** database, shared by both clients, so a change made on
+  one appears on the other within seconds.
+
+GitHub Actions tests, builds and releases all three. Built as a Human Resource Management project;
+every person, organization and record in the demo is fictional.
+
+![The HireFlow pipeline board: applications in each stage, blind-screened cards showing a reference instead of a name](docs/screenshots/web-pipeline.jpg)
+
+HireFlow is decision support, not a decision maker. A match score orders the reading and never
+rejects anyone; moving an application to Offered, Hired or Rejected needs a written justification
+from an authorised person, and lands in the history and the audit log.
 
 ## What it does
 
@@ -30,9 +45,55 @@ Highlights:
 - **One backend, live on both clients.** A change on either client reaches the other immediately
   through a Server-Sent Events change feed (web, and Android in the foreground) plus TanStack Query /
   repository refetch; Android also polls notifications every 15 minutes in the background.
+- **Justified human decisions.** Offered, Hired and Rejected are refused by the API without a written
+  justification, which is stored with the decision-maker's name and never shown to the candidate.
 - **Signed Android updates from GitHub Releases.** Draft-first release workflow, SHA-256 and signing
   certificate verification on the device, installation through Android's PackageInstaller with the
   user's confirmation.
+
+## Screenshots
+
+All data shown is fictional demo data from the seed script.
+
+### Web
+
+| | |
+| --- | --- |
+| ![Public landing page](docs/screenshots/web-landing.jpg) | ![Sign-in page with the product panel](docs/screenshots/web-sign-in.jpg) |
+| **Landing page** for signed-out visitors | **Sign in**: one account for web and Android |
+| ![Recruitment overview dashboard](docs/screenshots/web-dashboard.jpg) | ![Blind-screened application with the explainable match](docs/screenshots/web-blind-screening.jpg) |
+| **Dashboard**: figures counted live from the records | **Blind screening**: reference instead of name, every part of the match shown |
+| ![Structured evaluation form](docs/screenshots/web-evaluation.jpg) | ![Recruitment analytics](docs/screenshots/web-analytics.jpg) |
+| **Structured evaluation**: five criteria, evidence for every score | **Analytics** computed from real records |
+
+![Candidate portal home](docs/screenshots/web-candidate-portal.jpg)
+
+**Candidate portal**: applications, interviews in the candidate's timezone, and notifications.
+
+### Android (native Kotlin and Jetpack Compose)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/android-sign-in.jpg" width="240" alt="Android sign-in screen"></td>
+    <td><img src="docs/screenshots/android-candidate-home.jpg" width="240" alt="Candidate home with active applications and the next interview"></td>
+    <td><img src="docs/screenshots/android-application.jpg" width="240" alt="Application progress through each stage, with interview and history"></td>
+  </tr>
+  <tr>
+    <td>Sign in</td>
+    <td>Candidate home</td>
+    <td>Application progress and interview</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/android-recruiter-home.jpg" width="240" alt="Recruiter overview with live counts and the pipeline"></td>
+    <td><img src="docs/screenshots/android-screening.jpg" width="240" alt="Blind-screened application with stage actions"></td>
+    <td><img src="docs/screenshots/android-decision.jpg" width="240" alt="Decline dialog refusing a decision without a written justification"></td>
+  </tr>
+  <tr>
+    <td>Recruiter overview (same figures as the web)</td>
+    <td>Blind screening</td>
+    <td>A decision needs a written justification</td>
+  </tr>
+</table>
 
 ## Architecture
 
