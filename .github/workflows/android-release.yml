@@ -132,9 +132,11 @@ jobs:
       # 9. Generate the release manifest the updater reads
       - name: Release manifest
         working-directory: ${{ runner.temp }}/out
-        env:
-          NOTES: ${{ github.event.head_commit.message }}
         run: |
+          # actions/checkout stores the pushed tag as a lightweight tag, whose contents are the commit
+          # message. Fetch the annotated tag itself so the release notes are the tag's message.
+          git -C "$GITHUB_WORKSPACE" fetch --force --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+          [ "$(git -C "$GITHUB_WORKSPACE" cat-file -t "$TAG")" = tag ] || { echo "::error::$TAG is not an annotated tag; its message is the release notes."; exit 1; }
           MIN=$(cat "$GITHUB_WORKSPACE/apps/android/min-supported-version-code.txt" 2>/dev/null || echo 1)
           jq -n \
             --arg versionName "${{ steps.version.outputs.name }}" \
