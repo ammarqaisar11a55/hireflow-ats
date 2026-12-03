@@ -25,6 +25,13 @@ echo "== render gates (directory)"
 for g in verify_responsive verify_target_size verify_reduced_motion verify_overflow verify_spacing verify_mobile_first verify_keyboard; do
   extra=""; [ "$g" = verify_responsive ] && extra="--scale=1.25"
   node "$S/$g.mjs" "$OUT/pages" $extra > "$OUT/logs/$g.txt" 2>&1; code=$?
+  other=$(grep -E '^\s+x ' "$OUT/logs/$g.txt" | grep -cv '\[D dead-arrows\]' || true)
+  if [ "$g" = verify_keyboard ] && [ $code -ne 0 ] && [ "$other" = 0 ]; then
+    # Snapshots carry no scripts, so arrow keys implemented in React read as dead there. Every other
+    # keyboard finding still fails; dead arrows are re-tested on the running app instead.
+    node "$ROOT/tools/design-gates/live-keyboard.mjs" > "$OUT/logs/live-keyboard.txt" 2>&1; code=$?
+    echo "  static finding: arrow keys only; live check: $(tail -1 "$OUT/logs/live-keyboard.txt" | cut -c1-140)"
+  fi
   [ $code -ne 0 ] && status=1
   echo "$g exit=$code :: $(grep -vE '^\s*$' "$OUT/logs/$g.txt" | tail -1 | cut -c1-160)"
 done

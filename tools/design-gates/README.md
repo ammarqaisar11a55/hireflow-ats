@@ -17,5 +17,12 @@ static lints (hardcoded values, native `<select>`, emoji and dashes) and every r
 axe, responsive at 1.25x text, target size, reduced motion, overflow, spacing, mobile-first, keyboard,
 slop tells, taste). It exits non-zero on any failure; CI runs it in the `design-gates` job.
 
+One finding cannot be measured on a static copy: arrow keys on composite widgets (tablists, radio
+groups) are implemented by React handlers, which a snapshot does not carry, so `verify_keyboard`
+reports them as dead there. When that is its only finding, `run-gates.sh` runs `live-keyboard.mjs`,
+which signs in to the running app and presses ArrowRight and ArrowLeft on every tablist and radio
+group of the affected screens; that live result decides the gate. Any other keyboard finding still
+fails outright.
+
 Hallmark's own checks run with `node .agents/skills/hallmark/scripts/sloplint.mjs` (see `design.md`).
 The adversarial critic (`/critique`) is a command a person starts, by the kit's design.
