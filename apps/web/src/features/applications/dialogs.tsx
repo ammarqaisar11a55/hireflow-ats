@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, SelectField, TextAreaField, TextField } from '@/components/ui/Field';
@@ -16,11 +16,25 @@ const COPY: Partial<Record<ApplicationStatus, { title: string; body: string; cta
   REJECTED: { title: 'Decline this application', body: 'The candidate is told the team will not move forward. This is a human decision; the match score never declines anyone.', cta: 'Decline application' },
 };
 
-/** Explicit, human decision with an optional justification saved to the audit trail. */
+/** Explicit, human stage change. Final decisions require a written justification, saved to the history and audit trail. */
 export function StatusChangeDialog({ open, onClose, applicationId, version, to, candidateName, onDone }: { open: boolean; onClose: () => void; applicationId: string; version?: number; to: ApplicationStatus | null; candidateName?: string; onDone?: () => void }) {
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
-  useEffect(() => setReason(''), [open, to]);
+  const [reasonError, setReasonError] = useState<string | undefined>();
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    setReason('');
+    setReasonError(undefined);
+  }, [open, to]);
+  const isDecision = to === 'REJECTED' || to === 'OFFERED' || to === 'HIRED';
+  const submit = () => {
+    if (isDecision && reason.trim().length < 5) {
+      setReasonError('Write the evidence behind this decision (at least 5 characters)');
+      reasonRef.current?.focus();
+      return;
+    }
+    m.mutate();
+  };
   const m = useMutation({
     mutationFn: () => patch(`/applications/${applicationId}/status`, { status: to, reason: reason.trim() || undefined, expectedVersion: version }),
     onSuccess: () => {
@@ -39,16 +53,22 @@ export function StatusChangeDialog({ open, onClose, applicationId, version, to, 
       onClose={onClose}
       title={copy.title}
       description={candidateName ? `${candidateName}. ${copy.body}` : copy.body}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant={to === 'REJECTED' ? 'danger-solid' : 'primary'} loading={m.isPending} onClick={() => m.mutate()}>{copy.cta}</Button></>}
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant={to === 'REJECTED' ? 'danger-solid' : 'primary'} loading={m.isPending} onClick={submit}>{copy.cta}</Button></>}
     >
       <div className="grid gap-3">
         <TextAreaField
-          label={to === 'REJECTED' || to === 'OFFERED' || to === 'HIRED' ? 'Justification (recommended)' : 'Note (optional)'}
+          ref={reasonRef}
+          label={isDecision ? 'Justification' : 'Note (optional)'}
+          required={isDecision}
+          error={reasonError}
           help="Write the evidence behind the decision. Kept in the internal history and audit log; never shown to the candidate."
           rows={4}
           maxLength={2000}
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
+          onChange={(e) => {
+            setReason(e.target.value);
+            if (reasonError && e.target.value.trim().length >= 5) setReasonError(undefined);
+          }}
         />
         {m.isError && <ErrorState error={m.error} title={m.error instanceof ApiError && m.error.code === 'STALE_VERSION' ? 'Someone else changed this application' : 'The stage did not change'} />}
       </div>
