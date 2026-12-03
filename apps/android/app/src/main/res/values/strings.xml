@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">HireFlow</string>
+    <string name="notification_channel_updates">Application updates</string>
+    <string name="notification_channel_updates_desc">Status changes, interviews and decisions on your applications.</string>
+    <string name="notification_channel_app_update">App updates</string>
+    <string name="notification_channel_app_update_desc">Progress while a new version of HireFlow downloads.</string>
+</resources>

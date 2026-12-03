@@ -1,0 +1,9 @@
+<resources>
+    <!-- Window-level theme only; all UI is Compose, styled by ui/theme/Theme.kt (Hallmark Coral). -->
+    <style name="Theme.HireFlow" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
