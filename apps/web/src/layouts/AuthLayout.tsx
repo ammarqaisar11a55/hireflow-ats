@@ -3,6 +3,9 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { Link } from 'react-router-dom';
 import { Wordmark } from './Shell';
 
+/** The panel capture is the largest element on first paint at desktop widths: fetch it first. React 18 has no typed fetchPriority prop, so the attribute is passed as written in HTML. */
+const LCP_HINT = { fetchpriority: 'high' } as Record<string, string>;
+
 export interface AuthPanel {
   heading: string;
   facts: { icon: ComponentType<SVGProps<SVGSVGElement>>; text: string }[];
@@ -39,7 +42,7 @@ export function AuthLayout({ title, description, children, footer, panel }: { ti
             </ul>
             {panel.image && (
               <figure className="auth__capture" style={{ aspectRatio: `${panel.image.width} / ${panel.image.height}` }}>
-                <img src={panel.image.src} width={panel.image.width} height={panel.image.height} alt={panel.image.alt} loading="lazy" />
+                <img src={panel.image.src} width={panel.image.width} height={panel.image.height} alt={panel.image.alt} loading="eager" decoding="async" {...LCP_HINT} />
               </figure>
             )}
           </div>

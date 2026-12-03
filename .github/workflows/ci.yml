@@ -144,7 +144,8 @@ jobs:
         run: |
           pnpm --filter api seed -- --reset
           (pnpm --filter api dev > /tmp/api.log 2>&1 &)
-          (pnpm --filter web dev > /tmp/web.log 2>&1 &)
+          # Bind Vite to IPv4 explicitly: on current runners "localhost" can resolve to ::1 only.
+          (VITE_PROXY_TARGET=http://127.0.0.1:4000 pnpm --filter web dev --host 127.0.0.1 > /tmp/web.log 2>&1 &)
           npx -y wait-on@8 -t 120000 http://127.0.0.1:4000/api/v1/health http://127.0.0.1:5173/
       - name: ux-ui-agent-skills gates
         run: tools/design-gates/run-gates.sh tools/design-gates/out
