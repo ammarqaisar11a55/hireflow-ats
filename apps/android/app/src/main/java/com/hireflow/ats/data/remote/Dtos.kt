@@ -1,0 +1,149 @@
+package com.hireflow.ats.data.remote
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+/* Wire models for the shared REST API (packages/contracts/openapi.yaml). Unknown fields are ignored. */
+
+@Serializable data class Envelope<T>(val data: T)
+@Serializable data class PageMeta(val page: Int = 1, val pageSize: Int = 20, val total: Int = 0, val totalPages: Int = 1, val unread: Int? = null)
+@Serializable data class Paged<T>(val data: List<T> = emptyList(), val meta: PageMeta = PageMeta())
+@Serializable data class ApiErrorBody(val error: ApiErrorDetail? = null)
+@Serializable data class ApiErrorDetail(val code: String = "UNKNOWN", val message: String = "Something went wrong.", val details: JsonElement? = null)
+
+@Serializable data class Organization(val id: String, val name: String, val timezone: String = "UTC")
+@Serializable data class UserDto(
+    val id: String, val name: String, val email: String, val role: String,
+    val organizationId: String? = null, val title: String? = null, val isVerified: Boolean = false, val isActive: Boolean = true,
+)
+@Serializable data class MeDto(
+    val id: String, val name: String, val email: String, val role: String,
+    val organizationId: String? = null, val title: String? = null, val isVerified: Boolean = false,
+    val organization: Organization? = null,
+)
+@Serializable data class SessionDto(val user: UserDto, val accessToken: String, val accessTokenExpiresIn: Int = 900, val refreshToken: String? = null)
+@Serializable data class LoginRequest(val email: String, val password: String)
+@Serializable data class RegisterRequest(val name: String, val email: String, val password: String)
+@Serializable data class RefreshRequest(val refreshToken: String)
+@Serializable data class EmailRequest(val email: String)
+@Serializable data class MessageDto(val message: String = "")
+
+@Serializable data class ExperienceReq(val minYears: Double = 0.0, val description: String? = null)
+@Serializable data class EducationReq(val minLevel: String = "NONE", val fieldsOfStudy: List<String> = emptyList())
+@Serializable data class MyApplicationRef(val id: String, val status: String)
+@Serializable data class ManagerRef(val id: String, val name: String? = null)
+@Serializable data class JobDto(
+    val id: String, val title: String, val department: String? = null, val description: String = "",
+    val requirements: List<String> = emptyList(), val requiredSkills: List<String> = emptyList(), val niceToHaveSkills: List<String> = emptyList(),
+    val experienceRequirements: ExperienceReq = ExperienceReq(), val educationRequirements: EducationReq = EducationReq(),
+    val location: String = "", val workplaceType: String = "ONSITE", val employmentType: String = "FULL_TIME",
+    val openings: Int = 1, val deadline: String? = null, val status: String = "PUBLISHED", val isOpen: Boolean = true,
+    val organizationName: String? = null, val applicationCount: Int? = null, val activeApplicationCount: Int? = null,
+    val myApplication: MyApplicationRef? = null, val assignedHiringManagers: List<ManagerRef> = emptyList(),
+    val pipeline: Map<String, Int> = emptyMap(),
+)
+
+@Serializable data class ApplyRequest(val jobId: String, val resumeId: String? = null, val coverLetter: String? = null)
+@Serializable data class JobRef(val id: String, val title: String, val location: String? = null, val employmentType: String? = null, val workplaceType: String? = null, val organizationName: String? = null, val department: String? = null, val timezone: String? = null)
+@Serializable data class InterviewRef(val id: String, val scheduledAt: String, val duration: Int = 60, val interviewType: String = "VIDEO")
+@Serializable data class MyApplicationDto(
+    val id: String, val status: String, val statusLabel: String = "", val appliedAt: String, val updatedAt: String,
+    val canWithdraw: Boolean = false, val job: JobRef, val nextInterview: InterviewRef? = null,
+)
+@Serializable data class HistoryItem(val from: String? = null, val to: String, val at: String, val label: String? = null, val reason: String? = null, val automatic: Boolean = false)
+@Serializable data class PersonRef(val id: String? = null, val name: String)
+@Serializable data class InterviewBrief(
+    val id: String, val round: Int = 1, val title: String? = null, val scheduledAt: String, val duration: Int = 60,
+    val interviewType: String = "VIDEO", val location: String? = null, val meetingUrl: String? = null, val status: String = "SCHEDULED",
+    val interviewers: List<PersonRef> = emptyList(), val submittedEvaluations: Int = 0,
+)
+@Serializable data class MyApplicationDetailDto(
+    val id: String, val status: String, val statusLabel: String = "", val appliedAt: String, val updatedAt: String,
+    val canWithdraw: Boolean = false, val coverLetter: String? = null, val job: JobRef,
+    val statusHistory: List<HistoryItem> = emptyList(), val interviews: List<InterviewBrief> = emptyList(),
+)
+@Serializable data class WithdrawRequest(val reason: String? = null)
+
+@Serializable data class CandidateBrief(
+    val id: String, val referenceId: String? = null, val displayName: String = "Candidate", val name: String? = null,
+    val email: String? = null, val headline: String? = null, val skills: List<String> = emptyList(), val blind: Boolean = false,
+)
+@Serializable data class ApplicationListItemDto(
+    val id: String, val status: String, val version: Int = 0, val appliedAt: String, val updatedAt: String,
+    val job: JobRef, val candidate: CandidateBrief? = null, val matchScore: Int? = null, val nextInterviewAt: String? = null, val blind: Boolean = false,
+)
+@Serializable data class SkillsBreakdown(val score: Int = 0, val matched: List<String> = emptyList(), val missing: List<String> = emptyList(), val niceToHaveMatched: List<String> = emptyList())
+@Serializable data class ExperienceBreakdown(val score: Int = 0, val candidateYears: Double = 0.0, val requiredYears: Double = 0.0)
+@Serializable data class EducationBreakdown(val score: Int = 0, val candidateLevel: String = "NONE", val requiredLevel: String = "NONE")
+@Serializable data class Breakdown(val skills: SkillsBreakdown = SkillsBreakdown(), val experience: ExperienceBreakdown = ExperienceBreakdown(), val education: EducationBreakdown = EducationBreakdown())
+@Serializable data class MatchDto(val score: Int = 0, val breakdown: Breakdown = Breakdown(), val explanation: List<String> = emptyList(), val disclaimer: String = "")
+@Serializable data class ExperienceDto(val id: String? = null, val company: String = "", val title: String = "", val location: String? = null, val startDate: String? = null, val endDate: String? = null, val current: Boolean = false, val description: String? = null)
+@Serializable data class EducationDto(val id: String? = null, val institution: String = "", val degree: String? = null, val fieldOfStudy: String? = null, val level: String = "BACHELOR", val startYear: Int? = null, val endYear: Int? = null)
+@Serializable data class ContactDto(val phone: String? = null, val location: String? = null, val linkedinUrl: String? = null, val portfolioUrl: String? = null)
+@Serializable data class CandidateDto(
+    val id: String, val referenceId: String? = null, val blind: Boolean = false, val displayName: String = "Candidate",
+    val name: String? = null, val email: String? = null, val headline: String? = null, val summary: String? = null,
+    val skills: List<String> = emptyList(), val experience: List<ExperienceDto> = emptyList(), val education: List<EducationDto> = emptyList(),
+    val contactInformation: ContactDto? = null, val resumeId: String? = null,
+)
+@Serializable data class DecisionDto(val outcome: String, val decidedAt: String? = null, val decidedBy: String? = null, val justification: String? = null)
+@Serializable data class StaffApplicationDetailDto(
+    val id: String, val status: String, val statusLabel: String = "", val version: Int = 0, val appliedAt: String, val updatedAt: String,
+    val blind: Boolean = false, val job: JobRef, val candidate: CandidateDto? = null, val screening: MatchDto? = null,
+    val statusHistory: List<HistoryItem> = emptyList(), val decision: DecisionDto? = null, val interviews: List<InterviewBrief> = emptyList(),
+    val allowedTransitions: List<String> = emptyList(), val coverLetter: String? = null,
+)
+@Serializable data class StatusChangeRequest(val status: String, val reason: String? = null, val expectedVersion: Int? = null)
+
+@Serializable data class InterviewListItemDto(
+    val id: String, val applicationId: String, val job: JobRef, val candidateName: String? = null, val round: Int = 1, val title: String? = null,
+    val scheduledAt: String, val duration: Int = 60, val interviewType: String = "VIDEO", val location: String? = null, val meetingUrl: String? = null,
+    val status: String = "SCHEDULED", val interviewers: List<PersonRef> = emptyList(), val isInterviewer: Boolean = false,
+    val myEvaluationStatus: String? = null, val submittedEvaluations: Int = 0,
+)
+@Serializable data class Criterion(val key: String, val label: String, val description: String? = null)
+@Serializable data class MyEvaluationRef(val id: String, val status: String)
+@Serializable data class InterviewDetailDto(
+    val id: String, val applicationId: String, val job: JobRef, val round: Int = 1, val title: String? = null, val scheduledAt: String,
+    val duration: Int = 60, val interviewType: String = "VIDEO", val location: String? = null, val meetingUrl: String? = null, val status: String = "SCHEDULED",
+    val interviewers: List<PersonRef> = emptyList(), val questions: List<String> = emptyList(), val criteria: List<Criterion> = emptyList(),
+    val candidate: CandidateDto? = null, val isInterviewer: Boolean = false, val canManage: Boolean = false, val myEvaluation: MyEvaluationRef? = null,
+)
+@Serializable data class ScheduleInterviewRequest(
+    val applicationId: String, val interviewers: List<String>, val scheduledAt: String, val duration: Int, val interviewType: String,
+    val meetingUrl: String? = null, val location: String? = null, val questions: List<String> = emptyList(),
+)
+@Serializable data class UpdateInterviewRequest(val status: String? = null, val reason: String? = null)
+@Serializable data class ScoreDto(val criterionKey: String, val score: Int, val comment: String? = null)
+@Serializable data class EvaluationDto(
+    val id: String, val interviewId: String, val interviewer: PersonRef, val scores: List<ScoreDto> = emptyList(), val comments: String? = null,
+    val recommendation: String? = null, val status: String = "DRAFT", val overallScore: Double? = null,
+)
+@Serializable data class EvaluationGroupDto(
+    val interviewId: String, val round: Int = 1, val canViewOthers: Boolean = false, val hiddenCount: Int = 0,
+    val mine: EvaluationDto? = null, val evaluations: List<EvaluationDto> = emptyList(), val criteria: List<Criterion> = emptyList(),
+)
+@Serializable data class EvaluationRequest(val interviewId: String? = null, val scores: List<ScoreDto>, val comments: String? = null, val recommendation: String? = null, val submit: Boolean)
+
+@Serializable data class ResumeDto(val id: String, val originalFilename: String, val fileSize: Long = 0, val uploadedAt: String? = null, val parseStatus: String = "PARSED", val isDefault: Boolean = false, val parsedData: ParsedResumeDto = ParsedResumeDto())
+@Serializable data class ParsedResumeDto(val skills: List<String> = emptyList(), val phone: String? = null, val warnings: List<String> = emptyList())
+@Serializable data class CompletenessCheck(val key: String, val label: String, val done: Boolean)
+@Serializable data class Completeness(val percent: Int = 0, val checks: List<CompletenessCheck> = emptyList())
+@Serializable data class MyProfileDto(
+    val id: String, val referenceId: String? = null, val name: String? = null, val email: String? = null, val headline: String? = null, val summary: String? = null,
+    val skills: List<String> = emptyList(), val experience: List<ExperienceDto> = emptyList(), val education: List<EducationDto> = emptyList(),
+    val contactInformation: ContactDto? = null, val resume: ResumeDto? = null, val completeness: Completeness = Completeness(), val isVerified: Boolean? = null,
+)
+@Serializable data class ProfileUpdate(
+    val name: String? = null, val headline: String? = null, val summary: String? = null, val skills: List<String>? = null,
+    val experience: List<ExperienceDto>? = null, val education: List<EducationDto>? = null, val contactInformation: ContactDto? = null, val resumeId: String? = null,
+)
+@Serializable data class DownloadDto(val url: String, val expiresIn: Int = 300, val filename: String = "resume")
+
+@Serializable data class NotificationDto(val id: String, val title: String, val message: String, val type: String = "SYSTEM", val link: String? = null, val isRead: Boolean = false, val createdAt: String)
+@Serializable data class OverviewDto(
+    val activeJobs: Int = 0, val totalApplications: Int = 0, val awaitingReview: Int = 0, val shortlisted: Int = 0,
+    val scheduledInterviews: Int = 0, val completedInterviews: Int = 0, val offers: Int = 0, val hired: Int = 0,
+)
+@Serializable data class StageCount(val status: String, val label: String, val count: Int, val share: Double = 0.0)
+@Serializable data class PipelineDto(val total: Int = 0, val stages: List<StageCount> = emptyList())

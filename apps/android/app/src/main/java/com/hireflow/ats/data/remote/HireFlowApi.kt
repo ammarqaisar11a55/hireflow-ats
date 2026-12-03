@@ -1,0 +1,78 @@
+package com.hireflow.ats.data.remote
+
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.Multipart
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Part
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+/** The same REST API the web app uses: one backend, one database, both clients. */
+interface HireFlowApi {
+    // Auth (X-Client-Type: android is added by AuthInterceptor, so refresh tokens come back in the body)
+    @POST("auth/login") suspend fun login(@Body body: LoginRequest): Envelope<SessionDto>
+    @POST("auth/register") suspend fun register(@Body body: RegisterRequest): Envelope<SessionDto>
+    @POST("auth/forgot-password") suspend fun forgotPassword(@Body body: EmailRequest): Envelope<MessageDto>
+    @POST("auth/logout") suspend fun logout(@Body body: RefreshRequest)
+    @POST("auth/resend-verification") suspend fun resendVerification(): Envelope<MessageDto>
+    @GET("users/me") suspend fun me(): Envelope<MeDto>
+    @GET("users") suspend fun staff(@Query("pageSize") pageSize: Int = 100, @Query("role") role: String? = null): Paged<UserDto>
+
+    // Jobs
+    @GET("jobs") suspend fun jobs(
+        @Query("q") q: String? = null, @Query("employmentType") employmentType: String? = null,
+        @Query("workplaceType") workplaceType: String? = null, @Query("status") status: String? = null,
+        @Query("page") page: Int = 1, @Query("pageSize") pageSize: Int = 30,
+    ): Paged<JobDto>
+    @GET("jobs/{id}") suspend fun job(@Path("id") id: String): Envelope<JobDto>
+
+    // Applications
+    @POST("applications") suspend fun apply(@Body body: ApplyRequest): Envelope<MyApplicationDetailDto>
+    @GET("applications") suspend fun myApplications(@Query("status") status: String? = null, @Query("pageSize") pageSize: Int = 50): Paged<MyApplicationDto>
+    @GET("applications/{id}") suspend fun myApplication(@Path("id") id: String): Envelope<MyApplicationDetailDto>
+    @POST("applications/{id}/withdraw") suspend fun withdraw(@Path("id") id: String, @Body body: WithdrawRequest): Envelope<MyApplicationDetailDto>
+    @GET("applications") suspend fun staffApplications(
+        @Query("status") status: String? = null, @Query("jobId") jobId: String? = null, @Query("q") q: String? = null,
+        @Query("sort") sort: String = "updated", @Query("pageSize") pageSize: Int = 50,
+    ): Paged<ApplicationListItemDto>
+    @GET("applications/{id}") suspend fun staffApplication(@Path("id") id: String): Envelope<StaffApplicationDetailDto>
+    @PATCH("applications/{id}/status") suspend fun changeStatus(@Path("id") id: String, @Body body: StatusChangeRequest): Envelope<StaffApplicationDetailDto>
+
+    // Candidate profile and resumes
+    @GET("candidates/me") suspend fun myProfile(): Envelope<MyProfileDto>
+    @PATCH("candidates/me") suspend fun updateProfile(@Body body: ProfileUpdate): Envelope<MyProfileDto>
+    @GET("candidates/{id}") suspend fun candidate(@Path("id") id: String): Envelope<CandidateDto>
+    @GET("resumes/mine") suspend fun myResumes(): Envelope<List<ResumeDto>>
+    @Multipart @POST("resumes/upload") suspend fun uploadResume(@Part file: MultipartBody.Part, @Part("makeDefault") makeDefault: RequestBody): Envelope<ResumeDto>
+    @DELETE("resumes/{id}") suspend fun deleteResume(@Path("id") id: String)
+    @GET("resumes/{id}/download") suspend fun resumeDownload(@Path("id") id: String): Envelope<DownloadDto>
+
+    // Interviews and evaluations
+    @GET("interviews") suspend fun interviews(
+        @Query("status") status: String? = null, @Query("mine") mine: String? = null, @Query("from") from: String? = null,
+        @Query("pageSize") pageSize: Int = 50,
+    ): Paged<InterviewListItemDto>
+    @GET("interviews/{id}") suspend fun interview(@Path("id") id: String): Envelope<InterviewDetailDto>
+    @POST("interviews") suspend fun scheduleInterview(@Body body: ScheduleInterviewRequest): Envelope<InterviewDetailDto>
+    @PATCH("interviews/{id}") suspend fun updateInterview(@Path("id") id: String, @Body body: UpdateInterviewRequest): Envelope<InterviewDetailDto>
+    @GET("evaluations") suspend fun evaluations(@Query("interviewId") interviewId: String): Envelope<List<EvaluationGroupDto>>
+    @POST("evaluations") suspend fun createEvaluation(@Body body: EvaluationRequest): Envelope<EvaluationDto>
+    @PATCH("evaluations/{id}") suspend fun updateEvaluation(@Path("id") id: String, @Body body: EvaluationRequest): Envelope<EvaluationDto>
+
+    // Notifications and analytics
+    @GET("notifications") suspend fun notifications(@Query("pageSize") pageSize: Int = 30, @Query("unreadOnly") unreadOnly: String? = null): Paged<NotificationDto>
+    @PATCH("notifications/{id}/read") suspend fun markRead(@Path("id") id: String)
+    @POST("notifications/read-all") suspend fun markAllRead()
+    @GET("analytics/overview") suspend fun overview(): Envelope<OverviewDto>
+    @GET("analytics/recruitment-pipeline") suspend fun pipeline(): Envelope<PipelineDto>
+}
+
+/** Refresh calls go through a bare client so they never recurse through the authenticator. */
+interface AuthRefreshApi {
+    @POST("auth/refresh") suspend fun refresh(@Body body: RefreshRequest): Envelope<SessionDto>
+}
