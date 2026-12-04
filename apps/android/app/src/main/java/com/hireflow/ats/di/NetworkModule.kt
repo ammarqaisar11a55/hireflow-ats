@@ -35,7 +35,8 @@ object NetworkModule {
     fun json(): Json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true; encodeDefaults = false }
 
     @Provides @Singleton @Named("bare")
-    fun bareClient(auth: AuthInterceptor): OkHttpClient = OkHttpClient.Builder()
+    fun bareClient(auth: AuthInterceptor, server: com.hireflow.ats.data.local.ServerUrlInterceptor): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(server)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(auth)
