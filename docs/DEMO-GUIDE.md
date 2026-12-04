@@ -128,6 +128,19 @@ Northwind Talent (Demo) runs **blind screening** and the `Asia/Karachi` timezone
    and see the system notification (the background sync runs at most every 15 minutes; Android may
    delay it further).
 
+### Testing on your own phone
+
+1. Install the APK from the latest GitHub release (allow your browser or file manager to install apps
+   when Android asks).
+2. Run the API on your computer (`pnpm dev`) and connect the phone to the **same Wi-Fi**.
+3. Find the computer's Wi-Fi address (`ip -4 addr` on Linux, `ipconfig` on Windows, for example
+   `192.168.1.20`). If a firewall is on, allow incoming connections on port 4000.
+4. On the sign-in screen tap **Server**, enter `192.168.1.20:4000` (your address), tap **Test**, then
+   **Save**. Sign in with any demo account above.
+
+The computer must stay on and awake while you test. Mobile data cannot reach a computer on your home
+network; for that, deploy the API and enter its `https://` address instead.
+
 ## 6. Update demonstration
 
 The in-app updater installs a newer **stable** GitHub release of the app, after verifying it. The

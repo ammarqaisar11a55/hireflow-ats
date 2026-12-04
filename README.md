@@ -217,6 +217,13 @@ it elsewhere with `hireflow.apiBaseUrl=https://your-host/api/v1/` in `apps/andro
 or `HIREFLOW_API_BASE_URL` in CI. Cleartext HTTP is allowed only when the base URL is a local
 development host; a build for an `https://` backend gets an HTTPS-only network security config.
 
+The server can also be changed in the app: **Server** on the sign-in screen takes an address such as
+`192.168.1.20:4000` (your computer on the same Wi-Fi), tests it and remembers it. Plain `http` is
+accepted only for private network addresses; anything on the internet must use `https`. The app follows
+Material 3, with the website's exact Coral colours in light mode, a dark theme, a System / Light / Dark
+switch and optional wallpaper colours (Material You) in Settings, and an optional fingerprint or screen
+lock.
+
 ## Docker
 
 ```bash
