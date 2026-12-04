@@ -29,6 +29,10 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -95,8 +99,28 @@ fun HireFlowRoot(auth: AuthRepository, updates: UpdateViewModel, syncState: Stat
         when (s) {
             SessionState.Restoring -> Box(Modifier.fillMaxSize().background(Hf.colors.paper), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Hf.colors.ink) }
             SessionState.SignedOut -> AuthNav(auth)
-            is SessionState.SignedIn -> SignedInNav(s.me, auth, updates, syncState)
+            is SessionState.SignedIn ->
+                if (s.me.role == "PLATFORM_ADMIN") PlatformAdminOnWeb(s.me.name, auth) else SignedInNav(s.me, auth, updates, syncState)
         }
+    }
+}
+
+/**
+ * Platform administration (organizations and their HR admins) lives in the web app; the API refuses
+ * platform admins on every recruitment endpoint, so the phone says so instead of showing staff screens.
+ */
+@Composable
+private fun PlatformAdminOnWeb(name: String, auth: AuthRepository) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var busy by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().background(Hf.colors.paper).systemBarsPadding().padding(Hf.tokens.spaceLg), contentAlignment = Alignment.Center) {
+        com.hireflow.ats.ui.components.EmptyState(
+            title = "Platform administration is on the web",
+            body = "$name, organizations and their HR admins are managed in the HireFlow web app. Sign in there with this account. The Android app is for HR teams and candidates.",
+            action = {
+                com.hireflow.ats.ui.components.HfButton("Sign out", { busy = true; scope.launch { auth.logout() } }, loading = busy)
+            },
+        )
     }
 }
 
