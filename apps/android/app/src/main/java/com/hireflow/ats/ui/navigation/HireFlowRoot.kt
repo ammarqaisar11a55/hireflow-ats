@@ -13,6 +13,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Event
@@ -68,19 +76,19 @@ import com.hireflow.ats.ui.theme.Hf
 import com.hireflow.ats.updater.UpdateViewModel
 import kotlinx.coroutines.flow.StateFlow
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
+private data class Tab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
 
 private val candidateTabs = listOf(
-    Tab("home", "Home", Icons.Outlined.Home),
-    Tab("jobs", "Vacancies", Icons.Outlined.Search),
-    Tab("applications", "Applications", Icons.AutoMirrored.Outlined.Assignment),
-    Tab("profile", "Profile", Icons.Outlined.Person),
+    Tab("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
+    Tab("jobs", "Jobs", Icons.Outlined.Search, Icons.Filled.Search),
+    Tab("applications", "Applications", Icons.AutoMirrored.Outlined.Assignment, Icons.AutoMirrored.Filled.Assignment),
+    Tab("profile", "Profile", Icons.Outlined.Person, Icons.Filled.Person),
 )
 private val staffTabs = listOf(
-    Tab("overview", "Overview", Icons.Outlined.Dashboard),
-    Tab("candidates", "Candidates", Icons.Outlined.People),
-    Tab("interviews", "Interviews", Icons.Outlined.Event),
-    Tab("vacancies", "Vacancies", Icons.Outlined.Work),
+    Tab("overview", "Overview", Icons.Outlined.Dashboard, Icons.Filled.Dashboard),
+    Tab("candidates", "Candidates", Icons.Outlined.People, Icons.Filled.People),
+    Tab("interviews", "Interviews", Icons.Outlined.Event, Icons.Filled.Event),
+    Tab("vacancies", "Vacancies", Icons.Outlined.Work, Icons.Filled.Work),
 )
 
 /** Role-based navigation: candidates and staff get different graphs from the same backend session. */
@@ -97,7 +105,7 @@ fun HireFlowRoot(auth: AuthRepository, updates: UpdateViewModel, syncState: Stat
         label = "session",
     ) { s ->
         when (s) {
-            SessionState.Restoring -> Box(Modifier.fillMaxSize().background(Hf.colors.paper), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Hf.colors.ink) }
+            SessionState.Restoring -> Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             SessionState.SignedOut -> AuthNav(auth)
             is SessionState.SignedIn ->
                 if (s.me.role == "PLATFORM_ADMIN") PlatformAdminOnWeb(s.me.name, auth) else SignedInNav(s.me, auth, updates, syncState)
@@ -175,15 +183,14 @@ private fun NavHostController.switchTab(route: String) = navigate(route) {
 private fun BottomBar(nav: NavHostController, tabs: List<Tab>) {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
-    val c = Hf.colors
-    NavigationBar(containerColor = c.paper2, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {
+    NavigationBar {
         tabs.forEach { tab ->
+            val selected = current == tab.route
             NavigationBarItem(
-                selected = current == tab.route,
+                selected = selected,
                 onClick = { nav.switchTab(tab.route) },
-                icon = { Icon(tab.icon, contentDescription = null) },
+                icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
                 label = { Text(tab.label) },
-                colors = NavigationBarItemDefaults.colors(selectedIconColor = c.ink, selectedTextColor = c.ink, indicatorColor = c.paper3, unselectedIconColor = c.muted, unselectedTextColor = c.muted),
             )
         }
     }

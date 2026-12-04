@@ -1,9 +1,17 @@
 <resources>
-    <!-- Window-level theme only; all UI is Compose, styled by ui/theme/Theme.kt (Hallmark Coral). -->
+    <!-- Window-level theme only; all UI is Compose, styled by ui/theme/Theme.kt (Material 3). -->
     <style name="Theme.HireFlow" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Splash screen (core-splashscreen, the Android 12 splash on every version). -->
+    <style name="Theme.HireFlow.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/paper</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/brand</item>
+        <item name="postSplashScreenTheme">@style/Theme.HireFlow</item>
     </style>
 </resources>

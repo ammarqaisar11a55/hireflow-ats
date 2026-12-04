@@ -1,6 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Window-level colours matching the Material 3 surfaces in ui/theme/Color.kt. -->
     <color name="paper">#F8F4F1</color>
-    <color name="paper_dark">#130E0C</color>
+    <color name="paper_dark">#1C100F</color>
+    <!-- The web wordmark tile (board) behind the logo mark: launcher icon and splash. -->
+    <color name="brand">#1F1917</color>
     <color name="board">#1F1917</color>
     <color name="board_type">#F6F3EF</color>
 </resources>

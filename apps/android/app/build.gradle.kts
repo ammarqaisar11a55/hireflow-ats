@@ -42,6 +42,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Builds for local testing may connect over plain http to private-network servers chosen in the
+        // app (the app itself refuses http to anything else); builds for a deployed https backend never do.
+        buildConfigField("boolean", "ALLOW_LAN_HTTP", localBackend.toString())
         manifestPlaceholders["networkSecurityConfig"] =
             if (localBackend) "@xml/network_security_config_local" else "@xml/network_security_config"
         // GitHub repository the updater reads stable releases from (configured, never hardcoded per version).
@@ -129,6 +132,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.biometric)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

@@ -22,6 +22,9 @@ object Dates {
     private val dateTime = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.UK)
     fun date(iso: String?): String = iso?.let { runCatching { date.format(Instant.parse(it).atZone(zone)) }.getOrNull() } ?: "Not set"
     fun dateTime(iso: String?): String = iso?.let { runCatching { dateTime.format(Instant.parse(it).atZone(zone)) + " " + zone.id }.getOrNull() } ?: "Not set"
+    private val weekdayTime = DateTimeFormatter.ofPattern("EEEE, HH:mm", Locale.UK)
+    /** "Saturday, 11:00": the day and time beside a calendar tile that already shows the date. */
+    fun weekdayTime(iso: String?): String = iso?.let { runCatching { weekdayTime.format(Instant.parse(it).atZone(zone)) }.getOrNull() } ?: "Not set"
     fun relative(iso: String?): String {
         val t = iso?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return ""
         val mins = (System.currentTimeMillis() - t.toEpochMilli()) / 60000
