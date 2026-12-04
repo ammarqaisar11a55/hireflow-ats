@@ -70,4 +70,8 @@ const c = (await session('candidate@hireflow.demo')).page;
 for (const [p, n] of [['/my', 'portal-home'], ['/my/jobs', 'portal-jobs'], ['/my/applications?tab=all', 'portal-applications'], ['/my/interviews?tab=all', 'portal-interviews'], ['/my/profile', 'portal-profile']]) await go(c, p, n);
 await c.goto(`${BASE}/my/jobs`); await settle(c); await c.locator('main ul a').first().click(); await snap(c, 'portal-job');
 await c.goto(`${BASE}/my/applications?tab=all`); await settle(c); await c.locator('main ul a').first().click(); await snap(c, 'portal-application');
+const pa = (await session('platform@hireflow.demo')).page;
+await go(pa, '/platform/organizations', 'platform-organizations');
+await pa.goto(`${BASE}/platform/organizations?q=`); await settle(pa); await pa.getByRole('link', { name: /Bluewater/ }).click(); await snap(pa, 'platform-organization');
+await go(pa, '/platform/account', 'platform-account');
 await browser.close();
