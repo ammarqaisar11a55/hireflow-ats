@@ -194,13 +194,15 @@ button.chip:focus-visible { outline: var(--ring-width) solid var(--color-focus);
 .table td { padding: var(--space-sm); border-bottom: 1px solid var(--color-rule); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .table td.num, .table th.num { text-align: right; }
+/* Column headers are words: the figure face is for the numbers below them. */
+.table th.num { font-family: var(--font-body); font-variant-numeric: normal; }
 .table tbody tr { transition: background-color var(--dur-micro) var(--ease-out); }
 @media (hover: hover) { .table tbody tr[data-href]:hover { background: var(--color-paper-2); cursor: pointer; } }
 /* Mobile is the base: rows restack as labelled blocks; from 60rem they are a table. */
 .table--stack thead { display: none; }
 .table--stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-sm); padding: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
 .table--stack td { padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
-.table--stack td[data-label]::before { content: attr(data-label) ": "; color: var(--color-muted); }
+.table--stack td[data-label]::before { content: attr(data-label) ": "; color: var(--color-muted); font-family: var(--font-body); font-variant-numeric: normal; }
 .table--stack td.num { text-align: left; }
 .table--stack td:first-child { grid-column: 1 / -1; }
 @media (min-width: 60rem) {

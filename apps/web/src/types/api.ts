@@ -1,4 +1,4 @@
-export type Role = 'HR_ADMIN' | 'RECRUITER' | 'HIRING_MANAGER' | 'CANDIDATE';
+export type Role = 'PLATFORM_ADMIN' | 'HR_ADMIN' | 'RECRUITER' | 'HIRING_MANAGER' | 'CANDIDATE';
 export type JobStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED' | 'ARCHIVED';
 export type EmploymentType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERNSHIP' | 'TEMPORARY';
 export type WorkplaceType = 'ONSITE' | 'HYBRID' | 'REMOTE';
@@ -16,6 +16,19 @@ export interface Page<T> { data: T[]; meta: PageMeta }
 export interface Organization { id: string; name: string; slug: string; timezone: string; settings: { blindScreening: boolean; allowEvaluationVisibilityBeforeSubmit?: boolean } }
 export interface User { id: string; name: string; email: string; role: Role; organizationId: string | null; title: string | null; isVerified: boolean; isActive: boolean; createdAt?: string; lastLoginAt?: string | null }
 export interface Me extends User { organization: Organization | null; home: string }
+
+/** Platform administration: organizations and their HR admins (counts only, never recruitment data). */
+export interface PlatformOrganization {
+  id: string; name: string; slug: string; timezone: string; blindScreening: boolean; createdAt: string;
+  hrAdmins: { active: number; inactive: number; pendingInvitations: number };
+  otherStaff: number; openVacancies: number; applications: number;
+}
+export interface HrAdminInvitation { id: string; email: string; name: string | null; invitedAt: string; expiresAt: string; status: 'PENDING' | 'EXPIRED'; invitedBy: string | null }
+export interface PlatformOrganizationDetail {
+  id: string; name: string; slug: string; timezone: string; blindScreening: boolean; createdAt: string;
+  hrAdmins: User[]; invitations: HrAdminInvitation[];
+  counts: { otherStaff: number; openVacancies: number; applications: number };
+}
 
 export interface Job {
   id: string; organizationId: string; organizationName?: string; title: string; department: string | null; description: string;

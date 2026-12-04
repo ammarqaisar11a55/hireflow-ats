@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { CalendarClock, CheckCircle2, EyeOff, FileText, KanbanSquare, ListChecks, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -12,7 +12,8 @@ import { ErrorState } from '@/components/ui/States';
 import { AuthLayout, type AuthPanel } from '@/layouts/AuthLayout';
 import { ApiError, api, get, post } from '@/services/api';
 import { useAuth } from '@/stores/auth';
-import type { Me, User } from '@/types/api';
+import { ROLE_LABEL } from '@/lib/format';
+import type { Me, Role, User } from '@/types/api';
 import { homeFor } from '../session';
 import { emailSchema, passwordSchema } from './schemas';
 
@@ -219,18 +220,42 @@ export function AcceptInvitationPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = params.get('token') ?? '';
-  const form = useForm<z.infer<typeof inviteSchema>>({ resolver: zodResolver(inviteSchema), mode: 'onTouched' });
+  const preview = useQuery({
+    queryKey: ['invitation', token],
+    queryFn: () => get<{ email: string; name: string | null; role: Role; organizationName: string | null }>('/auth/invitation', { token }),
+    enabled: token.length >= 20,
+    retry: false,
+  });
+  const form = useForm<z.infer<typeof inviteSchema>>({ resolver: zodResolver(inviteSchema), mode: 'onTouched', defaultValues: { name: '', password: '' } });
+  useEffect(() => {
+    if (preview.data?.name && !form.getValues('name')) form.setValue('name', preview.data.name);
+  }, [preview.data, form]);
   const m = useMutation({
     mutationFn: async (v: z.infer<typeof inviteSchema>) => completeSignIn((await post<Session>('/auth/accept-invitation', { token, ...v })).accessToken),
     onSuccess: (me) => navigate(homeFor(me.role), { replace: true }),
   });
+  const invite = preview.data;
+  if (!token || preview.isError) {
+    return (
+      <AuthLayout panel={SIGN_IN_PANEL} title="This invitation link does not work" description="It may have expired, been replaced by a newer link, or already been used. Invitation links work for 7 days.">
+        <p className="text-sm muted">Ask the person who invited you to send a new link. If you have already joined, sign in instead.</p>
+        <Link to="/login" className="btn btn--primary w-full">Go to sign in</Link>
+      </AuthLayout>
+    );
+  }
   return (
-    <AuthLayout panel={SIGN_IN_PANEL} title="Join your HR team" description="Set your name and a password to accept the invitation.">
-      <form className="grid gap-3" noValidate onSubmit={form.handleSubmit((v) => m.mutate(v))}>
-        <TextField label="Full name" autoComplete="name" error={form.formState.errors.name?.message} {...form.register('name')} />
-        <PasswordField label="Password" autoComplete="new-password" rules value={form.watch('password') ?? ''} error={form.formState.errors.password ? 'Your password does not meet every requirement yet' : undefined} {...form.register('password')} />
+    <AuthLayout
+      panel={SIGN_IN_PANEL}
+      title={invite?.organizationName ? `Join ${invite.organizationName}` : 'Join your HR team'}
+      description={invite ? `You are invited as ${ROLE_LABEL[invite.role].toLowerCase()} with ${invite.email}. Check your name and choose a password.` : 'Checking your invitation.'}
+    >
+      <form className="grid gap-4" noValidate aria-busy={preview.isPending || undefined} onSubmit={form.handleSubmit((v) => m.mutate(v), (errs) => form.setFocus(Object.keys(errs)[0] as 'name'))}>
+        <div className="auth__fields">
+          <TextField label="Full name" autoComplete="name" error={form.formState.errors.name?.message} {...form.register('name')} />
+          <PasswordField label="Password" autoComplete="new-password" rules value={form.watch('password') ?? ''} error={form.formState.errors.password ? 'Your password does not meet every requirement yet' : undefined} {...form.register('password')} />
+        </div>
         <FormError error={m.error} />
-        <Button type="submit" variant="primary" loading={m.isPending} className="w-full">Accept invitation</Button>
+        <Button type="submit" variant="primary" loading={m.isPending} disabled={preview.isPending} className="w-full">Accept invitation</Button>
       </form>
     </AuthLayout>
   );

@@ -14,6 +14,7 @@ import { JobDetailPage } from '@/features/jobs/JobDetailPage';
 import { JobFormPage } from '@/features/jobs/JobFormPage';
 import { JobsPage } from '@/features/jobs/JobsPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
+import { OrganizationDetailPage, OrganizationsPage, PlatformAccountPage } from '@/features/platform/PlatformPages';
 import { PipelinePage } from '@/features/pipeline/PipelinePage';
 import { BrowseJobsPage } from '@/features/portal/BrowseJobsPage';
 import { JobViewPage } from '@/features/portal/JobViewPage';
@@ -24,6 +25,7 @@ import { RequireAuth, homeFor, useBootstrapSession } from '@/features/session';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { TeamPage } from '@/features/team/TeamPage';
 import { CandidateLayout } from '@/layouts/CandidateLayout';
+import { PlatformLayout } from '@/layouts/PlatformLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { StaffLayout } from '@/layouts/StaffLayout';
 import { useAuth } from '@/stores/auth';
@@ -74,6 +76,15 @@ export const router = createBrowserRouter([
       { path: '/audit', element: <RequireAuth roles={['HR_ADMIN']}><AuditPage /></RequireAuth> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/notifications', element: <NotificationsPage /> },
+    ],
+  },
+  {
+    element: <RequireAuth roles={['PLATFORM_ADMIN']}><PlatformLayout /></RequireAuth>,
+    children: [
+      { path: '/platform', element: <Navigate to="/platform/organizations" replace /> },
+      { path: '/platform/organizations', element: <OrganizationsPage /> },
+      { path: '/platform/organizations/:id', element: <OrganizationDetailPage /> },
+      { path: '/platform/account', element: <PlatformAccountPage /> },
     ],
   },
   {

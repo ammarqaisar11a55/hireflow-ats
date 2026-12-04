@@ -16,6 +16,8 @@ export const qk = {
   notifications: (params?: object) => ['notifications', params ?? {}] as const,
   analytics: (name: string, params?: object) => ['analytics', name, params ?? {}] as const,
   audit: (params?: object) => ['audit', params ?? {}] as const,
+  platformOrgs: (params?: object) => ['platform', 'organizations', params ?? {}] as const,
+  platformOrg: (id: string) => ['platform', 'organization', id] as const,
 };
 
 /** Which cached queries a server change event makes stale. */

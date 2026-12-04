@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { TIME_ZONES } from '@/lib/format';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { SelectField, TextField } from '@/components/ui/Field';
@@ -9,7 +10,6 @@ import { get, patch, post } from '@/services/api';
 import { useAuth } from '@/stores/auth';
 import type { Organization, User } from '@/types/api';
 
-const ZONES = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? ['UTC', 'Asia/Karachi', 'Europe/London', 'America/New_York'];
 
 export function SettingsPage() {
   const user = useAuth((s) => s.user);
@@ -32,7 +32,7 @@ export function SettingsPage() {
           {!o ? <SkeletonRows rows={3} /> : (
             <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); saveOrg.mutate(); }}>
               <TextField label="Name" value={o.name} disabled={!isAdmin} onChange={(e) => setO({ ...o, name: e.target.value })} />
-              <SelectField label="Timezone" help="Interview times are shown and entered in this zone; everything is stored in UTC." value={o.timezone} disabled={!isAdmin} onChange={(v) => setO({ ...o, timezone: v })} options={ZONES.map((z) => ({ value: z, label: z }))} />
+              <SelectField label="Timezone" help="Interview times are shown and entered in this zone; everything is stored in UTC." value={o.timezone} disabled={!isAdmin} onChange={(v) => setO({ ...o, timezone: v })} options={TIME_ZONES.map((z) => ({ value: z, label: z }))} />
               <label className="check"><input type="checkbox" disabled={!isAdmin} checked={o.settings.blindScreening} onChange={(e) => setO({ ...o, settings: { ...o.settings, blindScreening: e.target.checked } })} /> Blind screening: hide names, contact details and resumes while applications are in initial review</label>
               <label className="check"><input type="checkbox" disabled={!isAdmin} checked={Boolean(o.settings.allowEvaluationVisibilityBeforeSubmit)} onChange={(e) => setO({ ...o, settings: { ...o.settings, allowEvaluationVisibilityBeforeSubmit: e.target.checked } })} /> Let interviewers see colleagues' ratings before submitting their own (not recommended)</label>
               {saveOrg.isError && <ErrorState error={saveOrg.error} />}

@@ -10,10 +10,14 @@ export const EMPLOYMENT_LABEL: Record<EmploymentType, string> = { FULL_TIME: 'Fu
 export const WORKPLACE_LABEL: Record<WorkplaceType, string> = { ONSITE: 'On site', HYBRID: 'Hybrid', REMOTE: 'Remote' };
 export const EDUCATION_LABEL: Record<EducationLevel, string> = { NONE: 'No minimum', HIGH_SCHOOL: 'High school', DIPLOMA: 'Diploma', BACHELOR: "Bachelor's", MASTER: "Master's", DOCTORATE: 'Doctorate' };
 export const INTERVIEW_TYPE_LABEL: Record<InterviewType, string> = { PHONE_SCREEN: 'Phone screen', VIDEO: 'Video', ONSITE: 'On site', TECHNICAL: 'Technical', PANEL: 'Panel', HR: 'HR / competency' };
-export const ROLE_LABEL: Record<Role, string> = { HR_ADMIN: 'HR admin', RECRUITER: 'Recruiter', HIRING_MANAGER: 'Hiring manager', CANDIDATE: 'Candidate' };
+export const ROLE_LABEL: Record<Role, string> = { PLATFORM_ADMIN: 'Platform admin', HR_ADMIN: 'HR admin', RECRUITER: 'Recruiter', HIRING_MANAGER: 'Hiring manager', CANDIDATE: 'Candidate' };
 export const RECOMMENDATION_LABEL = { ADVANCE: 'Advance to next stage', HOLD: 'Hold for comparison', DO_NOT_ADVANCE: 'Do not advance' } as const;
 
 const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** Every IANA timezone the browser knows, for organization settings. */
+export const TIME_ZONES: string[] = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? ['UTC', 'Asia/Karachi', 'Europe/London', 'America/New_York'];
+export const BROWSER_TIME_ZONE = browserTz;
 
 export function formatDate(iso: string | null | undefined, tz?: string): string {
   if (!iso) return 'Not set';

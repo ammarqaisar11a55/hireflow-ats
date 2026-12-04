@@ -125,7 +125,7 @@ export function AccountMenu() {
             <div className="font-medium">{user.name}</div>
             <div className="muted text-xs">{user.email}</div>
           </div>
-          <Link role="menuitem" className="menu__item" to={user.role === 'CANDIDATE' ? '/my/profile' : '/settings'} onClick={close}>
+          <Link role="menuitem" className="menu__item" to={user.role === 'CANDIDATE' ? '/my/profile' : user.role === 'PLATFORM_ADMIN' ? '/platform/account' : '/settings'} onClick={close}>
             <UserRound className="w-4 h-4" aria-hidden /> {user.role === 'CANDIDATE' ? 'Profile' : 'Account and settings'}
           </Link>
           <button role="menuitem" type="button" className="menu__item" onClick={() => { close(); void logout(); }}>

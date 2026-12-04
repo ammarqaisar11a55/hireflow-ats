@@ -38,6 +38,7 @@ export function useMe() {
 }
 
 export function homeFor(role?: Role) {
+  if (role === 'PLATFORM_ADMIN') return '/platform';
   return role === 'CANDIDATE' ? '/my' : '/dashboard';
 }
 
