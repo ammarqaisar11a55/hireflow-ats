@@ -33,6 +33,7 @@ tags:
   - { name: Analytics }
   - { name: Notifications }
   - { name: Audit }
+  - { name: Platform, description: 'Organizations and their HR admins. Platform admins only; they cannot call any recruitment endpoint.' }
   - { name: System }
 security:
   - bearerAuth: []
@@ -512,6 +513,77 @@ paths:
         - { name: actorId, in: query, schema: { type: string } }
       responses: { '200': { description: Audit records }, '403': { $ref: '#/components/responses/Forbidden' } }
 
+  /platform/organizations:
+    get:
+      tags: [Platform]
+      operationId: platformListOrganizations
+      summary: Organizations with HR admin, staff, vacancy and application counts
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - { name: q, in: query, description: Name contains, schema: { type: string } }
+      responses: { '200': { description: Organizations }, '403': { $ref: '#/components/responses/Forbidden' } }
+    post:
+      tags: [Platform]
+      operationId: platformCreateOrganization
+      summary: Create an organization and invite its first HR admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, timezone, firstAdmin]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                timezone: { type: string, description: IANA timezone }
+                blindScreening: { type: boolean, default: true }
+                firstAdmin: { $ref: '#/components/schemas/HrAdminInvite' }
+      responses:
+        '201': { description: Created, with the pending invitation }
+        '409': { description: '`EMAIL_TAKEN`: nothing is created' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /platform/organizations/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Platform]
+      operationId: platformGetOrganization
+      summary: An organization, its HR admins and open HR admin invitations
+      responses: { '200': { description: Organization }, '404': { $ref: '#/components/responses/NotFound' } }
+  /platform/organizations/{id}/hr-admins:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Platform]
+      operationId: platformInviteHrAdmin
+      summary: Invite an HR admin to an organization (link valid for 7 days)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/HrAdminInvite' } } } }
+      responses: { '201': { description: Invited }, '409': { description: '`EMAIL_TAKEN`' } }
+  /platform/invitations/{id}/resend:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Platform]
+      operationId: platformResendInvitation
+      summary: Send a fresh HR admin invitation link; the earlier link stops working
+      responses: { '200': { description: Resent }, '404': { $ref: '#/components/responses/NotFound' } }
+  /platform/invitations/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    delete:
+      tags: [Platform]
+      operationId: platformRevokeInvitation
+      summary: Revoke an HR admin invitation (audited); its link never works again
+      responses: { '200': { description: Revoked }, '404': { $ref: '#/components/responses/NotFound' } }
+  /platform/hr-admins/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Platform]
+      operationId: platformSetHrAdminActive
+      summary: Deactivate (signs out every session) or reactivate an HR admin
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [isActive], properties: { isActive: { type: boolean } } } } } }
+      responses:
+        '200': { description: Updated }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: '`LAST_HR_ADMIN`: an organization keeps at least one active HR admin' }
+
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -534,7 +606,8 @@ components:
         error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: {} } }
     PageMeta: { type: object, properties: { page: { type: integer }, pageSize: { type: integer }, total: { type: integer }, totalPages: { type: integer } } }
     Health: { type: object, properties: { status: { type: string }, database: { type: string }, uptimeSeconds: { type: integer }, version: { type: string } } }
-    Role: { type: string, enum: [HR_ADMIN, RECRUITER, HIRING_MANAGER, CANDIDATE] }
+    Role: { type: string, enum: [PLATFORM_ADMIN, HR_ADMIN, RECRUITER, HIRING_MANAGER, CANDIDATE] }
+    HrAdminInvite: { type: object, required: [name, email], properties: { name: { type: string }, email: { type: string, format: email }, title: { type: string } } }
     Password: { type: string, minLength: 10, maxLength: 128, description: At least one lowercase letter, one uppercase letter and one digit }
     RegisterRequest: { type: object, required: [name, email, password], properties: { name: { type: string }, email: { type: string, format: email }, password: { $ref: '#/components/schemas/Password' } } }
     LoginRequest: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string } } }
