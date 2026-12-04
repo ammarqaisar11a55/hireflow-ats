@@ -26,6 +26,7 @@ from an authorised person, and lands in the history and the audit log.
 
 | For | Web | Android |
 | --- | --- | --- |
+| Platform admins | Organizations console: create an organization with its first HR admin, invite, resend and revoke HR admin invitations, deactivate and reactivate HR admins, with counts only (never recruitment data) | Points them to the web console |
 | HR admins | Dashboard, vacancies, pipeline board, analytics, team invitations, audit log, organization settings (timezone, blind screening) | Overview, candidates, interviews, vacancies |
 | Recruiters | Create and publish vacancies, screen applications with an explainable match, move cards on the Kanban board, schedule interviews, record decisions | Recent applications, candidate profiles, screening, status changes, interview scheduling |
 | Hiring managers | Their assigned vacancies, shortlisted candidates, structured evaluations | Assigned vacancies, shortlisted candidates, interview schedules, evaluation forms |
@@ -45,6 +46,10 @@ Highlights:
 - **One backend, live on both clients.** A change on either client reaches the other immediately
   through a Server-Sent Events change feed (web, and Android in the foreground) plus TanStack Query /
   repository refetch; Android also polls notifications every 15 minutes in the background.
+- **Organizations onboarded by a platform admin.** A platform admin creates each organization and its
+  first HR admin, and can add or deactivate HR admins later; an organization always keeps one active
+  HR admin. Platform tokens are refused on every recruitment endpoint, so the platform sees counts,
+  never candidates or decisions.
 - **Justified human decisions.** Offered, Hired and Rejected are refused by the API without a written
   justification, which is stored with the decision-maker's name and never shown to the candidate.
 - **Signed Android updates from GitHub Releases.** Draft-first release workflow, SHA-256 and signing
@@ -188,7 +193,7 @@ to start with the development secrets. The important ones:
 
 ```bash
 pnpm --filter api dev         # watch mode
-pnpm --filter api test        # 44 integration and unit tests (in-memory MongoDB, or MONGODB_TEST_URI)
+pnpm --filter api test        # 50 integration and unit tests (in-memory MongoDB, or MONGODB_TEST_URI)
 pnpm --filter api lint && pnpm --filter api typecheck && pnpm --filter api build
 ```
 

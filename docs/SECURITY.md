@@ -33,6 +33,11 @@ and is the right target.
 
 ## Authorization
 
+- A platform admin belongs to no organization. It creates organizations and manages their HR admins
+  and nothing else: its token is refused on every recruitment endpoint by a default-deny check in the
+  authentication middleware, so it sees counts, never candidates, applications or evaluations. Its
+  actions are written to the audit log of the organization they affect, where that organization's HR
+  admins can read them. Platform accounts are never created through the API.
 - Roles: HR admin, recruiter, hiring manager, candidate. Every route declares the roles it accepts,
   and every service applies the finer rules: staff only see records of their own organization, hiring
   managers only vacancies they are assigned to, candidates only their own records.

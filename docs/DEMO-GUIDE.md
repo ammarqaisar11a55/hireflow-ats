@@ -33,6 +33,7 @@ Password for every account: `HireFlow@Demo1`
 
 | Role | Email | Who |
 | --- | --- | --- |
+| Platform admin | `platform@hireflow.demo` | Imran Sheikh: creates organizations and manages their HR admins, sees no recruitment data |
 | HR admin | `admin@hireflow.demo` | Ayesha Raza, Head of People, Northwind Talent (Demo) |
 | Recruiter | `recruiter@hireflow.demo` | Bilal Ahmed, Senior Talent Partner |
 | Hiring manager | `manager@hireflow.demo` | Fatima Khan, Engineering Manager (Backend and Android vacancies) |
@@ -91,6 +92,25 @@ Northwind Talent (Demo) runs **blind screening** and the `Asia/Karachi` timezone
 13. **New candidate.** Sign out and choose *Create an account*. Register, confirm the email from the
     dev mailbox, upload a PDF or DOCX resume, review the extracted skills, and apply for the Android
     Developer vacancy. It appears on the recruiter's board immediately.
+
+### Platform administration (about 5 minutes)
+
+1. Sign in as the **platform admin** (`platform@hireflow.demo`). You land on *Organizations*: every
+   organization with its HR admins, other staff, open vacancies and applications, as counts only.
+   Try opening `/dashboard`: a platform admin is sent back, and the API refuses every recruitment
+   endpoint for this account.
+2. Open **Bluewater Logistics (Demo)**. Tom Reyes has an HR admin invitation waiting. Choose
+   *Resend*: a fresh link goes to the dev mailbox and the earlier one stops working.
+3. Choose **New organization**. Enter a fictional name, a timezone and the first HR admin's name and
+   work email, then *Create and send invitation*. The organization page shows the invitation and a
+   warning that nobody can administer the organization yet.
+4. Open the link from the dev mailbox in a private window. The page names the organization and the
+   role and has the name filled in; choose a password. The new HR admin lands on their own, empty
+   organization's dashboard.
+5. Back on the platform page the HR admin is active. *Deactivate* is disabled while they are the only
+   active HR admin; add a second one to enable it. Deactivating signs that person out everywhere.
+6. Sign in as that organization's HR admin and open *Audit log*: the platform's actions are recorded
+   there with the role "Platform admin".
 
 ## 5. Android walkthrough
 

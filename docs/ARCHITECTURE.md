@@ -54,7 +54,7 @@ decision must carry) is enforced on the server.
 | Collection | Purpose |
 | --- | --- |
 | `organizations` | Name, IANA timezone, settings (blind screening) |
-| `users` | One account per person: role (`HR_ADMIN`, `RECRUITER`, `HIRING_MANAGER`, `CANDIDATE`), organization for staff, verification state |
+| `users` | One account per person: role (`PLATFORM_ADMIN`, `HR_ADMIN`, `RECRUITER`, `HIRING_MANAGER`, `CANDIDATE`), organization for staff (none for platform and candidate accounts), verification state |
 | `refreshsessions` | Hashed refresh tokens with a family id for rotation and reuse detection |
 | `actiontokens` | Hashed, expiring, single-use tokens for staff invitations, email verification and password resets |
 | `candidateprofiles` | Headline, skills, experience, education, contact details, default resume, reference id used in blind review |
@@ -122,7 +122,8 @@ and history are kept for audit. Each purge is audited.
 
 ## Web
 
-- **Routing** (`app/App.tsx`): a public landing page and auth pages; a staff shell
+- **Routing** (`app/App.tsx`): a public landing page and auth pages; a platform console
+  (`/platform/organizations`, `/platform/account`) for platform admins; a staff shell
   (`/dashboard`, `/jobs`, `/pipeline`, `/applications`, `/interviews`, `/candidates`, `/analytics`,
   `/team`, `/audit`, `/settings`) and a candidate portal (`/my/*`, `/jobs/*`), each guarded by role.
   Guards only decide what to render; the API decides what is allowed.

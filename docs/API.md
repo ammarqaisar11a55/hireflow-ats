@@ -2,7 +2,7 @@
 
 The HireFlow API is a JSON REST API under `/api/v1`. The web app and the Android app use exactly the
 same endpoints. The authoritative contract is
-[packages/contracts/openapi.yaml](../packages/contracts/openapi.yaml) (OpenAPI 3.1, 66 operations);
+[packages/contracts/openapi.yaml](../packages/contracts/openapi.yaml) (OpenAPI 3.1, 74 operations);
 a running API serves it with Swagger UI at `/api/v1/docs` and as JSON at `/api/v1/openapi.json`.
 This page explains the conventions and lists the endpoints by area.
 
@@ -35,7 +35,7 @@ and `sort` documented per endpoint.
 | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS`, `TOKEN_EXPIRED` (refresh and retry), `SESSION_EXPIRED`, `SESSION_REUSED` (sign in again) |
 | 403 | `FORBIDDEN`, `EMAIL_NOT_VERIFIED`, `ACCOUNT_DISABLED`, `BLIND_SCREENING` (identity or resume hidden in initial review) |
 | 404 | `NOT_FOUND` (also returned for records outside the caller's organization or scope) |
-| 409 | `CONFLICT`, `DUPLICATE`, `EMAIL_TAKEN`, `DUPLICATE_APPLICATION`, `DEADLINE_PASSED`, `INVALID_TRANSITION`, `INVALID_JOB_TRANSITION`, `INVALID_STAGE`, `STALE_VERSION`, `INTERVIEW_REQUIRED`, `SCHEDULE_CONFLICT`, `EVALUATION_LOCKED`, `RESUME_LIMIT`, `RESUME_IN_USE` |
+| 409 | `LAST_HR_ADMIN`, `CONFLICT`, `DUPLICATE`, `EMAIL_TAKEN`, `DUPLICATE_APPLICATION`, `DEADLINE_PASSED`, `INVALID_TRANSITION`, `INVALID_JOB_TRANSITION`, `INVALID_STAGE`, `STALE_VERSION`, `INTERVIEW_REQUIRED`, `SCHEDULE_CONFLICT`, `EVALUATION_LOCKED`, `RESUME_LIMIT`, `RESUME_IN_USE` |
 | 413 / 415 | `PAYLOAD_TOO_LARGE` (over 5 MB), `UNSUPPORTED_MEDIA_TYPE` (not a real PDF or DOCX) |
 | 422 | `VALIDATION_ERROR` (with field details), `REASON_REQUIRED`, `EVIDENCE_REQUIRED`, `INCOMPLETE_EVALUATION` |
 | 429 | `RATE_LIMITED` |
@@ -48,9 +48,11 @@ version, and nothing is written.
 **Rate limits.** 600 requests per 15 minutes per client for the API, 30 per 15 minutes for credential
 endpoints (login, register, password reset, invitation acceptance). Both are configurable.
 
-**Roles.** `HR_ADMIN`, `RECRUITER`, `HIRING_MANAGER` (staff, always inside one organization) and
-`CANDIDATE`. Every rule below is checked on the server; hiding a button in a client is never the
-control.
+**Roles.** `HR_ADMIN`, `RECRUITER`, `HIRING_MANAGER` (staff, always inside one organization),
+`CANDIDATE`, and `PLATFORM_ADMIN`, which belongs to no organization and manages organizations and their
+HR admins. A platform admin's token is accepted only on `/platform/*`, `/auth/*`, `/users/me`,
+`/notifications` and the event stream; every other endpoint answers 403 before any service runs.
+Every rule below is checked on the server; hiding a button in a client is never the control.
 
 ## Endpoints
 
@@ -149,6 +151,19 @@ PATCH /api/v1/applications/665f.../status
 | GET, PATCH | `/evaluations/{id}` | The author, until submitted; submitted evaluations are locked |
 
 An evaluation scores each rubric criterion from 1 to 5 and requires written evidence for every score.
+
+### Platform administration
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/platform/organizations` | Platform admin: organizations with HR admin, staff, vacancy and application counts |
+| POST | `/platform/organizations` | Platform admin: create an organization and invite its first HR admin (nothing is created if the email is taken) |
+| GET | `/platform/organizations/{id}` | Platform admin: HR admins and open HR admin invitations |
+| POST | `/platform/organizations/{id}/hr-admins` | Platform admin: invite an HR admin (link valid for 7 days) |
+| POST | `/platform/invitations/{id}/resend` | Platform admin: send a fresh link; the earlier one stops working |
+| DELETE | `/platform/invitations/{id}` | Platform admin: revoke; the link never works again |
+| PATCH | `/platform/hr-admins/{id}` | Platform admin: deactivate (signs out every session) or reactivate; `409 LAST_HR_ADMIN` keeps one active HR admin |
+| GET | `/auth/invitation?token=` | Holder of an invitation link: the invitee's email, name, role and organization, to prefill acceptance |
 
 ### Notifications, analytics, audit, system
 
