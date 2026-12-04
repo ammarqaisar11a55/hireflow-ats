@@ -21,19 +21,20 @@ export const updateUserSchema = z.object({
 
 export const inviteSchema = z.object({ email, name, role: staffRole, title: z.string().trim().max(120).optional() });
 
+export const timezone = z
+  .string()
+  .trim()
+  .refine((tz) => {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Choose a valid IANA timezone');
+
 export const orgSettingsSchema = z.object({
   name: z.string().trim().min(2).max(160).optional(),
-  timezone: z
-    .string()
-    .trim()
-    .refine((tz) => {
-      try {
-        new Intl.DateTimeFormat('en-US', { timeZone: tz });
-        return true;
-      } catch {
-        return false;
-      }
-    }, 'Choose a valid IANA timezone')
-    .optional(),
+  timezone: timezone.optional(),
   settings: z.object({ blindScreening: z.boolean().optional(), allowEvaluationVisibilityBeforeSubmit: z.boolean().optional() }).optional(),
 });

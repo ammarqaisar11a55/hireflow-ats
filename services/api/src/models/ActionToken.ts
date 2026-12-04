@@ -13,6 +13,8 @@ const actionTokenSchema = new Schema(
     invitedBy: { type: Schema.Types.ObjectId, ref: 'User' },
     expiresAt: { type: Date, required: true },
     usedAt: { type: Date, default: null },
+    /** Set when an invitation is withdrawn; usedAt is set too, so the token can never be consumed. */
+    revokedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

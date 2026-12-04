@@ -31,6 +31,13 @@ function readBearer(req: Request): string | null {
   return token;
 }
 
+/**
+ * The only API areas a platform admin may use. Platform admins have no organization, and the
+ * recruitment services assume that every non-candidate caller is staff of one, so everything else is
+ * refused here, before any service runs (default deny).
+ */
+const PLATFORM_ALLOWED_PATHS = [/^\/api\/v1\/platform(\/|$)/, /^\/api\/v1\/users\/me$/, /^\/api\/v1\/notifications(\/|$)/, /^\/api\/v1\/events\/stream$/];
+
 /** Verifies the access token and loads the current account state (deactivated users are rejected immediately). */
 export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
@@ -55,6 +62,10 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       name: user.name,
       sessionId: claims.sid,
     };
+    if (ctx.role === 'PLATFORM_ADMIN') {
+      const path = req.originalUrl.split('?')[0];
+      if (!PLATFORM_ALLOWED_PATHS.some((re) => re.test(path))) throw forbidden('Platform admins manage organizations and their HR admins; recruitment data stays with each organization.');
+    }
     req.auth = ctx;
     next();
   } catch (err) {

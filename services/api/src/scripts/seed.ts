@@ -58,6 +58,8 @@ async function main() {
   const manager = await staff('Fatima Khan', 'manager@hireflow.demo', 'HIRING_MANAGER', 'Engineering Manager');
   const manager2 = await staff('Omar Siddiqui', 'manager2@hireflow.demo', 'HIRING_MANAGER', 'Operations Manager');
   await staff('Grace Okafor', 'admin@bluewater.demo', 'HR_ADMIN', 'HR Director', otherOrg._id);
+  // Platform administration sits above every organization: it onboards organizations and their HR admins.
+  await User.create({ name: 'Imran Sheikh', email: 'platform@hireflow.demo', passwordHash, role: 'PLATFORM_ADMIN', title: 'Platform administrator', organizationId: null, isVerified: true, createdAt: ago(150) });
 
   type Cand = {
     name: string; email: string; headline: string; skills: string[]; phone: string; location: string;
@@ -240,6 +242,7 @@ async function main() {
 
   console.log('Demo data created (all people and organizations are fictional).');
   console.log(`Password for every demo account: ${DEMO_PASSWORD}`);
+  console.log('  Platform admin  platform@hireflow.demo  (organizations and their HR admins)');
   console.log('  HR admin        admin@hireflow.demo');
   console.log('  Recruiter       recruiter@hireflow.demo');
   console.log('  Hiring manager  manager@hireflow.demo  (Engineering)');

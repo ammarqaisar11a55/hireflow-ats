@@ -5,6 +5,8 @@ export function getCandidateRedirect(role: Role): string {
   switch (role) {
     case 'CANDIDATE':
       return '/my';
+    case 'PLATFORM_ADMIN':
+      return '/platform';
     case 'HIRING_MANAGER':
       return '/dashboard';
     default:

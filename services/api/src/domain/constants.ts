@@ -1,4 +1,8 @@
-export const ROLES = ['HR_ADMIN', 'RECRUITER', 'HIRING_MANAGER', 'CANDIDATE'] as const;
+/**
+ * PLATFORM_ADMIN sits above every organization: it creates organizations and manages their HR admins,
+ * and never sees recruitment data (see PLATFORM_ALLOWED_PATHS in middleware/auth.ts).
+ */
+export const ROLES = ['PLATFORM_ADMIN', 'HR_ADMIN', 'RECRUITER', 'HIRING_MANAGER', 'CANDIDATE'] as const;
 export type Role = (typeof ROLES)[number];
 export const STAFF_ROLES: Role[] = ['HR_ADMIN', 'RECRUITER', 'HIRING_MANAGER'];
 export const SCREENING_ROLES: Role[] = ['HR_ADMIN', 'RECRUITER'];

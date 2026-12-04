@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRoutes } from './auth.routes.js';
+import { platformRoutes } from './platform.routes.js';
 import * as r from './resource.routes.js';
 import { systemRoutes } from './system.routes.js';
 
@@ -17,3 +18,4 @@ apiRouter.use('/evaluations', r.evaluationRoutes);
 apiRouter.use('/analytics', r.analyticsRoutes);
 apiRouter.use('/notifications', r.notificationRoutes);
 apiRouter.use('/audit', r.auditRoutes);
+apiRouter.use('/platform', platformRoutes);

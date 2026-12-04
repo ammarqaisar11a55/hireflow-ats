@@ -171,7 +171,7 @@ export async function inviteStaff(
     invitedBy: inviter.userId,
   });
   await sendMail({ to: input.email, ...mailTemplates.invitation(org.name, input.role.replace('_', ' ').toLowerCase(), `${env.WEB_APP_URL}/accept-invitation?token=${token}`) });
-  await audit({ action: 'user.invited', resourceType: 'Invitation', newValues: { email: input.email, role: input.role }, req });
+  await audit({ organizationId: org._id, action: 'user.invited', resourceType: 'Invitation', newValues: { email: input.email, role: input.role }, req });
   return { email: input.email, role: input.role, name: input.name };
 }
 
