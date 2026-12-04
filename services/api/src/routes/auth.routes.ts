@@ -15,5 +15,6 @@ authRoutes.post('/forgot-password', authLimiter, validate(v.forgotPasswordSchema
 authRoutes.post('/reset-password', authLimiter, validate(v.resetPasswordSchema), asyncHandler(c.resetPassword));
 authRoutes.post('/verify-email', validate(v.verifyEmailSchema), asyncHandler(c.verifyEmail));
 authRoutes.post('/resend-verification', authenticate, asyncHandler(c.resendVerification));
+authRoutes.get('/invitation', authLimiter, validate(v.invitationPreviewSchema, 'query'), asyncHandler(c.previewInvitation));
 authRoutes.post('/accept-invitation', authLimiter, validate(v.acceptInvitationSchema), asyncHandler(c.acceptInvitation));
 authRoutes.post('/change-password', authenticate, authLimiter, validate(v.changePasswordSchema), asyncHandler(c.changePassword));

@@ -49,8 +49,13 @@ describe('platform administration', () => {
     expect(created.body.data.invitations).toHaveLength(1);
     expect(created.body.data.invitations[0]).toMatchObject({ email: 'nadia@kite.test', status: 'PENDING' });
 
-    const accept = await request(app).post('/api/v1/auth/accept-invitation').send({ token: latestInviteToken('nadia@kite.test'), password: 'KiteAdm1nPass' });
+    const link = latestInviteToken('nadia@kite.test');
+    const preview = await request(app).get(`/api/v1/auth/invitation?token=${link}`);
+    expect(preview.body.data).toMatchObject({ email: 'nadia@kite.test', name: 'Nadia Q', role: 'HR_ADMIN', organizationName: 'Kite Logistics' });
+    const accept = await request(app).post('/api/v1/auth/accept-invitation').send({ token: link, password: 'KiteAdm1nPass' });
     expect(accept.status).toBe(201);
+    expect(accept.body.data.user.name).toBe('Nadia Q');
+    expect((await request(app).get(`/api/v1/auth/invitation?token=${link}`)).body.error.code).toBe('INVALID_TOKEN');
     expect(accept.body.data.user).toMatchObject({ role: 'HR_ADMIN', organizationId: created.body.data.id });
 
     const detail = await request(app).get(`/api/v1/platform/organizations/${created.body.data.id}`).set(bearer(token));

@@ -175,6 +175,14 @@ export async function inviteStaff(
   return { email: input.email, role: input.role, name: input.name };
 }
 
+/** What an invitation link is for, so the acceptance page can greet and prefill. Never reveals anything beyond the invitee's own details. */
+export async function previewInvitation(token: string) {
+  const record = await ActionToken.findOne({ hashedToken: sha256(token), purpose: 'INVITATION', usedAt: null, expiresAt: { $gt: new Date() } }).lean();
+  if (!record) throw new AppError(400, 'INVALID_TOKEN', 'This invitation link is invalid, was replaced by a newer one, or has expired. Ask the person who invited you for a new link.');
+  const org = record.organizationId ? await Organization.findById(record.organizationId).select('name').lean() : null;
+  return { email: record.email, name: record.name ?? null, role: record.role, organizationName: org?.name ?? null, expiresAt: record.expiresAt };
+}
+
 export async function acceptInvitation(input: { token: string; name?: string; password: string }, req: Request) {
   const record = await consumeActionToken(input.token, 'INVITATION');
   if (await User.exists({ email: record.email })) throw conflict('An account with this email already exists.', 'EMAIL_TAKEN');
@@ -185,6 +193,7 @@ export async function acceptInvitation(input: { token: string; name?: string; pa
     role: record.role,
     organizationId: record.organizationId,
     isVerified: true,
+    lastLoginAt: new Date(), // accepting signs them in
   });
   await audit({ actorId: user._id, actorRole: user.role, organizationId: user.organizationId, action: 'user.invitation_accepted', resourceType: 'User', resourceId: user._id, metadata: { invitedBy: record.invitedBy }, req });
   const tokens = await issueSession(user, req);

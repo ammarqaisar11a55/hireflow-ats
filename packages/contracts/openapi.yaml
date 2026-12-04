@@ -142,6 +142,14 @@ paths:
       operationId: resendVerification
       responses:
         '202': { description: Sent if the account is unverified }
+  /auth/invitation:
+    get:
+      tags: [Auth]
+      operationId: previewInvitation
+      summary: What an invitation link is for (the invitee's email, name, role and organization), to prefill acceptance
+      security: []
+      parameters: [{ name: token, in: query, required: true, schema: { type: string, minLength: 20 } }]
+      responses: { '200': { description: Invitation details }, '400': { description: '`INVALID_TOKEN`: expired, replaced, revoked or used' } }
   /auth/accept-invitation:
     post:
       tags: [Auth]

@@ -7,5 +7,6 @@ export const refreshSchema = z.object({ refreshToken: z.string().min(20).max(200
 export const forgotPasswordSchema = z.object({ email });
 export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), password });
 export const verifyEmailSchema = z.object({ token: z.string().min(20).max(200) });
+export const invitationPreviewSchema = z.object({ token: z.string().min(20).max(200) });
 export const acceptInvitationSchema = z.object({ token: z.string().min(20).max(200), name: name.optional(), password });
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1).max(128), newPassword: password });

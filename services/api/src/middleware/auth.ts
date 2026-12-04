@@ -36,7 +36,7 @@ function readBearer(req: Request): string | null {
  * recruitment services assume that every non-candidate caller is staff of one, so everything else is
  * refused here, before any service runs (default deny).
  */
-const PLATFORM_ALLOWED_PATHS = [/^\/api\/v1\/platform(\/|$)/, /^\/api\/v1\/users\/me$/, /^\/api\/v1\/notifications(\/|$)/, /^\/api\/v1\/events\/stream$/];
+const PLATFORM_ALLOWED_PATHS = [/^\/api\/v1\/platform(\/|$)/, /^\/api\/v1\/auth\//, /^\/api\/v1\/users\/me$/, /^\/api\/v1\/notifications(\/|$)/, /^\/api\/v1\/events\/stream$/];
 
 /** Verifies the access token and loads the current account state (deactivated users are rejected immediately). */
 export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {

@@ -4,14 +4,14 @@ import { connectDatabase } from '../config/database.js';
 import { env, isProduction } from '../config/env.js';
 import { DEFAULT_RUBRIC, type ApplicationStatus } from '../domain/constants.js';
 import {
-  Application, AuditLog, CandidateProfile, Evaluation, Interview, Job, Notification, Organization, Resume, User,
+  ActionToken, Application, AuditLog, CandidateProfile, Evaluation, Interview, Job, Notification, Organization, Resume, User,
 } from '../models/index.js';
 import type { CandidateProfileDoc } from '../models/CandidateProfile.js';
 import { hashPassword } from '../services/auth.service.js';
 import { computeMatch } from '../services/matching.service.js';
 import { parseResumeText } from '../services/resumeParser.service.js';
 import { newStorageKey, storage } from '../services/storage.service.js';
-import { candidateReference, sha256 } from '../utils/crypto.js';
+import { candidateReference, randomToken, sha256 } from '../utils/crypto.js';
 import { makePdf } from '../utils/pdf.js';
 
 /**
@@ -59,7 +59,10 @@ async function main() {
   const manager2 = await staff('Omar Siddiqui', 'manager2@hireflow.demo', 'HIRING_MANAGER', 'Operations Manager');
   await staff('Grace Okafor', 'admin@bluewater.demo', 'HR_ADMIN', 'HR Director', otherOrg._id);
   // Platform administration sits above every organization: it onboards organizations and their HR admins.
-  await User.create({ name: 'Imran Sheikh', email: 'platform@hireflow.demo', passwordHash, role: 'PLATFORM_ADMIN', title: 'Platform administrator', organizationId: null, isVerified: true, createdAt: ago(150) });
+  const platformAdmin = await User.create({ name: 'Imran Sheikh', email: 'platform@hireflow.demo', passwordHash, role: 'PLATFORM_ADMIN', title: 'Platform administrator', organizationId: null, isVerified: true, createdAt: ago(150) });
+  // A second HR admin invited to Bluewater and not yet accepted, so the platform console shows an open
+  // invitation. Its link was never sent; "Resend" in the console emails a working one.
+  await ActionToken.create({ purpose: 'INVITATION', hashedToken: sha256(randomToken(32)), email: 'tom.reyes@bluewater.demo', name: 'Tom Reyes', role: 'HR_ADMIN', organizationId: otherOrg._id, invitedBy: platformAdmin._id, expiresAt: ahead(5), createdAt: ago(2) });
 
   type Cand = {
     name: string; email: string; headline: string; skills: string[]; phone: string; location: string;

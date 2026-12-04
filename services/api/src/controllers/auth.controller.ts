@@ -81,6 +81,10 @@ export async function resendVerification(req: Request, res: Response) {
   sendData(res, { message: 'A new confirmation link has been sent.' }, 202);
 }
 
+export async function previewInvitation(req: Request, res: Response) {
+  sendData(res, await auth.previewInvitation(String(req.query.token)));
+}
+
 export async function acceptInvitation(req: Request, res: Response) {
   const { user, tokens } = await auth.acceptInvitation(req.body, req);
   sendData(res, sessionPayload(req, res, user, tokens), 201);
