@@ -3,11 +3,16 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { startScheduler } from './jobs/retention.js';
+import { printStartupBanner } from './config/banner.js';
+import { verifyMailTransport } from './services/mail.service.js';
 
 async function main() {
   await connectDatabase();
   const app = createApp();
-  const server = app.listen(env.PORT, () => logger.info({ port: env.PORT }, 'HireFlow API listening'));
+  const server = app.listen(env.PORT, async () => {
+    logger.info({ port: env.PORT }, 'HireFlow API listening');
+    printStartupBanner(env.PORT, await verifyMailTransport());
+  });
   const stopScheduler = env.ENABLE_SCHEDULER ? startScheduler() : () => undefined;
 
   const shutdown = (signal: string) => {

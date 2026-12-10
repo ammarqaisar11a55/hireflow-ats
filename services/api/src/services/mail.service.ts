@@ -18,17 +18,36 @@ let transporter: Transporter | null = null;
 const outbox: OutboxEntry[] = [];
 let outboxSeq = 0;
 
+/** Real delivery is on when SMTP_SERVICE or SMTP_HOST is set; otherwise mail only reaches the dev mailbox. */
+export const smtpConfigured = (): boolean => Boolean(env.SMTP_SERVICE || env.SMTP_HOST);
+
 function getTransporter(): Transporter | null {
-  if (!env.SMTP_HOST) return null;
+  if (!smtpConfigured()) return null;
   if (!transporter) {
-    transporter = nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_SECURE,
-      auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined,
-    });
+    const auth = env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined;
+    transporter = env.SMTP_SERVICE
+      ? nodemailer.createTransport({ service: env.SMTP_SERVICE, auth })
+      : nodemailer.createTransport({ host: env.SMTP_HOST, port: env.SMTP_PORT, secure: env.SMTP_SECURE, auth });
   }
   return transporter;
+}
+
+/**
+ * Checks the SMTP connection and sign-in once at startup (nodemailer's verify) and returns one line for
+ * the startup banner. Never throws: a broken mail setup must not stop the API.
+ */
+export async function verifyMailTransport(): Promise<string> {
+  const t = getTransporter();
+  const mailbox = !isProduction && env.ENABLE_DEV_MAILBOX ? `http://localhost:${env.PORT}/api/v1/dev/mailbox` : null;
+  if (!t) return mailbox ? `SMTP not configured, emails go to ${mailbox}` : 'SMTP not configured, emails are not sent';
+  const target = env.SMTP_SERVICE || `${env.SMTP_HOST}:${env.SMTP_PORT}`;
+  try {
+    await t.verify();
+    return `nodemailer via ${target}, connected`;
+  } catch (err) {
+    logger.error({ err }, 'SMTP connection check failed');
+    return `nodemailer via ${target}, CONNECTION FAILED (${(err as Error).message})`;
+  }
 }
 
 /**

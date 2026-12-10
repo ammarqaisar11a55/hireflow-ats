@@ -172,6 +172,9 @@ pnpm dev                      # API on :4000, web on :5173
 - API docs: http://localhost:4000/api/v1/docs
 - Development mailbox (verification and reset emails without SMTP): http://localhost:4000/api/v1/dev/mailbox
 
+When the API starts it prints its addresses, including the Network one a phone on the same Wi-Fi uses,
+and whether email is going out through SMTP. Vite prints the web app's Local and Network addresses.
+
 Demo accounts and a walkthrough: [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md).
 
 ### Environment variables
@@ -185,7 +188,7 @@ to start with the development secrets. The important ones:
 | `JWT_ACCESS_SECRET`, `FILE_URL_SECRET` | Sign access tokens and short-lived file links (32+ random characters each) |
 | `CORS_ORIGINS`, `WEB_APP_URL`, `PUBLIC_API_URL` | Allowed browser origins and the URLs put in emails and signed links |
 | `STORAGE_DRIVER` | `local` (private directory) or `s3` (S3 or MinIO) for resumes |
-| `SMTP_*` | Transactional email; unset uses the development mailbox |
+| `SMTP_SERVICE` or `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Transactional email through nodemailer (`SMTP_SERVICE=gmail` with a Google app password works); unset uses the development mailbox |
 | `REQUIRE_VERIFIED_EMAIL_TO_APPLY` | Candidates confirm their email before applying |
 | `RETENTION_DAYS` | Resumes of fully closed applications are purged after this many days |
 
@@ -220,9 +223,8 @@ development host; a build for an `https://` backend gets an HTTPS-only network s
 The server can also be changed in the app: **Server** on the sign-in screen takes an address such as
 `192.168.1.20:4000` (your computer on the same Wi-Fi), tests it and remembers it. Plain `http` is
 accepted only for private network addresses; anything on the internet must use `https`. The app follows
-Material 3, with the website's exact Coral colours in light mode, a dark theme, a System / Light / Dark
-switch and optional wallpaper colours (Material You) in Settings, and an optional fingerprint or screen
-lock.
+Material 3 with one light theme in the website's exact Coral colours (it does not switch to dark with
+the phone), and an optional fingerprint or screen lock.
 
 ## Docker
 

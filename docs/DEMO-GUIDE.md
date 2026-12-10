@@ -15,7 +15,9 @@ pnpm dev                            # API on http://localhost:4000, web on http:
 ```
 
 Emails (verification, password reset, invitations, status updates) are not sent anywhere in
-development. Read them at http://localhost:4000/api/v1/dev/mailbox.
+development unless SMTP is configured. Read them at http://localhost:4000/api/v1/dev/mailbox. To have
+them delivered for real, set `SMTP_SERVICE=gmail`, `SMTP_USER`, `SMTP_PASSWORD` (a Google app password)
+and `MAIL_FROM` in `.env`; the API checks the connection at startup and prints the result.
 
 For Android, start an emulator (API 26 or newer) and run:
 

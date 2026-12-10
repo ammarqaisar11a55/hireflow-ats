@@ -27,6 +27,8 @@ const schema = z.object({
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: bool.default(true),
   MAX_RESUME_BYTES: z.coerce.number().int().positive().default(5 * 1024 * 1024),
+  /** A nodemailer well-known service name (gmail, outlook365, sendgrid, ...); sets host, port and TLS for you. */
+  SMTP_SERVICE: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_USER: z.string().optional(),

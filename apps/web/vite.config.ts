@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   server: {
     port: 5173,
+    // Listen on the network too, so Vite prints a Network URL and phones on the same Wi-Fi can open the site.
+    host: true,
     proxy: {
       '/api': { target: process.env.VITE_PROXY_TARGET ?? 'http://localhost:4000', changeOrigin: false },
     },
