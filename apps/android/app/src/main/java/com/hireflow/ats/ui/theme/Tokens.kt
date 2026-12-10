@@ -29,6 +29,12 @@ data class HfTokens(
 data class HfColors(
     val paper: Color, val paper2: Color, val paper3: Color, val cotton: Color, val ink: Color, val ink2: Color,
     val muted: Color, val rule: Color, val error: Color, val success: Color, val successContainer: Color, val onSuccessContainer: Color,
+    /** The pressed "Hired" stamp. */
+    val paid: Color,
+    /** Bars and lines in charts: the web's accent 2 in light mode. */
+    val chart: Color,
+    /** Default chip outline (the web's rule 2). */
+    val chipBorder: Color,
 )
 
 val LocalHfTokens = staticCompositionLocalOf { HfTokens() }

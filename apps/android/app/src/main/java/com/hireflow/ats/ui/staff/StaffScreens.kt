@@ -195,11 +195,10 @@ fun PipelineBars(rows: List<Triple<String, String, Int>>) {
     val max = (rows.maxOfOrNull { it.third } ?: 0).coerceAtLeast(1)
     StockCard {
         rows.forEach { (status, label, count) ->
-            val (bg, _, _) = stageStyle(status)
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label: $count" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
                 Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(140.dp), maxLines = 1)
                 Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                    if (count > 0) Box(Modifier.fillMaxHeight().fillMaxWidth(count.toFloat() / max).clip(RoundedCornerShape(7.dp)).background(if (status == "APPLIED") MaterialTheme.colorScheme.outline else bg))
+                    if (count > 0) Box(Modifier.fillMaxHeight().fillMaxWidth(count.toFloat() / max).clip(RoundedCornerShape(7.dp)).background(Hf.colors.chart))
                 }
                 Text(count.toString(), style = MaterialTheme.typography.labelLarge.merge(FigureStyle), modifier = Modifier.width(24.dp))
             }
@@ -670,9 +669,7 @@ fun VacanciesScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpenCandidat
                             Text(j.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             MetaText("${j.department ?: ""}${if (j.department != null) ", " else ""}${j.location}", maxLines = 1)
                         }
-                        Surface(color = if (published) Hf.colors.successContainer else s.surfaceContainerHigh, contentColor = if (published) Hf.colors.onSuccessContainer else s.onSurfaceVariant, shape = androidx.compose.foundation.shape.CircleShape) {
-                            Text(j.status.lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = t.spaceSm, vertical = t.space2xs))
-                        }
+                        com.hireflow.ats.ui.components.WebChip(j.status.lowercase().replaceFirstChar { it.uppercase() }, strong = published, quiet = j.status == "ARCHIVED")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(t.spaceLg)) {
                         InfoRow(Icons.Outlined.People, "${j.applicationCount ?: 0} applications")

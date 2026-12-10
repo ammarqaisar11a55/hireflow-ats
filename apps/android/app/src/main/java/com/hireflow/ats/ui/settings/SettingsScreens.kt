@@ -1,6 +1,5 @@
 package com.hireflow.ats.ui.settings
 
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,34 +10,27 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.MarkEmailRead
 import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -83,11 +75,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val prefs: AppPreferences) : ViewModel() {
-    val themeMode = prefs.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, "SYSTEM")
-    val dynamicColor = prefs.dynamicColor.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val appLock = prefs.appLock.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setThemeMode(mode: String) = viewModelScope.launch { prefs.setThemeMode(mode) }
-    fun setDynamicColor(on: Boolean) = viewModelScope.launch { prefs.setDynamicColor(on) }
     fun setAppLock(on: Boolean) = viewModelScope.launch { prefs.setAppLock(on) }
 }
 
@@ -97,8 +85,6 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val update by updates.state.collectAsStateWithLifecycle()
-    val themeMode by vm.themeMode.collectAsStateWithLifecycle()
-    val dynamic by vm.dynamicColor.collectAsStateWithLifecycle()
     val lock by vm.appLock.collectAsStateWithLifecycle()
     var resent by rememberSaveable { mutableStateOf<String?>(null) }
     val t = Hf.tokens
@@ -120,28 +106,6 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
                     if (resent != null) Text(resent!!, style = MaterialTheme.typography.bodySmall, color = Hf.colors.success)
                     else HfButton("Send confirmation email", { scope.launch { auth.resendVerification().onSuccess { resent = it } } }, small = true, kind = ButtonKind.Secondary, icon = Icons.Outlined.MarkEmailRead)
                 }
-            }
-        }
-        item { SectionTitle("Appearance") }
-        item {
-            StockCard {
-                Text("Theme", style = MaterialTheme.typography.titleSmall)
-                val modes = listOf(Triple("SYSTEM", "System", Icons.Outlined.BrightnessAuto), Triple("LIGHT", "Light", Icons.Outlined.LightMode), Triple("DARK", "Dark", Icons.Outlined.DarkMode))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { idx, (value, label, icon) ->
-                        SegmentedButton(
-                            selected = themeMode == value, onClick = { vm.setThemeMode(value) }, shape = SegmentedButtonDefaults.itemShape(idx, modes.size),
-                            icon = { SegmentedButtonDefaults.Icon(active = themeMode == value) { Icon(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize)) } },
-                        ) { Text(label) }
-                    }
-                }
-                MetaText(if (themeMode == "SYSTEM") "Follows your phone's light or dark setting." else "Always ${themeMode.lowercase()}, whatever the phone uses.")
-                val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                SettingSwitch(
-                    icon = Icons.Outlined.Palette, title = "Use wallpaper colours",
-                    subtitle = if (dynamicSupported) "Material You: take the app's colours from your wallpaper." else "Needs Android 12 or later.",
-                    checked = dynamic && dynamicSupported, enabled = dynamicSupported, onChange = vm::setDynamicColor,
-                )
             }
         }
         item { SectionTitle("Security") }

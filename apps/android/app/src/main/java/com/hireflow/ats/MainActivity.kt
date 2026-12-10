@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,19 +73,16 @@ class MainActivity : FragmentActivity() {
         })
 
         setContent {
-            val mode by prefs.themeMode.collectAsStateWithLifecycle("SYSTEM")
-            val dynamic by prefs.dynamicColor.collectAsStateWithLifecycle(false)
             val lockOn by prefs.appLock.collectAsStateWithLifecycle(false)
             val session by auth.state.collectAsStateWithLifecycle()
-            val dark = when (mode) { "LIGHT" -> false; "DARK" -> true; else -> isSystemInDarkTheme() }
-            // Status and navigation bar icons follow the app's theme, not only the phone's.
-            LaunchedEffect(dark) {
+            // One light theme: dark status and navigation bar icons, whatever the phone's dark mode is.
+            LaunchedEffect(Unit) {
                 enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
-                    navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                    statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                    navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                 )
             }
-            HireFlowTheme(dark = dark, dynamic = dynamic) {
+            HireFlowTheme {
                 val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
                 LaunchedEffect(Unit) {
                     if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

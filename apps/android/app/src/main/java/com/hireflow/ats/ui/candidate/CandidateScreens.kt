@@ -172,7 +172,7 @@ fun CandidateHomeScreen(
             IconButton(onClick = onNotifications) { Icon(Icons.Outlined.Notifications, contentDescription = "Notifications") }
             IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") }
         },
-        fab = { ExtendedFloatingActionButton(onClick = onBrowse, icon = { Icon(Icons.Outlined.Search, contentDescription = null) }, text = { Text("Find jobs") }) },
+        fab = { ExtendedFloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = onBrowse, icon = { Icon(Icons.Outlined.Search, contentDescription = null) }, text = { Text("Find jobs") }) },
     ) {
         loadContent(state, vm::refresh) { home ->
             item {
@@ -287,7 +287,7 @@ fun JobDetailScreen(onBack: () -> Unit, onApplied: (String) -> Unit, vm: JobDeta
         "Vacancy", onBack = onBack, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh,
         fab = {
             if (job != null && job.myApplication == null && job.isOpen) {
-                ExtendedFloatingActionButton(onClick = { vm.prepareApply(); sheet = true }, icon = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) }, text = { Text("Apply now") })
+                ExtendedFloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = { vm.prepareApply(); sheet = true }, icon = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) }, text = { Text("Apply now") })
             }
         },
     ) {
@@ -498,7 +498,7 @@ fun ProfileScreen(bottomBar: @Composable () -> Unit, onSettings: () -> Unit, vm:
         "Profile", bottomBar = bottomBar, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh, snackbar = snackbar,
         actions = { IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") } },
         fab = {
-            if (state is Load.Ready) ExtendedFloatingActionButton(onClick = vm::save, icon = { if (ui.saving) androidx.compose.material3.CircularProgressIndicator(Modifier.size(t.iconSm), strokeWidth = 2.dp) else Icon(Icons.Outlined.Save, contentDescription = null) }, text = { Text("Save") })
+            if (state is Load.Ready) ExtendedFloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = vm::save, icon = { if (ui.saving) androidx.compose.material3.CircularProgressIndicator(Modifier.size(t.iconSm), strokeWidth = 2.dp) else Icon(Icons.Outlined.Save, contentDescription = null) }, text = { Text("Save") })
         },
     ) {
         loadContent(state, vm::refresh) { _ ->

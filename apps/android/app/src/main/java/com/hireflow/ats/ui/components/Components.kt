@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,6 +87,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -247,6 +249,32 @@ fun DropdownField(label: String, value: String, options: List<Pair<String, Strin
     }
 }
 
+/** The website's chip: a pill outlined in rule 2 (ink 2 when strong, dashed-quiet when closed) on cotton. */
+@Composable
+fun WebChip(text: String, modifier: Modifier = Modifier, strong: Boolean = false, quiet: Boolean = false) {
+    val t = Hf.tokens
+    val s = MaterialTheme.colorScheme
+    Surface(
+        color = s.surfaceContainerLowest,
+        contentColor = when { quiet -> s.onSurfaceVariant; strong -> s.onSurface; else -> s.secondary },
+        border = BorderStroke(t.hairline, if (strong) s.secondary else Hf.colors.chipBorder),
+        shape = CircleShape, modifier = modifier,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = t.spaceSm, vertical = t.space2xs))
+    }
+}
+
+/** The website's pressed "Hired" stamp: coral text in a coral frame, set at a slight angle. */
+@Composable
+fun HiredStamp(modifier: Modifier = Modifier) {
+    val t = Hf.tokens
+    val paid = Hf.colors.paid
+    Text(
+        "Hired", color = paid, style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+        modifier = modifier.graphicsLayer { rotationZ = -4f }.border(2.dp, paid, MaterialTheme.shapes.extraSmall).padding(horizontal = t.spaceXs, vertical = t.space3xs),
+    )
+}
+
 /** Colours and icon for each pipeline stage, so the stage is told by text, colour and shape together. */
 @Composable
 fun stageStyle(status: String): Triple<Color, Color, ImageVector> {
@@ -269,14 +297,9 @@ fun stageStyle(status: String): Triple<Color, Color, ImageVector> {
 @Composable
 fun StatusChip(status: String, modifier: Modifier = Modifier) {
     val t = Hf.tokens
-    val (bg, fg, icon) = stageStyle(status)
-    Surface(color = bg, contentColor = fg, shape = CircleShape, modifier = modifier) {
-        Row(Modifier.padding(start = t.spaceXs, end = t.spaceSm - t.space2xs, top = t.space2xs, bottom = t.space2xs), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(t.space2xs))
-            Text(Pipeline.label(status), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-        }
-    }
+    // The website's chips: text in an ink outline; the hire is pressed in coral; closed stages are quiet.
+    if (status == "HIRED") { HiredStamp(modifier); return }
+    WebChip(Pipeline.label(status), modifier, strong = status == "OFFERED" || status == "SHORTLISTED", quiet = status == "REJECTED" || status == "WITHDRAWN")
 }
 
 /** A Material card on a tonal surface: rounded, lightly elevated when it can be tapped. */
@@ -323,9 +346,10 @@ fun SkillChips(skills: List<String>, modifier: Modifier = Modifier, matched: Col
         skills.forEach { skill ->
             val hit = skill.lowercase() in norm
             Surface(
-                color = if (hit) s.secondaryContainer else s.surfaceContainerHigh,
-                contentColor = if (hit) s.onSecondaryContainer else s.onSurfaceVariant,
-                shape = MaterialTheme.shapes.small,
+                color = s.surfaceContainerLowest,
+                contentColor = if (hit) s.onSurface else s.secondary,
+                border = BorderStroke(t.hairline, if (hit) s.secondary else Hf.colors.chipBorder),
+                shape = CircleShape,
                 modifier = Modifier.semantics { if (hit) stateDescription = "Required for this vacancy" },
             ) {
                 Row(Modifier.padding(horizontal = t.spaceSm - t.space2xs, vertical = t.space2xs + 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -337,13 +361,12 @@ fun SkillChips(skills: List<String>, modifier: Modifier = Modifier, matched: Col
     }
 }
 
-/** Initials in a tonal circle, the colour chosen from the name so a person keeps the same colour. */
+/** Initials in a circle: ink on paper 3, as on the website. */
 @Composable
 fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = Hf.tokens.avatar, hidden: Boolean = false) {
     val s = MaterialTheme.colorScheme
-    val c = Hf.colors
-    val palette = listOf(s.primaryContainer to s.onPrimaryContainer, s.secondaryContainer to s.onSecondaryContainer, s.tertiaryContainer to s.onTertiaryContainer, c.successContainer to c.onSuccessContainer)
-    val (bg, fg) = if (hidden) s.surfaceContainerHighest to s.onSurfaceVariant else palette[(name.hashCode() and Int.MAX_VALUE) % palette.size]
+    val bg = s.surfaceContainerHighest
+    val fg = if (hidden) s.onSurfaceVariant else s.onSurface
     Box(modifier.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
         if (hidden) {
             Icon(Icons.Outlined.VisibilityOff, contentDescription = "Identity hidden", tint = fg, modifier = Modifier.size(size / 2))
@@ -372,7 +395,13 @@ fun DateTile(iso: String?, modifier: Modifier = Modifier) {
 @Composable
 fun StatTile(label: String, value: String, icon: ImageVector, container: Color, onContainer: Color, modifier: Modifier = Modifier) {
     val t = Hf.tokens
-    Surface(color = container, contentColor = onContainer, shape = MaterialTheme.shapes.large, modifier = modifier.semantics(mergeDescendants = true) {}) {
+    // Cotton tile with ink text, as the website's stat panels; container colours are not used as fills.
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = MaterialTheme.shapes.large, shadowElevation = 1.dp,
+        modifier = modifier.semantics(mergeDescendants = true) {},
+    ) {
         Column(Modifier.padding(t.spaceMd), verticalArrangement = Arrangement.spacedBy(t.spaceXs)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(t.icon))
             Text(value, style = MaterialTheme.typography.headlineMedium.merge(FigureStyle))

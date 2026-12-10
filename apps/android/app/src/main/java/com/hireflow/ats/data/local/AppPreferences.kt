@@ -26,22 +26,12 @@ class AppPreferences @Inject constructor(@ApplicationContext private val context
     private val remindLaterUntil = longPreferencesKey("remind_later_until_ms")
     private val lastNotificationSeen = stringPreferencesKey("last_notification_seen_at")
     private val pendingUpdateWorkId = stringPreferencesKey("pending_update_work_id")
-    private val dynamicColorKey = booleanPreferencesKey("dynamic_color")
     private val appLockKey = booleanPreferencesKey("app_lock")
-    private val themeModeKey = stringPreferencesKey("theme_mode")
     private val serverUrlKey = stringPreferencesKey("server_url")
 
     /** A server address chosen on the sign-in screen, or null for the one the app was built with. */
     val serverUrl: Flow<String?> = context.appPrefs.data.map { it[serverUrlKey] }
     suspend fun setServerUrl(url: String?) = context.appPrefs.edit { if (url == null) it.remove(serverUrlKey) else it[serverUrlKey] = url }.let { }
-
-    /** "SYSTEM" (follow the phone), "LIGHT" or "DARK". */
-    val themeMode: Flow<String> = context.appPrefs.data.map { it[themeModeKey] ?: "SYSTEM" }
-    suspend fun setThemeMode(mode: String) = context.appPrefs.edit { it[themeModeKey] = mode }.let { }
-
-    /** Material You: take colours from the wallpaper on Android 12+. Off keeps the HireFlow coral. */
-    val dynamicColor: Flow<Boolean> = context.appPrefs.data.map { it[dynamicColorKey] ?: false }
-    suspend fun setDynamicColor(on: Boolean) = context.appPrefs.edit { it[dynamicColorKey] = on }.let { }
 
     /** Ask for fingerprint, face or device PIN when the app is opened. */
     val appLock: Flow<Boolean> = context.appPrefs.data.map { it[appLockKey] ?: false }
