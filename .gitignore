@@ -12,6 +12,8 @@ coverage/
 # Environment & secrets
 .env
 .env.*
+*.env
+*credentials*
 !.env.example
 *.keystore
 *.jks
