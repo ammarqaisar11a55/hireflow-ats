@@ -8,7 +8,7 @@ import { User } from '../models/User.js';
 import { AppError, conflict, notFound } from '../utils/errors.js';
 import { escapeRegex, pageMeta, skip } from '../utils/pagination.js';
 import { audit } from './audit.service.js';
-import { inviteStaff, publicUser } from './auth.service.js';
+import { assertNotInvitedElsewhere, inviteStaff, publicUser } from './auth.service.js';
 import { changeBus } from './events.service.js';
 import { revokeAllSessions } from './token.service.js';
 
@@ -131,6 +131,7 @@ export async function createOrganization(
 ) {
   // Check the first admin before creating anything, so a taken email leaves no empty organization behind.
   if (await User.exists({ email: input.firstAdmin.email })) throw conflict('A user with this email already exists.', 'EMAIL_TAKEN');
+  await assertNotInvitedElsewhere(input.firstAdmin.email);
   const org = await Organization.create({ name: input.name, slug: await uniqueSlug(input.name), timezone: input.timezone, settings: { blindScreening: input.blindScreening } });
   await audit({ organizationId: org._id, actorId: actor.userId, action: 'platform.organization_created', resourceType: 'Organization', resourceId: org._id, newValues: { name: org.name, timezone: org.timezone, blindScreening: input.blindScreening }, req });
   await inviteStaff({ ...input.firstAdmin, role: 'HR_ADMIN' }, { userId: actor.userId, organizationId: org._id }, req);

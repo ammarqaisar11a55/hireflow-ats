@@ -118,4 +118,32 @@ describe('platform administration', () => {
     // Only HR admins are managed here: a recruiter is not found.
     expect((await request(app).patch(`/api/v1/platform/hr-admins/${s.recruiter._id}`).set(bearer(token)).send({ isActive: false })).status).toBe(404);
   });
+  it('never moves an open invitation from one organization to another', async () => {
+    const { token } = await platformAdmin();
+    const create = (name: string, email: string) =>
+      request(app).post('/api/v1/platform/organizations').set(bearer(token)).send({ name, timezone: 'UTC', blindScreening: false, firstAdmin: { name: 'Sara Ali', email } });
+    const first = await create('Harbour Foods', 'sara@harbour.test');
+    expect(first.status).toBe(201);
+
+    // Same email for a second organization: refused, and nothing is created.
+    const before = await Organization.countDocuments();
+    const second = await create('Dock Supplies', 'sara@harbour.test');
+    expect(second.status).toBe(409);
+    expect(second.body.error.code).toBe('EMAIL_INVITED');
+    expect(second.body.error.message).toContain('Harbour Foods');
+    expect(await Organization.countDocuments()).toBe(before);
+
+    // Inviting her as an extra HR admin of another organization is refused too.
+    const other = await create('Dock Supplies', 'omar@dock.test');
+    const invite = await request(app).post(`/api/v1/platform/organizations/${other.body.data.id}/hr-admins`).set(bearer(token)).send({ name: 'Sara Ali', email: 'sara@harbour.test' });
+    expect(invite.status).toBe(409);
+    expect(invite.body.error.code).toBe('EMAIL_INVITED');
+
+    // The first organization still has its invitation, and Resend within it still works.
+    const harbour = await request(app).get(`/api/v1/platform/organizations/${first.body.data.id}`).set(bearer(token));
+    expect(harbour.body.data.invitations.map((i: { email: string }) => i.email)).toEqual(['sara@harbour.test']);
+    const resend = await request(app).post(`/api/v1/platform/invitations/${harbour.body.data.invitations[0].id}/resend`).set(bearer(token));
+    expect(resend.status).toBe(200);
+    expect(resend.body.data.invitations).toHaveLength(1);
+  });
 });

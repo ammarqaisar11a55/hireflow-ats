@@ -152,6 +152,24 @@ export async function verifyEmail(token: string, req: Request) {
   return publicUser(user);
 }
 
+/**
+ * One person, one open invitation. Re-inviting within the same organization replaces the earlier link
+ * (that is how Resend works), but an open invitation to another organization is never silently
+ * withdrawn: the caller is told where it is, so it can be revoked there on purpose.
+ */
+export async function assertNotInvitedElsewhere(email: string, organizationId?: Types.ObjectId) {
+  const open = await ActionToken.findOne({
+    purpose: 'INVITATION', email, usedAt: null, expiresAt: { $gt: new Date() },
+    ...(organizationId ? { organizationId: { $ne: organizationId } } : {}),
+  }).lean();
+  if (!open) return;
+  const org = open.organizationId ? await Organization.findById(open.organizationId).select('name').lean() : null;
+  throw conflict(
+    `This email already has an open invitation to ${org?.name ?? 'another organization'}. Revoke that invitation first, or use a different email.`,
+    'EMAIL_INVITED',
+  );
+}
+
 export async function inviteStaff(
   input: { email: string; name: string; role: 'HR_ADMIN' | 'RECRUITER' | 'HIRING_MANAGER'; title?: string },
   inviter: { userId: Types.ObjectId; organizationId: Types.ObjectId },
@@ -160,6 +178,7 @@ export async function inviteStaff(
   if (await User.exists({ email: input.email })) throw conflict('A user with this email already exists.', 'EMAIL_TAKEN');
   const org = await Organization.findById(inviter.organizationId);
   if (!org) throw badRequest('Organization not found.');
+  await assertNotInvitedElsewhere(input.email, org._id);
   await ActionToken.updateMany({ purpose: 'INVITATION', email: input.email, usedAt: null }, { usedAt: new Date() });
   const token = await createActionToken({
     purpose: 'INVITATION',

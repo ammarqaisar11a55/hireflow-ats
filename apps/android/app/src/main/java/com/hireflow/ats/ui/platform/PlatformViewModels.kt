@@ -39,6 +39,7 @@ internal fun validateAdmin(admin: HrAdminInviteRequest): FormErrors = FormErrors
 /** Maps an API failure onto the form: a taken email belongs to the email field. */
 internal fun AppError.toFormErrors(): FormErrors = when (code) {
     "EMAIL_TAKEN" -> FormErrors(adminEmail = "An account already uses this email.")
+    "EMAIL_INVITED" -> FormErrors(adminEmail = message) // names the organization holding the open invitation
     "VALIDATION_ERROR" -> FormErrors(general = "Some details are not valid. Check the fields and try again.")
     else -> FormErrors(general = message)
 }

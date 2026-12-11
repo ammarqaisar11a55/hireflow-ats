@@ -115,6 +115,8 @@ class PlatformApiTest {
         assertFalse(validateAdmin(HrAdminInviteRequest("Sara Ali", "sara@harbour.demo")).any)
 
         assertEquals("An account already uses this email.", AppError("taken", "EMAIL_TAKEN", 409).toFormErrors().adminEmail)
+        val invitedElsewhere = "This email already has an open invitation to Harbour Foods. Revoke that invitation first, or use a different email."
+        assertEquals(invitedElsewhere, AppError(invitedElsewhere, "EMAIL_INVITED", 409).toFormErrors().adminEmail)
         assertEquals("No active HR admin", AppError("No active HR admin", "LAST_HR_ADMIN", 409).toFormErrors().general)
     }
 
