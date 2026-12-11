@@ -22,9 +22,9 @@ import com.hireflow.ats.MainActivity
 import com.hireflow.ats.R
 import com.hireflow.ats.data.local.AppPreferences
 import com.hireflow.ats.data.local.TokenStore
-import com.hireflow.ats.data.remote.AuthRefreshApi
 import com.hireflow.ats.data.remote.HireFlowApi
-import com.hireflow.ats.data.remote.RefreshRequest
+import com.hireflow.ats.data.remote.RefreshResult
+import com.hireflow.ats.data.remote.SessionRefresher
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -39,17 +39,13 @@ class NotificationSyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val api: HireFlowApi,
-    private val refreshApi: AuthRefreshApi,
+    private val refresher: SessionRefresher,
     private val tokens: TokenStore,
     private val prefs: AppPreferences,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        if (tokens.accessToken == null) {
-            val refresh = tokens.refreshToken() ?: return Result.success()
-            val session = runCatching { refreshApi.refresh(RefreshRequest(refresh)).data }.getOrElse { return Result.success() }
-            tokens.setAccessToken(session.accessToken)
-            session.refreshToken?.let { tokens.saveRefreshToken(it) }
-        }
+        // Shares the app's refresh lock: a parallel refresh with the same single-use token would sign the user out.
+        if (tokens.accessToken == null && refresher.refresh(staleAccessToken = null) !is RefreshResult.Success) return Result.success()
         val unread = runCatching { api.notifications(pageSize = 10, unreadOnly = "true").data }.getOrElse { return Result.retry() }
         val lastSeen = prefs.lastNotificationSeen()
         val fresh = unread.filter { lastSeen == null || it.createdAt > lastSeen }.sortedBy { it.createdAt }

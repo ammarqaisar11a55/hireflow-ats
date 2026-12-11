@@ -28,6 +28,10 @@ enum class SyncState { Idle, Live, Reconnecting, Offline }
  * Listens to the API's Server-Sent Events change feed while the app is in the foreground.
  * Events carry identifiers only; repositories refetch through REST. When the stream is down,
  * screens still refresh on pull-to-refresh and on return to the foreground.
+ *
+ * Serverless hosts end long requests on a timer (Vercel after 60 seconds). A stream that was live
+ * for at least [MIN_PLANNED_STREAM_MS] is reopened at once and the state stays Live, so the
+ * "Reconnecting" badge only appears when reconnecting actually fails.
  */
 @Singleton
 class ChangeStream @Inject constructor(baseClient: OkHttpClient, private val tokens: TokenStore, private val json: Json) {
@@ -43,12 +47,14 @@ class ChangeStream @Inject constructor(baseClient: OkHttpClient, private val tok
         job = scope.launch(Dispatchers.IO) {
             var attempt = 0
             while (isActive) {
+                var liveSince = 0L
                 if (tokens.accessToken == null) { delay(2_000); continue }
                 val request = Request.Builder().url(BuildConfig.API_BASE_URL + "events/stream").header("Accept", "text/event-stream").build()
                 try {
                     client.newCall(request).execute().use { response ->
                         if (!response.isSuccessful) throw java.io.IOException("stream ${response.code}")
                         attempt = 0
+                        liveSince = System.currentTimeMillis()
                         _state.value = SyncState.Live
                         val source = response.body?.source() ?: return@use
                         var event: String? = null
@@ -66,11 +72,22 @@ class ChangeStream @Inject constructor(baseClient: OkHttpClient, private val tok
                     // fall through to backoff
                 }
                 if (!isActive) break
+                // A stream that was live for a while was most likely ended by the host's time limit:
+                // reopen it at once and keep showing Live. If that attempt fails, liveSince stays 0
+                // and the normal backoff (with the Reconnecting badge) applies.
+                if (isPlannedEnd(liveSince, System.currentTimeMillis())) continue
                 _state.value = SyncState.Reconnecting
                 attempt++
                 delay(minOf(30_000L, 1_000L shl minOf(attempt, 5)))
             }
         }
+    }
+
+    companion object {
+        /** A stream that stayed live at least this long before ending is reopened at once, without backoff. */
+        const val MIN_PLANNED_STREAM_MS = 5_000L
+
+        fun isPlannedEnd(liveSince: Long, endedAt: Long): Boolean = liveSince > 0 && endedAt - liveSince >= MIN_PLANNED_STREAM_MS
     }
 
     fun stop() {

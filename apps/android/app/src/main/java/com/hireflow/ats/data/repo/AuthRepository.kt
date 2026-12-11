@@ -2,7 +2,7 @@ package com.hireflow.ats.data.repo
 
 import com.hireflow.ats.data.local.TokenStore
 import com.hireflow.ats.data.remote.ApiFailure
-import com.hireflow.ats.data.remote.AuthRefreshApi
+import com.hireflow.ats.data.remote.RefreshResult
 import com.hireflow.ats.data.remote.EmailRequest
 import com.hireflow.ats.data.remote.HireFlowApi
 import com.hireflow.ats.data.remote.LoginRequest
@@ -11,6 +11,7 @@ import com.hireflow.ats.data.remote.RefreshRequest
 import com.hireflow.ats.data.remote.RegisterRequest
 import com.hireflow.ats.data.remote.SessionDto
 import com.hireflow.ats.data.remote.SessionEvents
+import com.hireflow.ats.data.remote.SessionRefresher
 import com.hireflow.ats.data.remote.apiCall
 import com.hireflow.ats.data.remote.toAppError
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +28,7 @@ sealed interface SessionState {
 @Singleton
 class AuthRepository @Inject constructor(
     private val api: HireFlowApi,
-    private val refreshApi: AuthRefreshApi,
+    private val refresher: SessionRefresher,
     private val tokens: TokenStore,
     val sessionEvents: SessionEvents,
 ) {
@@ -36,18 +37,17 @@ class AuthRepository @Inject constructor(
 
     /** Restores a session from the Keystore-protected refresh token, rotating it. */
     suspend fun restore() {
-        val refresh = tokens.refreshToken()
-        if (refresh == null) { _state.value = SessionState.SignedOut; return }
-        try {
-            val session = refreshApi.refresh(RefreshRequest(refresh)).data
-            adopt(session)
-        } catch (e: Exception) {
-            val err = e.toAppError()
-            if (err.offline) {
-                // Keep the stored session; the user can retry when the connection returns.
+        when (val result = refresher.refresh(staleAccessToken = null)) {
+            is RefreshResult.Success -> try {
+                _state.value = SessionState.SignedIn(api.me().data)
+            } catch (e: Exception) {
+                if (!e.toAppError().offline) tokens.clear()
                 _state.value = SessionState.SignedOut
-            } else {
-                tokens.clear()
+            }
+            RefreshResult.NoSession, RefreshResult.Rejected -> _state.value = SessionState.SignedOut
+            is RefreshResult.Failed -> {
+                // Offline: keep the stored session so the user can retry when the connection returns.
+                if (!result.cause.toAppError().offline) tokens.clear()
                 _state.value = SessionState.SignedOut
             }
         }

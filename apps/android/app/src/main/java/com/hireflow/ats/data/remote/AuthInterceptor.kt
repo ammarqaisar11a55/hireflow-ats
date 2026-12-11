@@ -3,15 +3,12 @@ package com.hireflow.ats.data.remote
 import com.hireflow.ats.BuildConfig
 import com.hireflow.ats.data.local.TokenStore
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import okhttp3.Authenticator
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
 import javax.inject.Inject
-import javax.inject.Provider
 import javax.inject.Singleton
 
 /** Identifies the client and attaches the in-memory access token. */
@@ -34,43 +31,23 @@ class SessionEvents @Inject constructor() {
 }
 
 /**
- * On 401, rotates the refresh token once (serialised, so concurrent requests share one refresh)
- * and retries with the new access token. A failed or reused refresh clears the session.
+ * On 401, renews the session through [SessionRefresher] (shared with start-up restore and the
+ * background worker, so only one refresh runs at a time) and retries with the new access token.
+ * A rejected refresh clears the session and returns the UI to sign-in.
  */
 @Singleton
 class TokenAuthenticator @Inject constructor(
-    private val tokens: TokenStore,
-    private val refreshApi: Provider<AuthRefreshApi>,
+    private val refresher: SessionRefresher,
     private val events: SessionEvents,
 ) : Authenticator {
-    private val mutex = Mutex()
-
     override fun authenticate(route: Route?, response: Response): Request? {
         if (response.request.url.encodedPath.contains("/auth/")) return null
         if (responseCount(response) >= 2) return null
         val failedToken = response.request.header("Authorization")?.removePrefix("Bearer ")
-        return runBlocking {
-            mutex.withLock {
-                // Another request may have refreshed while this one waited.
-                val current = tokens.accessToken
-                if (current != null && current != failedToken) return@withLock retry(response.request, current)
-                val refresh = tokens.refreshToken() ?: return@withLock null.also { events.signalExpired() }
-                runCatching { refreshApi.get().refresh(RefreshRequest(refresh)).data }
-                    .fold(
-                        onSuccess = { session ->
-                            tokens.setAccessToken(session.accessToken)
-                            session.refreshToken?.let { tokens.saveRefreshToken(it) }
-                            retry(response.request, session.accessToken)
-                        },
-                        onFailure = {
-                            if (it is retrofit2.HttpException && it.code() == 401) {
-                                tokens.clear()
-                                events.signalExpired()
-                            }
-                            null
-                        },
-                    )
-            }
+        return when (val result = runBlocking { refresher.refresh(failedToken) }) {
+            is RefreshResult.Success -> retry(response.request, result.accessToken)
+            RefreshResult.NoSession, RefreshResult.Rejected -> null.also { events.signalExpired() }
+            is RefreshResult.Failed -> null
         }
     }
 
