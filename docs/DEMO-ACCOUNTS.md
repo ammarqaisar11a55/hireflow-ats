@@ -12,7 +12,7 @@ them bounce. Use your own email address to show a real email arriving (see "Show
 | Android app | Download the APK from https://github.com/ammarqaisar11a55/hireflow-ats/releases/latest and install it. It connects to the live server by itself. |
 | API documentation | https://hireflow-api.vercel.app/api/v1/docs |
 
-**Password for every account: `HireFlow@Demo1`**
+**Password for every account: `HireFlow@Demo1`** (also in each table below; it is case-sensitive)
 
 The website and the Android app share one server and one database: a change made in one appears in
 the other.
@@ -22,14 +22,14 @@ the other.
 Northwind Talent (Demo) is the main organization. It uses blind screening (candidate names are hidden
 until someone reveals them, with a reason) and the `Asia/Karachi` timezone.
 
-| Role | Email | Name and job title | What to show |
-| --- | --- | --- | --- |
-| Platform admin | `platform@hireflow.demo` | Imran Sheikh, Platform administrator | Creates organizations and invites their HR admins. Sees no recruitment data. Website only (the app points to the web). |
-| HR admin | `admin@hireflow.demo` | Ayesha Raza, Head of People | Everything in Northwind: vacancies, the pipeline, team members and invitations, analytics, audit trail, organization settings. |
-| Recruiter | `recruiter@hireflow.demo` | Bilal Ahmed, Senior Talent Partner | Posts vacancies, screens and moves applications, schedules interviews, records hire and reject decisions with a written reason. |
-| Hiring manager | `manager@hireflow.demo` | Fatima Khan, Engineering Manager | Sees only her vacancies (Backend Engineer, Android Developer). Interviews and evaluates candidates. |
-| Hiring manager | `manager2@hireflow.demo` | Omar Siddiqui, Operations Manager | Sees only his vacancies (HR Generalist, Data Analyst). Has an evaluation waiting to be submitted. |
-| HR admin, second organization | `admin@bluewater.demo` | Grace Okafor, HR Director, Bluewater Logistics (Demo) | Shows that organizations are separated: she sees only Bluewater's Warehouse Supervisor vacancy, none of Northwind's data. |
+| Role | Email | Password | Name and job title | What to show |
+| --- | --- | --- | --- | --- |
+| Platform admin | `platform@hireflow.demo` | `HireFlow@Demo1` | Imran Sheikh, Platform administrator | Creates organizations and invites their HR admins. Sees no recruitment data. Website only (the app points to the web). |
+| HR admin | `admin@hireflow.demo` | `HireFlow@Demo1` | Ayesha Raza, Head of People | Everything in Northwind: vacancies, the pipeline, team members and invitations, analytics, audit trail, organization settings. |
+| Recruiter | `recruiter@hireflow.demo` | `HireFlow@Demo1` | Bilal Ahmed, Senior Talent Partner | Posts vacancies, screens and moves applications, schedules interviews, records hire and reject decisions with a written reason. |
+| Hiring manager | `manager@hireflow.demo` | `HireFlow@Demo1` | Fatima Khan, Engineering Manager | Sees only her vacancies (Backend Engineer, Android Developer). Interviews and evaluates candidates. |
+| Hiring manager | `manager2@hireflow.demo` | `HireFlow@Demo1` | Omar Siddiqui, Operations Manager | Sees only his vacancies (HR Generalist, Data Analyst). Has an evaluation waiting to be submitted. |
+| HR admin, second organization | `admin@bluewater.demo` | `HireFlow@Demo1` | Grace Okafor, HR Director, Bluewater Logistics (Demo) | Shows that organizations are separated: she sees only Bluewater's Warehouse Supervisor vacancy, none of Northwind's data. |
 
 There is also a pending invitation for Tom Reyes (`tom.reyes@bluewater.demo`) as an HR admin of
 Bluewater, visible in the platform admin's console. It has no password until it is accepted.
@@ -38,18 +38,18 @@ Bluewater, visible in the platform admin's console. It has no password until it 
 
 All candidates have a profile, skills, work history and a PDF resume.
 
-| Email | Name | Profile | Applications |
-| --- | --- | --- | --- |
-| `candidate@hireflow.demo` | Zara Hussain | Backend engineer, Node.js and MongoDB, Lahore | Backend Engineer: technical interview scheduled. Data Analyst: withdrawn by her. |
-| `kamran@hireflow.demo` | Kamran Aziz | Node.js engineer, remote | Backend Engineer: interview completed, both evaluations submitted. |
-| `daniyal@hireflow.demo` | Daniyal Shah | Full-stack developer, Lahore | Backend Engineer: under review. |
-| `usman@hireflow.demo` | Usman Ghani | Backend developer, Java and Spring, Rawalpindi | Backend Engineer: rejected, with the written reason. |
-| `ayan@hireflow.demo` | Ayan Malik | Mobile engineer, Lahore | Backend Engineer: applied. Android Developer: under review. |
-| `hamza@hireflow.demo` | Hamza Tariq | Android developer, Kotlin and Compose, Islamabad | Android Developer: shortlisted. |
-| `mariam@hireflow.demo` | Mariam Nadeem | HR generalist, Karachi | HR Generalist: hired. |
-| `hira@hireflow.demo` | Hira Javed | People operations specialist, Karachi | HR Generalist: interview completed, Omar's evaluation still pending. |
-| `sana@hireflow.demo` | Sana Iqbal | Data analyst, SQL and Power BI, remote | Data Analyst: shortlisted. |
-| `noor@hireflow.demo` | Noor Fatima | Junior data analyst, Lahore | Data Analyst: applied. |
+| Email | Password | Name | Profile | Applications |
+| --- | --- | --- | --- | --- |
+| `candidate@hireflow.demo` | `HireFlow@Demo1` | Zara Hussain | Backend engineer, Node.js and MongoDB, Lahore | Backend Engineer: technical interview scheduled. Data Analyst: withdrawn by her. |
+| `kamran@hireflow.demo` | `HireFlow@Demo1` | Kamran Aziz | Node.js engineer, remote | Backend Engineer: interview completed, both evaluations submitted. |
+| `daniyal@hireflow.demo` | `HireFlow@Demo1` | Daniyal Shah | Full-stack developer, Lahore | Backend Engineer: under review. |
+| `usman@hireflow.demo` | `HireFlow@Demo1` | Usman Ghani | Backend developer, Java and Spring, Rawalpindi | Backend Engineer: rejected, with the written reason. |
+| `ayan@hireflow.demo` | `HireFlow@Demo1` | Ayan Malik | Mobile engineer, Lahore | Backend Engineer: applied. Android Developer: under review. |
+| `hamza@hireflow.demo` | `HireFlow@Demo1` | Hamza Tariq | Android developer, Kotlin and Compose, Islamabad | Android Developer: shortlisted. |
+| `mariam@hireflow.demo` | `HireFlow@Demo1` | Mariam Nadeem | HR generalist, Karachi | HR Generalist: hired. |
+| `hira@hireflow.demo` | `HireFlow@Demo1` | Hira Javed | People operations specialist, Karachi | HR Generalist: interview completed, Omar's evaluation still pending. |
+| `sana@hireflow.demo` | `HireFlow@Demo1` | Sana Iqbal | Data analyst, SQL and Power BI, remote | Data Analyst: shortlisted. |
+| `noor@hireflow.demo` | `HireFlow@Demo1` | Noor Fatima | Junior data analyst, Lahore | Data Analyst: applied. |
 
 `candidate@hireflow.demo` (Zara) is the one to sign in with: she has an upcoming interview, a status
 history, notifications and a withdrawn application.
