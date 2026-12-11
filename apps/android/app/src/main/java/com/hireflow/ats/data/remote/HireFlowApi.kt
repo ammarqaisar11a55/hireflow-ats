@@ -70,6 +70,15 @@ interface HireFlowApi {
     @POST("notifications/read-all") suspend fun markAllRead()
     @GET("analytics/overview") suspend fun overview(): Envelope<OverviewDto>
     @GET("analytics/recruitment-pipeline") suspend fun pipeline(): Envelope<PipelineDto>
+
+    // Platform administration (PLATFORM_ADMIN): organizations and their HR admins
+    @GET("platform/organizations") suspend fun organizations(@Query("q") q: String? = null, @Query("pageSize") pageSize: Int = 100): Paged<PlatformOrganizationDto>
+    @GET("platform/organizations/{id}") suspend fun organization(@Path("id") id: String): Envelope<PlatformOrganizationDetailDto>
+    @POST("platform/organizations") suspend fun createOrganization(@Body body: CreateOrganizationRequest): Envelope<PlatformOrganizationDetailDto>
+    @POST("platform/organizations/{id}/hr-admins") suspend fun inviteHrAdmin(@Path("id") id: String, @Body body: HrAdminInviteRequest): Envelope<PlatformOrganizationDetailDto>
+    @POST("platform/invitations/{id}/resend") suspend fun resendInvitation(@Path("id") id: String): Envelope<PlatformOrganizationDetailDto>
+    @DELETE("platform/invitations/{id}") suspend fun revokeInvitation(@Path("id") id: String): Envelope<PlatformOrganizationDetailDto>
+    @PATCH("platform/hr-admins/{id}") suspend fun setHrAdminActive(@Path("id") id: String, @Body body: SetActiveRequest): Envelope<PlatformOrganizationDetailDto>
 }
 
 /** Refresh calls go through a bare client so they never recurse through the authenticator. */

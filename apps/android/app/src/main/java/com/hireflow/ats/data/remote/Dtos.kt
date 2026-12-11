@@ -147,3 +147,27 @@ import kotlinx.serialization.json.JsonElement
 )
 @Serializable data class StageCount(val status: String, val label: String, val count: Int, val share: Double = 0.0)
 @Serializable data class PipelineDto(val total: Int = 0, val stages: List<StageCount> = emptyList())
+
+/* Platform administration (PLATFORM_ADMIN only): organizations and their HR admins. Counts only, never recruitment data. */
+@Serializable data class HrAdminHealth(val active: Int = 0, val inactive: Int = 0, val pendingInvitations: Int = 0)
+@Serializable data class PlatformOrganizationDto(
+    val id: String, val name: String, val slug: String = "", val timezone: String = "UTC", val blindScreening: Boolean = false,
+    val createdAt: String? = null, val hrAdmins: HrAdminHealth = HrAdminHealth(), val otherStaff: Int = 0, val openVacancies: Int = 0, val applications: Int = 0,
+)
+@Serializable data class HrAdminDto(
+    val id: String, val name: String, val email: String, val role: String = "HR_ADMIN", val title: String? = null,
+    val isVerified: Boolean = false, val isActive: Boolean = true, val createdAt: String? = null, val lastLoginAt: String? = null,
+)
+@Serializable data class HrInvitationDto(
+    val id: String, val email: String = "", val name: String? = null, val invitedAt: String? = null, val expiresAt: String? = null,
+    val status: String = "PENDING", val invitedBy: String? = null,
+)
+@Serializable data class OrganizationCounts(val otherStaff: Int = 0, val openVacancies: Int = 0, val applications: Int = 0)
+@Serializable data class PlatformOrganizationDetailDto(
+    val id: String, val name: String, val slug: String = "", val timezone: String = "UTC", val blindScreening: Boolean = false,
+    val createdAt: String? = null, val hrAdmins: List<HrAdminDto> = emptyList(), val invitations: List<HrInvitationDto> = emptyList(),
+    val counts: OrganizationCounts = OrganizationCounts(),
+)
+@Serializable data class HrAdminInviteRequest(val name: String, val email: String, val title: String? = null)
+@Serializable data class CreateOrganizationRequest(val name: String, val timezone: String, val blindScreening: Boolean, val firstAdmin: HrAdminInviteRequest)
+@Serializable data class SetActiveRequest(val isActive: Boolean)

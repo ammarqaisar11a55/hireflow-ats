@@ -24,7 +24,7 @@ until someone reveals them, with a reason) and the `Asia/Karachi` timezone.
 
 | Role | Email | Password | Name and job title | What to show |
 | --- | --- | --- | --- | --- |
-| Platform admin | `platform@hireflow.demo` | `HireFlow@Demo1` | Imran Sheikh, Platform administrator | Creates organizations and invites their HR admins. Sees no recruitment data. Website only (the app points to the web). |
+| Platform admin | `platform@hireflow.demo` | `HireFlow@Demo1` | Imran Sheikh, Platform administrator | Creates organizations, invites their HR admins, resends or revokes invitations, deactivates or reactivates HR admins. Sees no recruitment data. Works on the website and in the app. |
 | HR admin | `admin@hireflow.demo` | `HireFlow@Demo1` | Ayesha Raza, Head of People | Everything in Northwind: vacancies, the pipeline, team members and invitations, analytics, audit trail, organization settings. |
 | Recruiter | `recruiter@hireflow.demo` | `HireFlow@Demo1` | Bilal Ahmed, Senior Talent Partner | Posts vacancies, screens and moves applications, schedules interviews, records hire and reject decisions with a written reason. |
 | Hiring manager | `manager@hireflow.demo` | `HireFlow@Demo1` | Fatima Khan, Engineering Manager | Sees only her vacancies (Backend Engineer, Android Developer). Interviews and evaluates candidates. |

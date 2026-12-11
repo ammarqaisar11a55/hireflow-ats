@@ -117,6 +117,10 @@ Northwind Talent (Demo) runs **blind screening** and the `Asia/Karachi` timezone
 6. Sign in as that organization's HR admin and open *Audit log*: the platform's actions are recorded
    there with the role "Platform admin".
 
+The Android app has the same console for this account: *Organizations* (search, *New organization*),
+and on each organization *Add HR admin*, *Resend* and *Revoke* for invitations, and *Deactivate* or
+*Reactivate* for HR admins. Settings is in the top bar.
+
 ## 5. Android walkthrough
 
 1. **Candidate.** Sign in as **Zara**. *Applications* lists the same applications as the web portal.

@@ -37,10 +37,6 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,6 +60,8 @@ import com.hireflow.ats.ui.candidate.CandidateHomeScreen
 import com.hireflow.ats.ui.candidate.JobDetailScreen
 import com.hireflow.ats.ui.candidate.JobsScreen
 import com.hireflow.ats.ui.candidate.ProfileScreen
+import com.hireflow.ats.ui.platform.OrganizationDetailScreen
+import com.hireflow.ats.ui.platform.OrganizationsScreen
 import com.hireflow.ats.ui.settings.NotificationsScreen
 import com.hireflow.ats.ui.settings.SettingsScreen
 import com.hireflow.ats.ui.staff.EvaluationScreen
@@ -108,27 +106,31 @@ fun HireFlowRoot(auth: AuthRepository, updates: UpdateViewModel, syncState: Stat
             SessionState.Restoring -> Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             SessionState.SignedOut -> AuthNav(auth)
             is SessionState.SignedIn ->
-                if (s.me.role == "PLATFORM_ADMIN") PlatformAdminOnWeb(s.me.name, auth) else SignedInNav(s.me, auth, updates, syncState)
+                if (s.me.role == "PLATFORM_ADMIN") PlatformNav(s.me, auth, updates) else SignedInNav(s.me, auth, updates, syncState)
         }
     }
 }
 
 /**
- * Platform administration (organizations and their HR admins) lives in the web app; the API refuses
- * platform admins on every recruitment endpoint, so the phone says so instead of showing staff screens.
+ * Platform administration: organizations and their HR admins, the same console as the website's
+ * /platform pages. The API refuses platform admins on recruitment endpoints, so they get only this graph.
  */
 @Composable
-private fun PlatformAdminOnWeb(name: String, auth: AuthRepository) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var busy by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Hf.colors.paper).systemBarsPadding().padding(Hf.tokens.spaceLg), contentAlignment = Alignment.Center) {
-        com.hireflow.ats.ui.components.EmptyState(
-            title = "Platform administration is on the web",
-            body = "$name, organizations and their HR admins are managed in the HireFlow web app. Sign in there with this account. The Android app is for HR teams and candidates.",
-            action = {
-                com.hireflow.ats.ui.components.HfButton("Sign out", { busy = true; scope.launch { auth.logout() } }, loading = busy)
-            },
-        )
+private fun PlatformNav(me: MeDto, auth: AuthRepository, updates: UpdateViewModel) {
+    val nav = rememberNavController()
+    val reduce = Hf.tokens.reduceMotion
+    NavHost(
+        navController = nav,
+        startDestination = "organizations",
+        enterTransition = { if (reduce) EnterTransition.None else slideInHorizontally(tween(260)) { it / 6 } + fadeIn(tween(220)) },
+        exitTransition = { if (reduce) ExitTransition.None else fadeOut(tween(160)) },
+        popEnterTransition = { if (reduce) EnterTransition.None else fadeIn(tween(220)) },
+        popExitTransition = { if (reduce) ExitTransition.None else slideOutHorizontally(tween(220)) { it / 6 } + fadeOut(tween(160)) },
+        modifier = Modifier.background(Hf.colors.paper),
+    ) {
+        composable("organizations") { OrganizationsScreen(me, onOpen = { nav.navigate("organization/$it") }, onSettings = { nav.navigate("settings") }) }
+        composable("organization/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { OrganizationDetailScreen(onBack = nav::popBackStack) }
+        composable("settings") { SettingsScreen(me, auth, updates, onBack = nav::popBackStack) }
     }
 }
 

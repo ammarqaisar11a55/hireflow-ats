@@ -5,6 +5,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.hireflow.ats.data.remote.ApplyRequest
 import com.hireflow.ats.data.remote.ChangeStream
+import com.hireflow.ats.data.remote.CreateOrganizationRequest
+import com.hireflow.ats.data.remote.HrAdminInviteRequest
+import com.hireflow.ats.data.remote.SetActiveRequest
 import com.hireflow.ats.data.remote.EvaluationRequest
 import com.hireflow.ats.data.remote.HireFlowApi
 import com.hireflow.ats.data.remote.ProfileUpdate
@@ -80,4 +83,16 @@ class HireFlowRepository @Inject constructor(private val api: HireFlowApi, priva
         val body = EvaluationRequest(if (existingId == null) interviewId else null, scores, comments?.ifBlank { null }, recommendation, submit)
         if (existingId == null) api.createEvaluation(body).data else api.updateEvaluation(existingId, body).data
     }
+
+    // Platform administration
+    suspend fun organizations(q: String? = null) = apiCall { api.organizations(q?.ifBlank { null }).data }
+    suspend fun organization(id: String) = apiCall { api.organization(id).data }
+    suspend fun createOrganization(name: String, timezone: String, blindScreening: Boolean, admin: HrAdminInviteRequest) =
+        apiCall { api.createOrganization(CreateOrganizationRequest(name.trim(), timezone, blindScreening, admin.trimmed())).data }
+    suspend fun inviteHrAdmin(orgId: String, admin: HrAdminInviteRequest) = apiCall { api.inviteHrAdmin(orgId, admin.trimmed()).data }
+    suspend fun resendInvitation(id: String) = apiCall { api.resendInvitation(id).data }
+    suspend fun revokeInvitation(id: String) = apiCall { api.revokeInvitation(id).data }
+    suspend fun setHrAdminActive(userId: String, active: Boolean) = apiCall { api.setHrAdminActive(userId, SetActiveRequest(active)).data }
+
+    private fun HrAdminInviteRequest.trimmed() = HrAdminInviteRequest(name.trim(), email.trim().lowercase(), title?.trim()?.ifBlank { null })
 }
