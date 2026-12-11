@@ -4,10 +4,16 @@ import { logger } from './logger.js';
 
 mongoose.set('strictQuery', true);
 
+let listening = false;
+
 export async function connectDatabase(uri: string = env.MONGODB_URI): Promise<typeof mongoose> {
-  mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
-  mongoose.connection.on('reconnected', () => logger.info('MongoDB reconnected'));
-  mongoose.connection.on('error', (err) => logger.error({ err }, 'MongoDB connection error'));
+  // Registered once: serverless instances may call connectDatabase again after a dropped connection.
+  if (!listening) {
+    listening = true;
+    mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
+    mongoose.connection.on('reconnected', () => logger.info('MongoDB reconnected'));
+    mongoose.connection.on('error', (err) => logger.error({ err }, 'MongoDB connection error'));
+  }
   const conn = await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 10_000,
     maxPoolSize: 20,
