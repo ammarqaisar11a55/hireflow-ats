@@ -90,6 +90,12 @@ class ChangeStream @Inject constructor(baseClient: OkHttpClient, private val tok
         fun isPlannedEnd(liveSince: Long, endedAt: Long): Boolean = liveSince > 0 && endedAt - liveSince >= MIN_PLANNED_STREAM_MS
     }
 
+    /** Reconnects with the current access token, for example after switching accounts. */
+    fun restart(scope: CoroutineScope) {
+        stop()
+        start(scope)
+    }
+
     fun stop() {
         job?.cancel()
         job = null

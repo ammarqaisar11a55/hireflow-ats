@@ -17,6 +17,11 @@ them bounce. Use your own email address to show a real email arriving (see "Show
 The website and the Android app share one server and one database: a change made in one appears in
 the other.
 
+On the Android app you can stay signed in to several of these accounts at once, as on Instagram. Tap
+your initials in the top bar, choose **Add account**, sign in, then tap any account in that list to
+switch without a password. A good demo: a recruiter moves a candidate forward, then switch to that
+candidate and see the update.
+
 ## Staff accounts
 
 Northwind Talent (Demo) is the main organization. It uses blind screening (candidate names are hidden

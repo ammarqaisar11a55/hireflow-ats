@@ -1,5 +1,6 @@
 package com.hireflow.ats.ui.platform
 
+import com.hireflow.ats.ui.auth.AccountButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -110,7 +111,10 @@ fun OrganizationsScreen(me: MeDto, onOpen: (String) -> Unit, onSettings: () -> U
         "Organizations",
         refreshing = (state as? Load.Ready)?.refreshing == true,
         onRefresh = vm::refresh,
-        actions = { IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") } },
+        actions = {
+            AccountButton()
+            IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") }
+        },
         fab = {
             ExtendedFloatingActionButton(
                 onClick = { vm.clearForm(); creating = true },

@@ -16,6 +16,8 @@ import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.MarkEmailRead
 import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.SwitchAccount
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,12 +45,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.hireflow.ats.BuildConfig
+import com.hireflow.ats.data.local.AccountVault
 import com.hireflow.ats.data.local.AppPreferences
 import com.hireflow.ats.data.remote.MeDto
 import com.hireflow.ats.data.remote.NotificationDto
 import com.hireflow.ats.data.repo.AuthRepository
 import com.hireflow.ats.data.repo.HireFlowRepository
 import com.hireflow.ats.domain.Labels
+import com.hireflow.ats.ui.auth.LocalAccountSwitcher
 import com.hireflow.ats.ui.candidate.RefreshingViewModel
 import com.hireflow.ats.ui.common.Dates
 import com.hireflow.ats.ui.common.Load
@@ -108,6 +112,22 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
                 }
             }
         }
+        item { SectionTitle("Accounts") }
+        item {
+            val accounts by auth.accounts.collectAsStateWithLifecycle()
+            val switcher = LocalAccountSwitcher.current
+            StockCard {
+                MetaText(
+                    if (accounts.size > 1) "${accounts.size} accounts are signed in on this phone. Switch between them without signing in again."
+                    else "Add another HireFlow account to switch between them without signing in again.",
+                )
+                if (switcher != null) {
+                    if (accounts.size > 1) HfButton("Switch account", switcher.open, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = Icons.Outlined.SwitchAccount)
+                    if (accounts.size < AccountVault.MAX_ACCOUNTS) HfButton("Add account", auth::startAddingAccount, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = Icons.Outlined.PersonAdd)
+                    else MetaText("This phone has the most accounts it can keep (${AccountVault.MAX_ACCOUNTS}). Sign out of one to add another.")
+                }
+            }
+        }
         item { SectionTitle("Security") }
         item {
             StockCard {
@@ -146,7 +166,19 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
                 HfButton("Check for updates", updates::checkNow, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, loading = update.phase == UpdatePhase.Checking, icon = Icons.Outlined.Refresh)
             }
         }
-        item { HfButton("Sign out", { scope.launch { auth.logout() } }, Modifier.fillMaxWidth(), kind = ButtonKind.Danger, icon = Icons.AutoMirrored.Outlined.Logout) }
+        item {
+            val accounts by auth.accounts.collectAsStateWithLifecycle()
+            var busy by remember { mutableStateOf(false) }
+            Column(verticalArrangement = Arrangement.spacedBy(t.spaceSm)) {
+                if (accounts.size > 1) {
+                    MetaText("Signing out of ${me.name} switches to your other account on this phone.")
+                    HfButton("Sign out of ${me.email}", { scope.launch { busy = true; auth.logout() } }, Modifier.fillMaxWidth(), kind = ButtonKind.Danger, icon = Icons.AutoMirrored.Outlined.Logout, loading = busy)
+                    HfButton("Sign out of all ${accounts.size} accounts", { scope.launch { busy = true; auth.logoutAll() } }, Modifier.fillMaxWidth(), kind = ButtonKind.Quiet)
+                } else {
+                    HfButton("Sign out", { scope.launch { busy = true; auth.logout() } }, Modifier.fillMaxWidth(), kind = ButtonKind.Danger, icon = Icons.AutoMirrored.Outlined.Logout, loading = busy)
+                }
+            }
+        }
     }
 }
 
