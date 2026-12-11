@@ -16,6 +16,21 @@ It ships as three parts built from this monorepo:
 GitHub Actions tests, builds and releases all three. Built as a Human Resource Management project;
 every person, organization and record in the demo is fictional.
 
+## Live demo
+
+| | Link |
+| --- | --- |
+| Website | https://hireflow-web-hazel.vercel.app |
+| Backend API | https://hireflow-api.vercel.app/api/v1 (health check: [/api/v1/health](https://hireflow-api.vercel.app/api/v1/health)) |
+| API documentation | https://hireflow-api.vercel.app/api/v1/docs |
+| Android app | Latest signed APK: https://github.com/ammarqaisar11a55/hireflow-ats/releases/latest |
+
+Sign in with any demo account, for example `recruiter@hireflow.demo` or `candidate@hireflow.demo`;
+the password for every demo account is `HireFlow@Demo1`. All accounts, with what each one can do, are
+in [docs/DEMO-ACCOUNTS.md](docs/DEMO-ACCOUNTS.md). The website, the API and the Android app share
+one database (MongoDB Atlas), so a change made in one appears in the others. The website and the API
+are hosted on Vercel and redeploy from `main` on every push.
+
 ![The HireFlow pipeline board: applications in each stage, blind-screened cards showing a reference instead of a name](docs/screenshots/web-pipeline.jpg)
 
 HireFlow is decision support, not a decision maker. A match score orders the reading and never
