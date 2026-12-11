@@ -30,6 +30,12 @@ interface HireFlowApi {
         @Query("page") page: Int = 1, @Query("pageSize") pageSize: Int = 30,
     ): Paged<JobDto>
     @GET("jobs/{id}") suspend fun job(@Path("id") id: String): Envelope<JobDto>
+    @POST("jobs") suspend fun createJob(@Body body: JobInput): Envelope<JobDto>
+    @PATCH("jobs/{id}") suspend fun updateJob(@Path("id") id: String, @Body body: JobInput): Envelope<JobDto>
+    /** [action] is publish, unpublish or archive. */
+    @POST("jobs/{id}/{action}") suspend fun setJobStatus(@Path("id") id: String, @Path("action") action: String): Envelope<JobDto>
+    /** Deletes a draft with no applications; anything with history is archived instead. */
+    @DELETE("jobs/{id}") suspend fun deleteJob(@Path("id") id: String): Envelope<JobDeleteResult>
 
     // Applications
     @POST("applications") suspend fun apply(@Body body: ApplyRequest): Envelope<MyApplicationDetailDto>

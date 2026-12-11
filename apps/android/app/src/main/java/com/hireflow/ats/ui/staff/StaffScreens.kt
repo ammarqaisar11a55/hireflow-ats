@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -54,6 +55,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,6 +73,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -654,24 +657,38 @@ fun EvaluationScreen(onBack: () -> Unit, vm: EvaluationViewModel = hiltViewModel
 }
 
 @Composable
-fun VacanciesScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpenCandidates: () -> Unit, vm: VacanciesViewModel = hiltViewModel()) {
+fun VacanciesScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpen: (String) -> Unit, onCreate: () -> Unit, vm: VacanciesViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val t = Hf.tokens
     val s = MaterialTheme.colorScheme
-    HfScreen("Vacancies", bottomBar = bottomBar, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh) {
-        item { MetaText(if (me.role == "HIRING_MANAGER") "Vacancies you are assigned to." else "Your organization's vacancies. Create and edit them on the web.") }
+    val manage = canManageVacancies(me.role)
+    // Coming back from creating, editing or publishing one: show the list as it is now.
+    LaunchedEffect(Unit) { if (state is Load.Ready) vm.refresh() }
+    HfScreen(
+        "Vacancies", bottomBar = bottomBar, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh,
+        fab = {
+            if (manage) {
+                ExtendedFloatingActionButton(
+                    onClick = onCreate,
+                    containerColor = s.primary, contentColor = s.onPrimary,
+                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) }, text = { Text("New vacancy") },
+                )
+            }
+        },
+    ) {
+        item { MetaText(if (manage) "Your organization's vacancies. Tap one to publish, edit or archive it." else "Vacancies you are assigned to.") }
         loadContent(state, vm::refresh) { jobs ->
-            if (jobs.isEmpty()) item { EmptyState("No vacancies", if (me.role == "HIRING_MANAGER") "When a recruiter assigns you to a vacancy, it appears here." else "Create a vacancy on the web and publish it.", icon = Icons.Outlined.Work) }
+            if (jobs.isEmpty()) item { EmptyState("No vacancies", if (manage) "Create one with New vacancy. It stays a draft until you publish it." else "When a recruiter assigns you to a vacancy, it appears here.", icon = Icons.Outlined.Work) }
             items(jobs, key = { it.id }) { j ->
                 val published = j.status == "PUBLISHED"
-                StockCard(onClick = onOpenCandidates) {
+                StockCard(onClick = { onOpen(j.id) }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
                         IconBadge(Icons.Outlined.Work, if (published) s.primaryContainer else s.surfaceContainerHighest, if (published) s.onPrimaryContainer else s.onSurfaceVariant)
                         Column(Modifier.weight(1f)) {
                             Text(j.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            MetaText("${j.department ?: ""}${if (j.department != null) ", " else ""}${j.location}", maxLines = 1)
+                            MetaText(listOfNotNull(j.department?.takeIf { it.isNotBlank() }, j.location.takeIf { it.isNotBlank() }).joinToString(", "), maxLines = 1)
                         }
-                        com.hireflow.ats.ui.components.WebChip(j.status.lowercase().replaceFirstChar { it.uppercase() }, strong = published, quiet = j.status == "ARCHIVED")
+                        com.hireflow.ats.ui.components.WebChip(statusLabel(j.status), strong = published, quiet = j.status == "ARCHIVED")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(t.spaceLg)) {
                         InfoRow(Icons.Outlined.People, "${j.applicationCount ?: 0} applications")
