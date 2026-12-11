@@ -31,6 +31,9 @@ computer, so it uses the same API and the same database as the web app.
 
 ## 2. Demo accounts
 
+The same accounts, with the live website and app links, are on one page in
+[DEMO-ACCOUNTS.md](DEMO-ACCOUNTS.md).
+
 Password for every account: `HireFlow@Demo1`
 
 | Role | Email | Who |

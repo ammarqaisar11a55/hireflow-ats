@@ -175,7 +175,8 @@ pnpm dev                      # API on :4000, web on :5173
 When the API starts it prints its addresses, including the Network one a phone on the same Wi-Fi uses,
 and whether email is going out through SMTP. Vite prints the web app's Local and Network addresses.
 
-Demo accounts and a walkthrough: [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md).
+Demo accounts and a walkthrough: [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md). Every account, with the live
+website and app links, on one page: [docs/DEMO-ACCOUNTS.md](docs/DEMO-ACCOUNTS.md).
 
 ### Environment variables
 
@@ -318,6 +319,7 @@ The UI follows two skills, used together:
 - [docs/HRM-PROBLEM-STATEMENT.md](docs/HRM-PROBLEM-STATEMENT.md): the HR problems and how the platform addresses them
 - [docs/HRM-Comparison.docx](docs/HRM-Comparison.docx): traditional recruitment versus HireFlow
 - [docs/Ethics-and-Privacy.docx](docs/Ethics-and-Privacy.docx): privacy, bias, matching limits and human decisions
+- [docs/DEMO-ACCOUNTS.md](docs/DEMO-ACCOUNTS.md): every demo account, the live links and a five-minute walkthrough
 - [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md): demo accounts and a cross-platform walkthrough
 
 All people, organizations and data in the demo are fictional.
