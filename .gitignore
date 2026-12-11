@@ -53,3 +53,7 @@ Thumbs.db
 tools/ux-ui-kit/
 .ds-receipts/
 .hallmark/shots/
+
+# Vercel CLI link
+.vercel
+.env*

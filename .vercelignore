@@ -1,0 +1,15 @@
+# Never upload secrets or local data to Vercel.
+.env
+.env.*
+!.env.example
+**/storage/
+*.keystore
+*.jks
+signing/
+
+# Not needed to build the API or the website.
+apps/android/
+**/node_modules/
+**/dist/
+coverage/
+.git/

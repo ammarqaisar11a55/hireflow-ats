@@ -237,6 +237,17 @@ docker compose -f infrastructure/compose.yaml run --rm api node dist/scripts/see
 OWNER=<github-owner> TAG=1.0.0 docker compose -f infrastructure/compose.prod.yaml --env-file .env up -d
 ```
 
+## Vercel (the API as serverless functions)
+
+The API runs on Vercel from `services/api` (`api/index.js` plus `vercel.json`): every request goes to
+one function that opens the MongoDB connection on first use and reuses it. Set the project's Root
+Directory to `services/api`, and add the production settings from `.env.example`: `NODE_ENV=production`,
+an Atlas `MONGODB_URI`, the two secrets, `PUBLIC_API_URL`, `WEB_APP_URL`, `CORS_ORIGINS`,
+`COOKIE_SECURE=true`, `TRUST_PROXY=1`, `ENABLE_SCHEDULER=false`, the `SMTP_*` and `MAIL_FROM` lines, and
+`STORAGE_DRIVER=s3` with a bucket (or `STORAGE_LOCAL_DIR=/tmp/storage` for a demo, where uploads are
+temporary). Deploy with `vercel deploy --prod` from the repository root. If a network cannot resolve
+`mongodb+srv://` addresses, use the standard `mongodb://host1,host2,host3/...` form Atlas also shows.
+
 ## GitHub Actions
 
 | Workflow | When | What |
@@ -260,8 +271,9 @@ Every third-party action is pinned to a commit SHA, and every workflow has least
    `keytool -genkeypair -v -keystore hireflow-release.jks -alias hireflow -keyalg RSA -keysize 4096 -validity 10000`
 2. Add repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 hireflow-release.jks`),
    `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Optionally set the repository
-   variable `ANDROID_SIGNING_CERT_SHA256` so CI refuses an APK signed by any other key, and
-   `HIREFLOW_API_BASE_URL` for the production backend.
+   variable `ANDROID_SIGNING_CERT_SHA256` so CI refuses an APK signed by any other key,
+   `HIREFLOW_API_BASE_URL` for the production backend (for example `https://hireflow-api.vercel.app/api/v1/`),
+   and `HIREFLOW_ALLOW_LAN_HTTP=true` if that build should still reach a laptop server on the same Wi-Fi.
 3. Tag and push: `git tag -a v1.1.0 -m "What changed" && git push origin v1.1.0`.
 
 The workflow builds, signs, verifies the certificate, computes the SHA-256, writes
