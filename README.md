@@ -245,7 +245,7 @@ Directory to `services/api`, and add the production settings from `.env.example`
 an Atlas `MONGODB_URI`, the two secrets, `PUBLIC_API_URL`, `WEB_APP_URL`, `CORS_ORIGINS`,
 `COOKIE_SECURE=true`, `TRUST_PROXY=1`, `ENABLE_SCHEDULER=false`, the `SMTP_*` and `MAIL_FROM` lines, and
 `STORAGE_DRIVER=s3` with a bucket (or `STORAGE_LOCAL_DIR=/tmp/storage` for a demo, where uploads are
-temporary). Deploy with `vercel deploy --prod` from the repository root. If a network cannot resolve
+temporary). Both Vercel projects (`hireflow-api`, `hireflow-web`) are connected to this repository: a push to `main` deploys whichever of them changed (a project skips the build when nothing under its folder changed). `vercel deploy --prod` from the repository root still works for a manual deploy. If a network cannot resolve
 `mongodb+srv://` addresses, use the standard `mongodb://host1,host2,host3/...` form Atlas also shows.
 
 The website deploys the same way from `apps/web` (`apps/web/vercel.json`): it is a static Vite build
