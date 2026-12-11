@@ -39,6 +39,8 @@ from an authorised person, and lands in the history and the audit log.
 
 ## What it does
 
+![Who can do what in HireFlow: a platform admin creates organizations; inside one, HR admins, recruiters and hiring managers work on vacancies and applications; candidates sign up and apply to published vacancies](docs/diagrams/user-roles.svg)
+
 | For | Web | Android |
 | --- | --- | --- |
 | Platform admins | Organizations console: create an organization with its first HR admin, invite, resend and revoke HR admin invitations, deactivate and reactivate HR admins, with counts only (never recruitment data) | The same console: organizations with search, create an organization with its first HR admin, invite, resend and revoke, deactivate and reactivate |
