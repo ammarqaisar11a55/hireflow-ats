@@ -70,6 +70,10 @@ Highlights:
 - **Signed Android updates from GitHub Releases.** Draft-first release workflow, SHA-256 and signing
   certificate verification on the device, installation through Android's PackageInstaller with the
   user's confirmation.
+- **Several accounts on one phone (Android).** As on Instagram, up to five accounts stay signed in at
+  once and the avatar in the top bar switches between them without a password. Each account keeps its
+  own refresh token, encrypted with the Android Keystore. Signing out of one switches to the next.
+  The website keeps one account per browser.
 
 ## Screenshots
 

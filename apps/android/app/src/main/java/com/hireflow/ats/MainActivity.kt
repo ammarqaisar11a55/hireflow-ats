@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -32,6 +33,9 @@ import com.hireflow.ats.updater.PackageInstallerHelper
 import com.hireflow.ats.updater.UpdateSheet
 import com.hireflow.ats.updater.UpdateViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -54,6 +58,14 @@ class MainActivity : FragmentActivity() {
         splash.setKeepOnScreenCondition { auth.state.value is SessionState.Restoring }
         lifecycleScope.launch { auth.restore() }
         lifecycleScope.launch { auth.sessionEvents.expired.collect { auth.onSessionExpired() } }
+        // After an account switch the live-update stream must reconnect with the new account's token.
+        lifecycleScope.launch {
+            auth.state
+                .map { (it as? SessionState.SignedIn)?.me?.id }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) changeStream.restart(lifecycleScope) }
+        }
 
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
@@ -87,7 +99,7 @@ class MainActivity : FragmentActivity() {
                 LaunchedEffect(Unit) {
                     if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
-                val mustUnlock = lockOn && locked && session is SessionState.SignedIn && AppLock.isAvailable(this)
+                val mustUnlock = lockOn && locked && (session is SessionState.SignedIn || session is SessionState.AddingAccount) && AppLock.isAvailable(this)
                 if (mustUnlock) {
                     LockScreen(onUnlock = { AppLock.prompt(this, onSuccess = { locked = false }) })
                 } else {

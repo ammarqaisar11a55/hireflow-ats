@@ -1,6 +1,8 @@
 package com.hireflow.ats.ui.auth
 
+import android.net.Uri
 import android.util.Patterns
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,9 +37,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.hireflow.ats.data.remote.appError
 import com.hireflow.ats.data.repo.AuthRepository
 import com.hireflow.ats.ui.components.ButtonKind
@@ -61,13 +68,60 @@ object AuthValidation {
     }
 }
 
+private const val LOGIN_ROUTE = "login?email={email}&notice={notice}"
+
+/**
+ * Sign-in screens. [adding] is true when another account is being added while one stays signed in:
+ * the screens then offer Cancel, and back returns to the current account.
+ */
 @Composable
-fun AuthNav(auth: AuthRepository) {
+fun AuthNav(auth: AuthRepository, adding: Boolean = false) {
     val nav = rememberNavController()
-    NavHost(nav, startDestination = "login", modifier = Modifier.background(Hf.colors.paper)) {
-        composable("login") { LoginScreen(auth, onRegister = { nav.navigate("register") }, onForgot = { nav.navigate("forgot") }) }
+    val hasSaved = remember { auth.accounts.value.isNotEmpty() }
+    val cancel: (() -> Unit)? = if (adding) auth::cancelAddingAccount else null
+    // The NavHost handles back while it has screens to pop; on its first screen, back cancels adding.
+    if (adding) BackHandler { auth.cancelAddingAccount() }
+    NavHost(nav, startDestination = if (!adding && hasSaved) "accounts" else LOGIN_ROUTE, modifier = Modifier.background(Hf.colors.paper)) {
+        composable("accounts") {
+            AccountsScreen(
+                auth,
+                onAnother = { nav.navigate("login") },
+                onNoneLeft = { if (nav.currentDestination?.route == "accounts") nav.navigate("login") { popUpTo("accounts") { inclusive = true } } },
+                onSessionEnded = { email, message -> nav.navigate("login?email=${Uri.encode(email)}&notice=${Uri.encode(message)}") },
+            )
+        }
+        composable(
+            LOGIN_ROUTE,
+            arguments = listOf(
+                navArgument("email") { type = NavType.StringType; defaultValue = "" },
+                navArgument("notice") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
+        ) { entry ->
+            val savedAccounts by auth.accounts.collectAsStateWithLifecycle()
+            LoginScreen(
+                auth,
+                onRegister = { nav.navigate("register") },
+                onForgot = { nav.navigate("forgot") },
+                initialEmail = entry.arguments?.getString("email").orEmpty(),
+                notice = entry.arguments?.getString("notice"),
+                adding = adding,
+                onCancel = cancel,
+                onSavedAccounts = if (!adding && hasSaved && savedAccounts.isNotEmpty()) ({ nav.popBackStack("accounts", inclusive = false); Unit }) else null,
+            )
+        }
         composable("register") { RegisterScreen(auth, onBack = nav::popBackStack) }
         composable("forgot") { ForgotScreen(auth, onBack = nav::popBackStack) }
+    }
+}
+
+@Composable
+private fun AccountsScreen(auth: AuthRepository, onAnother: () -> Unit, onNoneLeft: () -> Unit, onSessionEnded: (String, String) -> Unit) {
+    val accounts by auth.accounts.collectAsStateWithLifecycle()
+    // The last saved account was removed here: continue to the normal sign-in form.
+    LaunchedEffect(accounts.isEmpty()) { if (accounts.isEmpty()) onNoneLeft() }
+    AuthFrame("Choose an account", "These accounts are still signed in on this phone.") {
+        SavedAccountsList(auth, onSessionEnded)
+        HfButton("Use another account", onAnother, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
     }
 }
 
@@ -100,14 +154,27 @@ private fun AuthFrame(title: String, subtitle: String, content: @Composable Colu
 }
 
 @Composable
-fun LoginScreen(auth: AuthRepository, onRegister: () -> Unit, onForgot: () -> Unit) {
+fun LoginScreen(
+    auth: AuthRepository,
+    onRegister: () -> Unit,
+    onForgot: () -> Unit,
+    initialEmail: String = "",
+    notice: String? = null,
+    adding: Boolean = false,
+    onCancel: (() -> Unit)? = null,
+    onSavedAccounts: (() -> Unit)? = null,
+) {
     val scope = rememberCoroutineScope()
-    var email by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf(initialEmail) }
     var password by rememberSaveable { mutableStateOf("") }
     var errors by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
     var busy by rememberSaveable { mutableStateOf(false) }
     var failure by rememberSaveable { mutableStateOf<String?>(null) }
-    AuthFrame("Sign in", "One account for HireFlow on the web and on Android.") {
+    AuthFrame(
+        if (adding) "Add an account" else "Sign in",
+        if (adding) "Sign in to another HireFlow account. You stay signed in to this one and can switch between them." else "One account for HireFlow on the web and on Android.",
+    ) {
+        notice?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         HfTextField(email, { email = it }, "Email", keyboardType = KeyboardType.Email, error = errors["email"])
         HfTextField(password, { password = it }, "Password", password = true, error = errors["password"])
         failure?.let { ErrorState(it, onRetry = null) }
@@ -123,7 +190,10 @@ fun LoginScreen(auth: AuthRepository, onRegister: () -> Unit, onForgot: () -> Un
         TextButton(onClick = onForgot, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Forgot your password?") }
         HfButton("Create a candidate account", onRegister, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
         Text("HR staff join by invitation from their administrator.", style = MaterialTheme.typography.bodySmall, color = Hf.colors.muted)
-        ServerSetting()
+        onSavedAccounts?.let { HfButton("Back to saved accounts", it, Modifier.fillMaxWidth(), kind = ButtonKind.Quiet) }
+        onCancel?.let { HfButton("Cancel", it, Modifier.fillMaxWidth(), kind = ButtonKind.Quiet) }
+        // The server address belongs to the phone, not one account: change it only when no one is signed in.
+        if (!adding) ServerSetting()
     }
 }
 

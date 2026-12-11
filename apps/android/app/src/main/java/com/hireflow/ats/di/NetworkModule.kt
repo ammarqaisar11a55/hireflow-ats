@@ -1,6 +1,7 @@
 package com.hireflow.ats.di
 
 import com.hireflow.ats.BuildConfig
+import com.hireflow.ats.data.local.AccountTokenStore
 import com.hireflow.ats.data.local.SecureTokenStore
 import com.hireflow.ats.data.local.TokenStore
 import com.hireflow.ats.data.remote.AuthInterceptor
@@ -26,6 +27,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
     @Binds abstract fun tokenStore(impl: SecureTokenStore): TokenStore
+    @Binds abstract fun accountTokenStore(impl: SecureTokenStore): AccountTokenStore
 }
 
 @Module

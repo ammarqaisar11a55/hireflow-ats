@@ -1,5 +1,6 @@
 package com.hireflow.ats.ui.staff
 
+import com.hireflow.ats.ui.auth.AccountButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,6 +141,7 @@ fun StaffHomeScreen(
         actions = {
             SyncBadge(syncState)
             IconButton(onClick = onNotifications) { Icon(Icons.Outlined.Notifications, contentDescription = "Notifications") }
+            AccountButton()
             IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") }
         },
     ) {

@@ -36,7 +36,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,7 +57,10 @@ import com.hireflow.ats.data.remote.MeDto
 import com.hireflow.ats.data.remote.SyncState
 import com.hireflow.ats.data.repo.AuthRepository
 import com.hireflow.ats.data.repo.SessionState
+import com.hireflow.ats.ui.auth.AccountSwitcherHandle
+import com.hireflow.ats.ui.auth.AccountSwitcherSheet
 import com.hireflow.ats.ui.auth.AuthNav
+import com.hireflow.ats.ui.auth.LocalAccountSwitcher
 import com.hireflow.ats.ui.candidate.ApplicationDetailScreen
 import com.hireflow.ats.ui.candidate.CandidateApplicationsScreen
 import com.hireflow.ats.ui.candidate.CandidateHomeScreen
@@ -98,15 +105,23 @@ fun HireFlowRoot(auth: AuthRepository, updates: UpdateViewModel, syncState: Stat
         targetState = session,
         // Animate only when the kind of session changes (restoring, signed out, signed in), not on
         // every refresh of the signed-in user; each frame renders the state it was given.
-        contentKey = { it::class },
+        // A different signed-in account gets a fresh navigation graph and fresh screens, so nothing from
+        // the previous account is shown after a switch.
+        contentKey = { if (it is SessionState.SignedIn) "account:${it.me.id}" else it::class },
         transitionSpec = { if (reduce) EnterTransition.None togetherWith ExitTransition.None else fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
         label = "session",
     ) { s ->
         when (s) {
             SessionState.Restoring -> Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             SessionState.SignedOut -> AuthNav(auth)
-            is SessionState.SignedIn ->
-                if (s.me.role == "PLATFORM_ADMIN") PlatformNav(s.me, auth, updates) else SignedInNav(s.me, auth, updates, syncState)
+            is SessionState.AddingAccount -> AuthNav(auth, adding = true)
+            is SessionState.SignedIn -> {
+                var switcherOpen by rememberSaveable { mutableStateOf(false) }
+                CompositionLocalProvider(LocalAccountSwitcher provides AccountSwitcherHandle(s.me.name) { switcherOpen = true }) {
+                    if (s.me.role == "PLATFORM_ADMIN") PlatformNav(s.me, auth, updates) else SignedInNav(s.me, auth, updates, syncState)
+                }
+                if (switcherOpen) AccountSwitcherSheet(auth, currentId = s.me.id, onDismiss = { switcherOpen = false })
+            }
         }
     }
 }

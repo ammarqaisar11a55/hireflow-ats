@@ -1,5 +1,6 @@
 package com.hireflow.ats.ui.candidate
 
+import com.hireflow.ats.ui.auth.AccountButton
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -170,6 +171,7 @@ fun CandidateHomeScreen(
         actions = {
             SyncBadge(syncState)
             IconButton(onClick = onNotifications) { Icon(Icons.Outlined.Notifications, contentDescription = "Notifications") }
+            AccountButton()
             IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") }
         },
         fab = { ExtendedFloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = onBrowse, icon = { Icon(Icons.Outlined.Search, contentDescription = null) }, text = { Text("Find jobs") }) },
@@ -496,7 +498,10 @@ fun ProfileScreen(bottomBar: @Composable () -> Unit, onSettings: () -> Unit, vm:
     LaunchedEffect(ui.saved) { if (ui.saved) snackbar.showSnackbar("Profile saved. It is up to date on the web too.") }
     HfScreen(
         "Profile", bottomBar = bottomBar, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh, snackbar = snackbar,
-        actions = { IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") } },
+        actions = {
+            AccountButton()
+            IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "Settings") }
+        },
         fab = {
             if (state is Load.Ready) ExtendedFloatingActionButton(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = vm::save, icon = { if (ui.saving) androidx.compose.material3.CircularProgressIndicator(Modifier.size(t.iconSm), strokeWidth = 2.dp) else Icon(Icons.Outlined.Save, contentDescription = null) }, text = { Text("Save") })
         },
