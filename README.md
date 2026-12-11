@@ -248,6 +248,10 @@ an Atlas `MONGODB_URI`, the two secrets, `PUBLIC_API_URL`, `WEB_APP_URL`, `CORS_
 temporary). Deploy with `vercel deploy --prod` from the repository root. If a network cannot resolve
 `mongodb+srv://` addresses, use the standard `mongodb://host1,host2,host3/...` form Atlas also shows.
 
+The website deploys the same way from `apps/web` (`apps/web/vercel.json`): it is a static Vite build
+whose `/api/*` requests are proxied to the API project, so the sign-in cookie stays on the website's own
+domain. Set the API's `WEB_APP_URL` and `CORS_ORIGINS` to the website's address.
+
 ## GitHub Actions
 
 | Workflow | When | What |
