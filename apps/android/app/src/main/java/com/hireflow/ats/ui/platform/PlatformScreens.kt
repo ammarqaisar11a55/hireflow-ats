@@ -272,14 +272,14 @@ fun OrganizationDetailScreen(onBack: () -> Unit, vm: OrganizationDetailViewModel
                     u,
                     onlyActive = u.isActive && activeCount == 1,
                     busy = ui.busyId == "active-${u.id}",
-                    onDeactivate = { vm.clearError(); deactivating = u },
+                    onDeactivate = { vm.clearActionError(); deactivating = u },
                     onReactivate = { vm.setActive(u.id, u.name, true) {} },
                 )
             }
             item { SectionTitle("Invitations") }
             if (o.invitations.isEmpty()) item { MetaText("No open invitations.") }
             items(o.invitations, key = { "invite-${it.id}" }) { i ->
-                InvitationCard(i, resending = ui.busyId == i.id, onResend = { vm.resend(i.id, i.email) }, onRevoke = { vm.clearError(); revoking = i })
+                InvitationCard(i, resending = ui.busyId == i.id, onResend = { vm.resend(i.id, i.email) }, onRevoke = { vm.clearActionError(); revoking = i })
             }
         }
     }
@@ -294,7 +294,7 @@ fun OrganizationDetailScreen(onBack: () -> Unit, vm: OrganizationDetailViewModel
             busy = ui.busyId == "active-${u.id}",
             error = ui.error,
             onConfirm = { vm.setActive(u.id, u.name, false) { deactivating = null } },
-            onDismiss = { deactivating = null; vm.clearError() },
+            onDismiss = { deactivating = null; vm.clearActionError() },
             icon = Icons.Outlined.PersonOff,
         )
     }
@@ -308,7 +308,7 @@ fun OrganizationDetailScreen(onBack: () -> Unit, vm: OrganizationDetailViewModel
             busy = ui.busyId == "revoke-${i.id}",
             error = ui.error,
             onConfirm = { vm.revoke(i.id, i.email) { revoking = null } },
-            onDismiss = { revoking = null; vm.clearError() },
+            onDismiss = { revoking = null; vm.clearActionError() },
             icon = Icons.Outlined.Email,
         )
     }

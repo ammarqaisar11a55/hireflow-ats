@@ -113,6 +113,6 @@ class OrganizationDetailViewModel @Inject constructor(private val repo: HireFlow
         act("active-$userId", if (active) "$name can sign in again." else "$name was deactivated and signed out everywhere.", { repo.setHrAdminActive(userId, active) }, onDone)
 
     fun consumeMessage() = ui.update { it.copy(message = null) }
-    fun clearError() = ui.update { it.copy(error = null) }
+    fun clearActionError() = ui.update { it.copy(error = null) }
     fun clearInvite() = ui.update { it.copy(invite = FormUi()) }
 }
