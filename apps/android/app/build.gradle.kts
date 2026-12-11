@@ -27,6 +27,9 @@ val appVersionCode = setting("HIREFLOW_VERSION_CODE", "hireflow.versionCode", "1
 // development host; a build for a deployed backend gets the HTTPS-only network security config.
 val apiBaseUrl = setting("HIREFLOW_API_BASE_URL", "hireflow.apiBaseUrl", "http://10.0.2.2:4000/api/v1/")
 val localBackend = Regex("^http://(10\\.0\\.2\\.2|localhost|127\\.0\\.0\\.1)(:\\d+)?/").containsMatchIn(apiBaseUrl)
+// A build for a deployed backend can still allow a laptop server on the same Wi-Fi (plain http to private
+// addresses only, chosen in the app) when HIREFLOW_ALLOW_LAN_HTTP=true: a fallback for offline demos.
+val allowLanHttp = localBackend || setting("HIREFLOW_ALLOW_LAN_HTTP", "hireflow.allowLanHttp", "false").toBoolean()
 
 android {
     namespace = "com.hireflow.ats"
@@ -44,9 +47,9 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         // Builds for local testing may connect over plain http to private-network servers chosen in the
         // app (the app itself refuses http to anything else); builds for a deployed https backend never do.
-        buildConfigField("boolean", "ALLOW_LAN_HTTP", localBackend.toString())
+        buildConfigField("boolean", "ALLOW_LAN_HTTP", allowLanHttp.toString())
         manifestPlaceholders["networkSecurityConfig"] =
-            if (localBackend) "@xml/network_security_config_local" else "@xml/network_security_config"
+            if (allowLanHttp) "@xml/network_security_config_local" else "@xml/network_security_config"
         // GitHub repository the updater reads stable releases from (configured, never hardcoded per version).
         buildConfigField("String", "UPDATE_OWNER", "\"${setting("HIREFLOW_UPDATE_OWNER", "hireflow.update.owner", "ammarqaisar11a55")}\"")
         buildConfigField("String", "UPDATE_REPO", "\"${setting("HIREFLOW_UPDATE_REPO", "hireflow.update.repo", "hireflow-ats")}\"")

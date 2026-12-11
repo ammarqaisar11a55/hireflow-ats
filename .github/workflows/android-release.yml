@@ -101,6 +101,8 @@ jobs:
           # Deployed backend for this build (repository variable). Unset keeps the emulator default,
           # http://10.0.2.2:4000, for local demonstrations.
           HIREFLOW_API_BASE_URL: ${{ vars.HIREFLOW_API_BASE_URL }}
+          # "true" keeps plain-http servers on the phone's own network usable (a laptop backup for demos).
+          HIREFLOW_ALLOW_LAN_HTTP: ${{ vars.HIREFLOW_ALLOW_LAN_HTTP }}
         run: |
           ./gradlew --no-daemon assembleRelease
           mkdir -p "$RUNNER_TEMP/out"
