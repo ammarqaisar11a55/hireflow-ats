@@ -77,6 +77,9 @@ import com.hireflow.ats.ui.staff.StaffApplicationsScreen
 import com.hireflow.ats.ui.staff.StaffHomeScreen
 import com.hireflow.ats.ui.staff.StaffInterviewsScreen
 import com.hireflow.ats.ui.staff.VacanciesScreen
+import com.hireflow.ats.ui.staff.VacancyDetailScreen
+import com.hireflow.ats.ui.staff.VacancyFormScreen
+import com.hireflow.ats.ui.staff.canManageVacancies
 import com.hireflow.ats.ui.theme.Hf
 import com.hireflow.ats.updater.UpdateViewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -183,7 +186,18 @@ private fun SignedInNav(me: MeDto, auth: AuthRepository, updates: UpdateViewMode
             }
             composable("interviews") { StaffInterviewsScreen(bottomBar, onOpen = { nav.navigate("evaluate/$it") }) }
             composable("evaluate/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { EvaluationScreen(onBack = nav::popBackStack) }
-            composable("vacancies") { VacanciesScreen(me, bottomBar, onOpenCandidates = { nav.switchTab("candidates") }) }
+            composable("vacancies") { VacanciesScreen(me, bottomBar, onOpen = { nav.navigate("vacancy/$it") }, onCreate = { nav.navigate("vacancy-new") }) }
+            composable("vacancy/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                VacancyDetailScreen(me, onBack = nav::popBackStack, onEdit = { nav.navigate("vacancy/$it/edit") }, onOpenCandidates = { nav.switchTab("candidates") })
+            }
+            if (canManageVacancies(me.role)) {
+                // A new vacancy opens on its own page, ready to publish; an edit returns to the page it came from.
+                val saved: (com.hireflow.ats.data.remote.JobDto, Boolean) -> Unit = { job, created ->
+                    if (created) nav.navigate("vacancy/${job.id}") { popUpTo("vacancies") } else nav.popBackStack()
+                }
+                composable("vacancy-new") { VacancyFormScreen(onBack = nav::popBackStack, onSaved = saved) }
+                composable("vacancy/{id}/edit", arguments = listOf(navArgument("id") { type = NavType.StringType })) { VacancyFormScreen(onBack = nav::popBackStack, onSaved = saved) }
+            }
         }
         composable("settings") { SettingsScreen(me, auth, updates, onBack = nav::popBackStack) }
         composable("notifications") { NotificationsScreen(onBack = nav::popBackStack) }

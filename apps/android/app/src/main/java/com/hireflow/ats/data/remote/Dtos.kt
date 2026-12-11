@@ -41,7 +41,24 @@ import kotlinx.serialization.json.JsonElement
     val organizationName: String? = null, val applicationCount: Int? = null, val activeApplicationCount: Int? = null,
     val myApplication: MyApplicationRef? = null, val assignedHiringManagers: List<ManagerRef> = emptyList(),
     val pipeline: Map<String, Int> = emptyMap(),
+    val allowReapplication: Boolean = false,
 )
+
+/**
+ * Body for creating or editing a vacancy. No field has a default, so every field is always sent:
+ * an emptied list or note really clears the stored value on edit. [deadline] is an ISO instant or
+ * JSON null (no deadline).
+ */
+@Serializable data class JobInput(
+    val title: String, val department: String, val description: String,
+    val requirements: List<String>, val requiredSkills: List<String>, val niceToHaveSkills: List<String>,
+    val experienceRequirements: ExperienceInput, val educationRequirements: EducationInput,
+    val location: String, val workplaceType: String, val employmentType: String, val openings: Int,
+    val deadline: JsonElement, val allowReapplication: Boolean, val assignedHiringManagers: List<String>,
+)
+@Serializable data class ExperienceInput(val minYears: Double, val description: String)
+@Serializable data class EducationInput(val minLevel: String, val fieldsOfStudy: List<String>)
+@Serializable data class JobDeleteResult(val deleted: Boolean = false, val archived: Boolean = false)
 
 @Serializable data class ApplyRequest(val jobId: String, val resumeId: String? = null, val coverLetter: String? = null)
 @Serializable data class JobRef(val id: String, val title: String, val location: String? = null, val employmentType: String? = null, val workplaceType: String? = null, val organizationName: String? = null, val department: String? = null, val timezone: String? = null)

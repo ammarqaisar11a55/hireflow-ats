@@ -7,6 +7,7 @@ import com.hireflow.ats.data.remote.ApplyRequest
 import com.hireflow.ats.data.remote.ChangeStream
 import com.hireflow.ats.data.remote.CreateOrganizationRequest
 import com.hireflow.ats.data.remote.HrAdminInviteRequest
+import com.hireflow.ats.data.remote.JobInput
 import com.hireflow.ats.data.remote.SetActiveRequest
 import com.hireflow.ats.data.remote.EvaluationRequest
 import com.hireflow.ats.data.remote.HireFlowApi
@@ -70,6 +71,11 @@ class HireFlowRepository @Inject constructor(private val api: HireFlowApi, priva
     suspend fun overview() = apiCall { api.overview().data }
     suspend fun pipeline() = apiCall { api.pipeline().data }
     suspend fun staffJobs(status: String? = null) = apiCall { api.jobs(status = status, pageSize = 50).data }
+    /** Creates a vacancy (saved as a draft) when [id] is null, otherwise saves changes to it. */
+    suspend fun saveJob(id: String?, input: JobInput) = apiCall { (if (id == null) api.createJob(input) else api.updateJob(id, input)).data }
+    suspend fun setJobStatus(id: String, action: String) = apiCall { api.setJobStatus(id, action).data }
+    suspend fun deleteJob(id: String) = apiCall { api.deleteJob(id).data }
+    suspend fun hiringManagers() = apiCall { api.staff(role = "HIRING_MANAGER").data.filter { it.isActive } }
     suspend fun staffApplications(status: String? = null, q: String? = null) = apiCall { api.staffApplications(status = status, q = q?.ifBlank { null }).data }
     suspend fun staffApplication(id: String) = apiCall { api.staffApplication(id).data }
     suspend fun changeStatus(id: String, status: String, reason: String?, version: Int) =
