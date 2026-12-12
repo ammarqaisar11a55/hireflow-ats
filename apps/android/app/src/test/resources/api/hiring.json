@@ -1,0 +1,83 @@
+{
+ "data": {
+  "totals": {
+   "applications": 1,
+   "reachedShortlist": 1,
+   "reachedOffer": 0,
+   "hired": 0
+  },
+  "rates": {
+   "shortlistingRate": 100,
+   "offerRate": 0,
+   "offerAcceptanceRate": null,
+   "interviewCompletionRate": null
+  },
+  "interviews": {
+   "completed": 0,
+   "noShow": 0,
+   "overdue": 0,
+   "cancelled": 0
+  },
+  "stageDurations": [
+   {
+    "from": "APPLIED",
+    "to": "UNDER_REVIEW",
+    "label": "Applied to under review",
+    "averageDays": 0,
+    "medianDays": 0,
+    "sample": 1
+   },
+   {
+    "from": "UNDER_REVIEW",
+    "to": "SHORTLISTED",
+    "label": "Under review to shortlisted",
+    "averageDays": 0,
+    "medianDays": 0,
+    "sample": 1
+   },
+   {
+    "from": "SHORTLISTED",
+    "to": "INTERVIEW_SCHEDULED",
+    "label": "Shortlisted to interview scheduled",
+    "averageDays": 0,
+    "medianDays": 0,
+    "sample": 1
+   },
+   {
+    "from": "INTERVIEW_SCHEDULED",
+    "to": "INTERVIEW_COMPLETED",
+    "label": "Interview scheduled to interview completed",
+    "averageDays": null,
+    "medianDays": null,
+    "sample": 0
+   },
+   {
+    "from": "INTERVIEW_COMPLETED",
+    "to": "OFFERED",
+    "label": "Interview completed to offered",
+    "averageDays": null,
+    "medianDays": null,
+    "sample": 0
+   },
+   {
+    "from": "OFFERED",
+    "to": "HIRED",
+    "label": "Offered to hired",
+    "averageDays": null,
+    "medianDays": null,
+    "sample": 0
+   }
+  ],
+  "timeToHire": {
+   "averageDays": null,
+   "medianDays": null,
+   "sample": 0
+  },
+  "applicationsPerWeek": [
+   {
+    "week": "2026-W50",
+    "count": 1
+   }
+  ]
+ }
+}

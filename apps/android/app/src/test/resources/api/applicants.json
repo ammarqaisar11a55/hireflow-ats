@@ -1,0 +1,43 @@
+{
+ "data": [
+  {
+   "id": "6b1cfdf94004a4976a5c3688",
+   "status": "INTERVIEW_SCHEDULED",
+   "version": 3,
+   "appliedAt": "2026-12-12T07:55:37.643Z",
+   "updatedAt": "2026-12-12T07:55:37.997Z",
+   "job": {
+    "id": "6b1cfdf94004a4976a5c3655",
+    "title": "Backend Engineer",
+    "department": null,
+    "status": "PUBLISHED"
+   },
+   "candidate": {
+    "id": "6b1cfdf94004a4976a5c3657",
+    "referenceId": "CAND-KZEN2Z",
+    "displayName": "Sara Demo",
+    "name": "Sara Demo",
+    "email": "sara@demo.test",
+    "headline": "Backend engineer",
+    "skills": [
+     "TypeScript",
+     "MongoDB"
+    ],
+    "blind": false
+   },
+   "matchScore": 70,
+   "matchedSkills": [
+    "typescript",
+    "mongodb"
+   ],
+   "nextInterviewAt": "2031-12-20T06:00:00.000Z",
+   "blind": false
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "pageSize": 200,
+  "total": 1,
+  "totalPages": 1
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "data": [
+  {
+   "jobId": "6b1cfdf94004a4976a5c3655",
+   "title": "Backend Engineer",
+   "department": null,
+   "status": "PUBLISHED",
+   "openings": 1,
+   "deadline": null,
+   "applications": 1,
+   "byStatus": {
+    "APPLIED": 0,
+    "UNDER_REVIEW": 0,
+    "SHORTLISTED": 1,
+    "INTERVIEW_SCHEDULED": 0,
+    "INTERVIEW_COMPLETED": 0,
+    "OFFERED": 0,
+    "HIRED": 0,
+    "REJECTED": 0,
+    "WITHDRAWN": 0
+   },
+   "inProgress": 1,
+   "hired": 0,
+   "shortlistingRate": 100,
+   "fillRate": 0
+  }
+ ]
+}

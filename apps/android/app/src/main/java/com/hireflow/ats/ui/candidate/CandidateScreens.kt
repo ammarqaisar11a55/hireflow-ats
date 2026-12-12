@@ -1,8 +1,6 @@
 package com.hireflow.ats.ui.candidate
 
 import com.hireflow.ats.ui.auth.AccountButton
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -74,6 +72,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -107,6 +106,7 @@ import com.hireflow.ats.ui.components.IconBadge
 import com.hireflow.ats.ui.components.InfoRow
 import com.hireflow.ats.ui.components.KeyValue
 import com.hireflow.ats.ui.components.MetaText
+import com.hireflow.ats.ui.components.NO_APP_FOR_LINK
 import com.hireflow.ats.ui.components.ReasonDialog
 import com.hireflow.ats.ui.components.ScoreRing
 import com.hireflow.ats.ui.components.SearchField
@@ -116,10 +116,12 @@ import com.hireflow.ats.ui.components.StageNode
 import com.hireflow.ats.ui.components.StatusChip
 import com.hireflow.ats.ui.components.StockCard
 import com.hireflow.ats.ui.components.loadContent
+import com.hireflow.ats.ui.components.openLink
 import com.hireflow.ats.ui.navigation.SyncBadge
 import com.hireflow.ats.ui.theme.Hf
 import com.hireflow.ats.updater.formatBytes
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 /** One application as a list card: organization avatar, title, organization, stage. */
 @Composable
@@ -458,7 +460,7 @@ fun ApplicationDetailScreen(onBack: () -> Unit, vm: ApplicationDetailViewModel =
                     onClick = null,
                 ) {
                     i.meetingUrl?.takeIf { i.status == "SCHEDULED" }?.let { url ->
-                        FilledTonalButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }, modifier = Modifier.fillMaxWidth()) {
+                        FilledTonalButton(onClick = { openLink(context, url) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Outlined.Videocam, contentDescription = null, modifier = Modifier.size(t.iconSm)); Spacer(Modifier.width(t.spaceXs)); Text("Join meeting")
                         }
                     }
@@ -493,6 +495,7 @@ fun ProfileScreen(bottomBar: @Composable () -> Unit, onSettings: () -> Unit, vm:
     val t = Hf.tokens
     val s = MaterialTheme.colorScheme
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var newSkill by rememberSaveable { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.upload(context.contentResolver, it) } }
     LaunchedEffect(ui.saved) { if (ui.saved) snackbar.showSnackbar("Profile saved. It is up to date on the web too.") }
@@ -521,6 +524,8 @@ fun ProfileScreen(bottomBar: @Composable () -> Unit, onSettings: () -> Unit, vm:
                     HfTextField(d.headline, { v -> vm.edit { it.copy(headline = v) } }, "Headline", help = "For example: Backend engineer, Node.js and MongoDB")
                     HfTextField(d.phone, { v -> vm.edit { it.copy(phone = v) } }, "Phone", keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone)
                     HfTextField(d.location, { v -> vm.edit { it.copy(location = v) } }, "Location", leadingIcon = Icons.Outlined.LocationOn)
+                    HfTextField(d.linkedinUrl, { v -> vm.edit { it.copy(linkedinUrl = v) } }, "LinkedIn", keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, help = "For example linkedin.com/in/your-name", error = webAddressError(d.linkedinUrl))
+                    HfTextField(d.portfolioUrl, { v -> vm.edit { it.copy(portfolioUrl = v) } }, "Portfolio", keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, error = webAddressError(d.portfolioUrl))
                     HfTextField(d.summary, { v -> vm.edit { it.copy(summary = v) } }, "Summary", singleLine = false, minLines = 3)
                 }
             }
@@ -568,6 +573,7 @@ fun ProfileScreen(bottomBar: @Composable () -> Unit, onSettings: () -> Unit, vm:
                                 Text(r.originalFilename, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 MetaText("${formatBytes(r.fileSize)}${if (r.isDefault) ", default" else ""}${if (r.parseStatus == "FAILED") ", text not readable" else ""}")
                             }
+                            TextButton(onClick = { vm.openResume(r.id) { url -> if (!openLink(context, url)) scope.launch { snackbar.showSnackbar(NO_APP_FOR_LINK) } } }, enabled = ui.openingResume == null) { Text(if (ui.openingResume == r.id) "Opening…" else "Open") }
                             if (!r.isDefault) TextButton(onClick = { vm.makeDefault(r.id) }) { Text("Make default") }
                             IconButton(onClick = { vm.deleteResume(r.id) }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${r.originalFilename}", tint = s.error) }
                         }

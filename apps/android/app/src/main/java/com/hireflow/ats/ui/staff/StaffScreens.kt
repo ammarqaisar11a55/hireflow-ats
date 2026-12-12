@@ -1,21 +1,18 @@
 package com.hireflow.ats.ui.staff
 
 import com.hireflow.ats.ui.auth.AccountButton
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,12 +24,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inbox
@@ -50,8 +50,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -67,11 +65,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -98,6 +93,7 @@ import com.hireflow.ats.domain.Pipeline
 import com.hireflow.ats.ui.common.Dates
 import com.hireflow.ats.ui.common.Load
 import com.hireflow.ats.ui.components.Avatar
+import com.hireflow.ats.ui.components.BarRow
 import com.hireflow.ats.ui.components.ButtonKind
 import com.hireflow.ats.ui.components.DateTile
 import com.hireflow.ats.ui.components.DropdownField
@@ -109,6 +105,8 @@ import com.hireflow.ats.ui.components.HfTextField
 import com.hireflow.ats.ui.components.IconBadge
 import com.hireflow.ats.ui.components.InfoRow
 import com.hireflow.ats.ui.components.MetaText
+import com.hireflow.ats.ui.components.NO_APP_FOR_LINK
+import com.hireflow.ats.ui.components.MIN_REASON
 import com.hireflow.ats.ui.components.ReasonDialog
 import com.hireflow.ats.ui.components.ScoreRing
 import com.hireflow.ats.ui.components.SearchField
@@ -117,7 +115,9 @@ import com.hireflow.ats.ui.components.SkillChips
 import com.hireflow.ats.ui.components.StatTile
 import com.hireflow.ats.ui.components.StatusChip
 import com.hireflow.ats.ui.components.StockCard
+import com.hireflow.ats.ui.components.ValueBars
 import com.hireflow.ats.ui.components.loadContent
+import com.hireflow.ats.ui.components.openLink
 import com.hireflow.ats.ui.components.stageStyle
 import com.hireflow.ats.ui.navigation.SyncBadge
 import com.hireflow.ats.ui.theme.FigureStyle
@@ -125,7 +125,6 @@ import com.hireflow.ats.ui.theme.Hf
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -193,26 +192,12 @@ private fun MiniFigure(label: String, value: Int) {
     }
 }
 
-/** Horizontal bars in each stage's own colour, values beside each bar, zero baseline. */
+/** Applications in each stage, as bars with their counts. */
 @Composable
-fun PipelineBars(rows: List<Triple<String, String, Int>>) {
-    val t = Hf.tokens
-    val max = (rows.maxOfOrNull { it.third } ?: 0).coerceAtLeast(1)
-    StockCard {
-        rows.forEach { (status, label, count) ->
-            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label: $count" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
-                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(140.dp), maxLines = 1)
-                Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                    if (count > 0) Box(Modifier.fillMaxHeight().fillMaxWidth(count.toFloat() / max).clip(RoundedCornerShape(7.dp)).background(Hf.colors.chart))
-                }
-                Text(count.toString(), style = MaterialTheme.typography.labelLarge.merge(FigureStyle), modifier = Modifier.width(24.dp))
-            }
-        }
-    }
-}
+fun PipelineBars(rows: List<Triple<String, String, Int>>) = ValueBars(rows.map { (_, label, count) -> BarRow(label, count.toDouble(), count.toString()) })
 
 @Composable
-private fun ApplicationRow(name: String, job: String, status: String, match: Int?, updated: String, blind: Boolean, onClick: () -> Unit) {
+internal fun ApplicationRow(name: String, job: String, status: String, match: Int?, updated: String, blind: Boolean, onClick: () -> Unit) {
     val t = Hf.tokens
     StockCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
@@ -240,10 +225,13 @@ fun StaffApplicationsScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpen
     val state by vm.state.collectAsStateWithLifecycle()
     val filter by vm.filter.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
+    val jobId by vm.jobId.collectAsStateWithLifecycle()
+    val jobs by vm.jobs.collectAsStateWithLifecycle()
     val t = Hf.tokens
     val filters = listOf(Pipeline.activeFilter to "All active", "APPLIED,UNDER_REVIEW" to "To review", "SHORTLISTED" to "Shortlisted", "INTERVIEW_SCHEDULED,INTERVIEW_COMPLETED" to "Interviewing", "OFFERED" to "Offered", "HIRED,REJECTED,WITHDRAWN" to "Closed")
     HfScreen("Candidates", bottomBar = bottomBar, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh) {
         item { SearchField(query, vm::setQuery, "Skill, reference or vacancy", onSearch = vm::refresh) }
+        if (jobs.isNotEmpty()) item { DropdownField("Vacancy", jobId.orEmpty(), listOf("" to "All vacancies") + jobs.map { it.id to it.title }, { vm.setJob(it.ifBlank { null }) }, Modifier.fillMaxWidth()) }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(t.spaceXs)) {
                 items(filters) { (v, l) ->
@@ -264,12 +252,16 @@ fun StaffApplicationsScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpen
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun StaffApplicationDetailScreen(me: MeDto, onBack: () -> Unit, onOpenInterview: (String) -> Unit, vm: StaffApplicationDetailViewModel = hiltViewModel()) {
+fun StaffApplicationDetailScreen(me: MeDto, onBack: () -> Unit, onOpenInterview: (String) -> Unit, onOpenCandidate: (String) -> Unit, vm: StaffApplicationDetailViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
     var target by rememberSaveable { mutableStateOf<String?>(null) }
     var scheduling by rememberSaveable { mutableStateOf(false) }
     var moveSheet by rememberSaveable { mutableStateOf(false) }
+    var revealing by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    // Revealing identity and recalculating the match are for HR admins and recruiters, as in the API.
+    val canScreen = canManageVacancies(me.role)
     val t = Hf.tokens
     val s = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
@@ -290,16 +282,22 @@ fun StaffApplicationDetailScreen(me: MeDto, onBack: () -> Unit, onOpenInterview:
                 StockCard(container = s.surfaceContainerHigh) {
                     Row(horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
                         Icon(Icons.Outlined.VisibilityOff, contentDescription = null, tint = s.onSurfaceVariant)
-                        Text("Blind screening: name, contact details and resume stay hidden in initial review. Reveal identity on the web, where the reason is recorded.", style = MaterialTheme.typography.bodyMedium)
+                        Text("Blind screening: name, contact details and resume stay hidden in initial review, so the first read rests on skills and experience.", style = MaterialTheme.typography.bodyMedium)
                     }
+                    if (canScreen) HfButton("Reveal identity", { vm.clearErrors(); revealing = true }, small = true, kind = ButtonKind.Secondary, icon = Icons.Outlined.Visibility)
                 }
+            }
+            app.identityReveal.takeIf { it.revealed }?.let { r ->
+                item { MetaText("Identity revealed by ${r.revealedBy ?: "a team member"} on ${Dates.date(r.revealedAt)}: ${r.reason.orEmpty()}") }
             }
             ui.error?.let { item { ErrorState(it, onRetry = null) } }
             val moves = app.allowedTransitions.filter { it != "INTERVIEW_COMPLETED" }
-            if (moves.isNotEmpty()) item {
+            // Another round can be added while one is already scheduled.
+            val canSchedule = "INTERVIEW_SCHEDULED" in moves || (app.status == "INTERVIEW_SCHEDULED" && app.allowedTransitions.isNotEmpty())
+            if (moves.isNotEmpty() || canSchedule) item {
                 Row(horizontalArrangement = Arrangement.spacedBy(t.spaceXs)) {
                     if (moves.any { it != "INTERVIEW_SCHEDULED" }) HfButton("Move stage", { moveSheet = true }, Modifier.weight(1f), icon = Icons.AutoMirrored.Outlined.ArrowForward)
-                    if ("INTERVIEW_SCHEDULED" in moves) HfButton("Schedule", { vm.loadStaff(); scheduling = true }, Modifier.weight(1f), kind = ButtonKind.Secondary, icon = Icons.Outlined.Event)
+                    if (canSchedule) HfButton("Schedule", { vm.loadStaff(); scheduling = true }, Modifier.weight(1f), kind = ButtonKind.Secondary, icon = Icons.Outlined.Event)
                 }
             }
             app.screening?.let { m ->
@@ -316,6 +314,7 @@ fun StaffApplicationDetailScreen(me: MeDto, onBack: () -> Unit, onOpenInterview:
                         FactorBar("Experience", m.breakdown.experience.score, "${m.breakdown.experience.candidateYears} of ${m.breakdown.experience.requiredYears.toInt()} years")
                         FactorBar("Education", m.breakdown.education.score, Labels.education(m.breakdown.education.candidateLevel))
                         if (m.breakdown.skills.missing.isNotEmpty()) MetaText("Not listed: ${m.breakdown.skills.missing.joinToString()}")
+                        if (canScreen) HfButton("Recalculate", vm::recompute, small = true, kind = ButtonKind.Quiet, loading = ui.recomputing, icon = Icons.Outlined.Refresh)
                     }
                 }
             }
@@ -335,8 +334,23 @@ fun StaffApplicationDetailScreen(me: MeDto, onBack: () -> Unit, onOpenInterview:
                         cnd.experience.forEach { e -> InfoRow(Icons.Outlined.Work, "${e.title}, ${e.company} (${Dates.date(e.startDate)} to ${if (e.current) "present" else Dates.date(e.endDate)})") }
                         if (cnd.education.isNotEmpty()) Text("Education", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = t.space2xs))
                         cnd.education.forEach { e -> InfoRow(Icons.Outlined.School, "${e.degree ?: Labels.education(e.level)}, ${e.institution}") }
+                        if (app.resumeHidden) MetaText("A resume is attached. It stays hidden during blind screening.")
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(t.spaceXs), verticalArrangement = Arrangement.spacedBy(t.spaceXs)) {
+                            app.resumeId?.let { rid ->
+                                HfButton("Open resume", { vm.openResume(rid) { if (!openLink(context, it)) vm.showError(NO_APP_FOR_LINK) } }, small = true, kind = ButtonKind.Secondary, loading = ui.openingResume, icon = Icons.Outlined.Description)
+                            }
+                            HfButton("Full profile", { onOpenCandidate(cnd.id) }, small = true, kind = ButtonKind.Secondary, icon = Icons.Outlined.Person)
+                        }
                     }
                 }
+            }
+            app.coverLetter?.takeIf { it.isNotBlank() }?.let { letter ->
+                item { SectionTitle("Cover letter") }
+                item { StockCard { Text(letter, style = MaterialTheme.typography.bodyMedium) } }
+            }
+            if (app.answers.isNotEmpty()) {
+                item { SectionTitle("Answers") }
+                item { StockCard { app.answers.forEach { qa -> Text(qa.question, style = MaterialTheme.typography.titleSmall); Text(qa.answer, style = MaterialTheme.typography.bodyMedium) } } }
             }
             item { SectionTitle("Interviews") }
             if (app.interviews.isEmpty()) item { MetaText("No interviews yet.") }
@@ -408,6 +422,14 @@ fun StaffApplicationDetailScreen(me: MeDto, onBack: () -> Unit, onOpenInterview:
             onDismiss = { target = null; vm.clearErrors() },
         )
     }
+    if (revealing) ReasonDialog(
+        title = "Reveal candidate identity",
+        body = "Everyone reviewing this application will see the name, contact details and resume. Your name, the time and your reason are written to the audit log.",
+        confirm = "Reveal", destructive = false, reasonLabel = "Reason (required)", reasonRequired = true,
+        reasonMissing = "Give a short reason (at least $MIN_REASON characters)", reasonHelp = "For example: contact needed to arrange an interview.",
+        busy = ui.revealing, error = ui.revealError,
+        onConfirm = { vm.reveal(it) { revealing = false } }, onDismiss = { revealing = false; vm.clearErrors() }, icon = Icons.Outlined.Visibility,
+    )
     if (scheduling && a != null) ScheduleDialog(me, ui.staff, ui.scheduling, ui.scheduleError, onDismiss = { scheduling = false; vm.clearErrors() }) { req -> vm.schedule(req.copy(applicationId = a.id)) { scheduling = false } }
 }
 
@@ -435,8 +457,6 @@ private fun ScheduleDialog(me: MeDto, staff: List<com.hireflow.ats.data.remote.U
     var type by rememberSaveable { mutableStateOf("VIDEO") }
     var link by rememberSaveable { mutableStateOf("") }
     var panel by rememberSaveable { mutableStateOf(listOf(me.id)) }
-    var pickDate by rememberSaveable { mutableStateOf(false) }
-    var pickTime by rememberSaveable { mutableStateOf(false) }
     var localError by rememberSaveable { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -444,10 +464,7 @@ private fun ScheduleDialog(me: MeDto, staff: List<com.hireflow.ats.data.remote.U
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(t.spaceSm)) {
                 MetaText("Times are in this device's timezone (${zone.id}) and stored in UTC. The candidate is notified.")
-                Row(horizontalArrangement = Arrangement.spacedBy(t.spaceXs)) {
-                    HfButton(date, { pickDate = true }, small = true, kind = ButtonKind.Secondary, icon = Icons.Outlined.CalendarMonth)
-                    HfButton(time, { pickTime = true }, small = true, kind = ButtonKind.Secondary, icon = Icons.Outlined.Schedule)
-                }
+                DateTimeButtons(date, time, onDate = { date = it }, onTime = { time = it })
                 DropdownField("Duration", duration, listOf("30", "45", "60", "90").map { it to "$it minutes" }, { duration = it })
                 DropdownField("Type", type, listOf("PHONE_SCREEN", "VIDEO", "TECHNICAL", "ONSITE", "PANEL", "HR").map { it to Labels.interviewType(it) }, { type = it })
                 HfTextField(link, { link = it }, if (type == "ONSITE" || type == "HR" || type == "PANEL") "Location" else "Meeting link")
@@ -469,10 +486,9 @@ private fun ScheduleDialog(me: MeDto, staff: List<com.hireflow.ats.data.remote.U
         },
         confirmButton = {
             HfButton("Schedule", {
-                val start = runCatching { LocalDate.parse(date).atTime(LocalTime.parse(time)).atZone(zone).toInstant() }.getOrNull()
+                val start = startInstant(date, time, zone)
                 localError = when {
-                    start == null -> "Choose a valid date and time"
-                    start.isBefore(Instant.now()) -> "Choose a time in the future"
+                    startError(start, Instant.now()) != null -> startError(start, Instant.now())
                     panel.isEmpty() -> "Choose at least one interviewer"
                     else -> null
                 }
@@ -484,19 +500,6 @@ private fun ScheduleDialog(me: MeDto, staff: List<com.hireflow.ats.data.remote.U
         },
         dismissButton = { HfButton("Cancel", onDismiss, kind = ButtonKind.Quiet, small = true) },
     )
-    if (pickDate) {
-        val s = rememberDatePickerState(initialSelectedDateMillis = LocalDate.parse(date).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-        DatePickerDialog(onDismissRequest = { pickDate = false }, confirmButton = {
-            TextButton(onClick = { s.selectedDateMillis?.let { date = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString() }; pickDate = false }) { Text("OK") }
-        }) { DatePicker(state = s) }
-    }
-    if (pickTime) {
-        val parts = time.split(":")
-        val s = rememberTimePickerState(initialHour = parts[0].toInt(), initialMinute = parts[1].toInt(), is24Hour = true)
-        AlertDialog(onDismissRequest = { pickTime = false }, title = { Text("Time") }, text = { TimePicker(state = s) }, confirmButton = {
-            TextButton(onClick = { time = "%02d:%02d".format(s.hour, s.minute); pickTime = false }) { Text("OK") }
-        })
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -552,6 +555,8 @@ fun EvaluationScreen(onBack: () -> Unit, vm: EvaluationViewModel = hiltViewModel
     val t = Hf.tokens
     val s = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
+    val change by vm.change.collectAsStateWithLifecycle()
+    var dialog by rememberSaveable { mutableStateOf<String?>(null) } // "reschedule" or "cancel"
     HfScreen("Interview", onBack = onBack, refreshing = (state as? Load.Ready)?.refreshing == true, onRefresh = vm::refresh) {
         loadContent(state, vm::refresh) { d ->
             val i = d.interview
@@ -567,7 +572,11 @@ fun EvaluationScreen(onBack: () -> Unit, vm: EvaluationViewModel = hiltViewModel
                 }
             }
             val started = runCatching { Instant.parse(i.scheduledAt).isBefore(Instant.now().plusSeconds(900)) }.getOrDefault(false)
-            if (i.status == "SCHEDULED" && started && (i.isInterviewer || i.canManage)) item { HfButton("Mark interview completed", { vm.markCompleted() }, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = Icons.Outlined.EventAvailable) }
+            item { InterviewDetails(i, onLinkFailed = { vm.showChangeError(NO_APP_FOR_LINK) }) }
+            change.error?.takeIf { dialog == null }?.let { item { ErrorState(it, onRetry = null) } }
+            if (i.status == "SCHEDULED" && (i.canManage || (i.isInterviewer && started))) item {
+                InterviewActions(i, started, change.busy, onStatus = { vm.setStatus(it) }, onReschedule = { vm.clearChangeError(); dialog = "reschedule" }, onCancel = { vm.clearChangeError(); dialog = "cancel" })
+            }
             if (i.questions.isNotEmpty()) item {
                 StockCard {
                     Text("Standard questions", style = MaterialTheme.typography.titleMedium)
@@ -654,6 +663,16 @@ fun EvaluationScreen(onBack: () -> Unit, vm: EvaluationViewModel = hiltViewModel
             }
         }
     }
+    val interview = (state as? Load.Ready)?.data?.interview
+    if (interview != null && dialog == "reschedule") RescheduleSheet(
+        interview, busy = change.busy == "RESCHEDULE", error = change.error, onDismiss = { dialog = null; vm.clearChangeError() },
+    ) { at, minutes, reason -> vm.reschedule(at, minutes, reason) { dialog = null } }
+    if (interview != null && dialog == "cancel") ReasonDialog(
+        title = "Cancel this interview?", body = "The candidate and the panel are notified. The record stays in the history.",
+        confirm = "Cancel interview", destructive = true, reasonLabel = "Reason (optional)", reasonHelp = "Shared with the candidate.",
+        busy = change.busy == "CANCELLED", error = change.error,
+        onConfirm = { vm.setStatus("CANCELLED", it) { dialog = null } }, onDismiss = { dialog = null; vm.clearChangeError() }, icon = Icons.Outlined.Event,
+    )
 }
 
 @Composable
@@ -662,6 +681,10 @@ fun VacanciesScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpen: (Strin
     val t = Hf.tokens
     val s = MaterialTheme.colorScheme
     val manage = canManageVacancies(me.role)
+    val query by vm.query.collectAsStateWithLifecycle()
+    val status by vm.status.collectAsStateWithLifecycle()
+    val employment by vm.employment.collectAsStateWithLifecycle()
+    val sort by vm.sort.collectAsStateWithLifecycle()
     // Coming back from creating, editing or publishing one: show the list as it is now.
     LaunchedEffect(Unit) { if (state is Load.Ready) vm.refresh() }
     HfScreen(
@@ -677,8 +700,26 @@ fun VacanciesScreen(me: MeDto, bottomBar: @Composable () -> Unit, onOpen: (Strin
         },
     ) {
         item { MetaText(if (manage) "Your organization's vacancies. Tap one to publish, edit or archive it." else "Vacancies you are assigned to.") }
+        item { SearchField(query, vm::setQuery, "Title, skill or location", onSearch = vm::refresh) }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(t.spaceXs)) {
+                items(listOf(null to "All active", "PUBLISHED" to "Published", "DRAFT" to "Drafts", "UNPUBLISHED" to "Unpublished", "ARCHIVED" to "Archived")) { (v, l) ->
+                    FilterChip(
+                        selected = status == v, onClick = { vm.setStatus(v) }, label = { Text(l) },
+                        leadingIcon = if (status == v) { { Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) } } else null,
+                    )
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
+                DropdownField("Type", employment.orEmpty(), listOf("" to "Any type") + VacancyForm.employmentTypes.map { it to Labels.employment(it) }, { vm.setEmployment(it.ifBlank { null }) }, Modifier.weight(1f))
+                DropdownField("Sort", sort, listOf("newest" to "Newest first", "deadline" to "Closing soonest", "title" to "Title A to Z"), vm::setSort, Modifier.weight(1f))
+            }
+        }
         loadContent(state, vm::refresh) { jobs ->
-            if (jobs.isEmpty()) item { EmptyState("No vacancies", if (manage) "Create one with New vacancy. It stays a draft until you publish it." else "When a recruiter assigns you to a vacancy, it appears here.", icon = Icons.Outlined.Work) }
+            if (jobs.isEmpty() && vm.filtered) item { EmptyState("No vacancies match", "Try another search, status or type.", icon = Icons.Outlined.Search) }
+            else if (jobs.isEmpty()) item { EmptyState("No vacancies", if (manage) "Create one with New vacancy. It stays a draft until you publish it." else "When a recruiter assigns you to a vacancy, it appears here.", icon = Icons.Outlined.Work) }
             items(jobs, key = { it.id }) { j ->
                 val published = j.status == "PUBLISHED"
                 StockCard(onClick = { onOpen(j.id) }) {

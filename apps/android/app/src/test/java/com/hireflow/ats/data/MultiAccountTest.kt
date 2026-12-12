@@ -13,6 +13,8 @@ import com.hireflow.ats.data.remote.TokenAuthenticator
 import com.hireflow.ats.data.remote.appError
 import com.hireflow.ats.data.repo.AuthRepository
 import com.hireflow.ats.data.repo.SessionState
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -60,6 +62,13 @@ private class FakeAuthServer : Dispatcher() {
     val revoked = mutableListOf<String>()
     val meCalls = mutableListOf<String>() // user id seen by GET users/me
 
+    /** Passwords that were changed; every other account accepts anything. */
+    val passwords = ConcurrentHashMap<String, String>()
+    val names = ConcurrentHashMap<String, String>()
+    val deleted = ConcurrentHashMap.newKeySet<String>()
+    /** A slow network, for the tests where the screen goes away before the answer arrives. */
+    @Volatile var delayMs = 0L
+
     fun revokeAllFor(userId: String) { liveRefresh.entries.removeIf { it.value == userId } }
 
     private fun session(userId: String): MockResponse {
@@ -72,14 +81,18 @@ private class FakeAuthServer : Dispatcher() {
         return MockResponse().setBody("""{"data":{"user":{"id":"$userId","name":"${triple.second}","email":"$email","role":"${triple.third}"},"accessToken":"$token","refreshToken":"$refresh"}}""")
     }
 
-    private fun bodyField(request: RecordedRequest, field: String) =
-        Regex("\"$field\":\"([^\"]*)\"").find(request.body.readUtf8())?.groupValues?.get(1)
+    private fun field(body: String, field: String) = Regex("\"$field\":\"([^\"]*)\"").find(body)?.groupValues?.get(1)
+    private fun bodyField(request: RecordedRequest, name: String) = field(request.body.readUtf8(), name)
+    private fun userOf(request: RecordedRequest) = request.getHeader("Authorization")?.removePrefix("Bearer ")?.let { access[it] }?.takeIf { it !in deleted }
+    private val unauthorized get() = MockResponse().setResponseCode(401).setBody("""{"error":{"code":"UNAUTHORIZED","message":"Sign in."}}""")
 
     override fun dispatch(request: RecordedRequest): MockResponse {
+        if (delayMs > 0) Thread.sleep(delayMs)
         val path = request.path.orEmpty()
         return when {
             path.endsWith("auth/login") -> {
-                val user = users[bodyField(request, "email")] ?: return MockResponse().setResponseCode(401).setBody("""{"error":{"code":"INVALID_CREDENTIALS","message":"Email or password is incorrect."}}""")
+                val body = request.body.readUtf8()
+                val user = users[field(body, "email")]?.takeIf { passwords[it.first].let { p -> p == null || p == field(body, "password") } } ?: return MockResponse().setResponseCode(401).setBody("""{"error":{"code":"INVALID_CREDENTIALS","message":"Email or password is incorrect."}}""")
                 session(user.first)
             }
             path.endsWith("auth/refresh") -> {
@@ -91,12 +104,30 @@ private class FakeAuthServer : Dispatcher() {
                 bodyField(request, "refreshToken")?.let { liveRefresh.remove(it); revoked += it }
                 MockResponse().setResponseCode(204)
             }
+            path.endsWith("auth/change-password") -> {
+                val userId = userOf(request) ?: return unauthorized
+                val body = request.body.readUtf8()
+                if (field(body, "currentPassword") == "wrong") return MockResponse().setResponseCode(400).setBody("""{"error":{"code":"INVALID_CREDENTIALS","message":"The current password is incorrect."}}""")
+                passwords[userId] = field(body, "newPassword")!!
+                revokeAllFor(userId) // every session ends, this phone's included
+                MockResponse().setBody("""{"data":{"message":"Password changed."}}""")
+            }
+            path.endsWith("candidates/me") && request.method == "DELETE" -> {
+                val userId = userOf(request) ?: return unauthorized
+                deleted += userId
+                MockResponse().setResponseCode(204)
+            }
+            path.contains("/users/u-") && request.method == "PATCH" -> {
+                val userId = userOf(request) ?: return unauthorized
+                names[userId] = bodyField(request, "name")!!
+                MockResponse().setBody("""{"data":{"id":"$userId","name":"${names[userId]}","email":"x@example.com","role":"RECRUITER"}}""")
+            }
             path.endsWith("users/me") -> {
                 val userId = request.getHeader("Authorization")?.removePrefix("Bearer ")?.let { access[it] }
                     ?: return MockResponse().setResponseCode(401)
                 meCalls += userId
                 val (email, t) = users.entries.first { it.value.first == userId }.let { it.key to it.value }
-                MockResponse().setBody("""{"data":{"id":"$userId","name":"${t.second}","email":"$email","role":"${t.third}","organization":{"id":"o1","name":"Northwind"}}}""")
+                MockResponse().setBody("""{"data":{"id":"$userId","name":"${names[userId] ?: t.second}","email":"$email","role":"${t.third}","organization":{"id":"o1","name":"Northwind"}}}""")
             }
             else -> MockResponse().setResponseCode(404)
         }
@@ -217,6 +248,76 @@ class MultiAccountTest {
         auth.logout()
         assertEquals(SessionState.SignedOut, auth.state.value)
         assertTrue(auth.accounts.value.isEmpty())
+    }
+
+    @Test fun `signing out finishes even when the screen that started it goes away`() = runTest {
+        val (auth, tokens) = repository()
+        auth.login("ayesha@example.com", "pw")
+        auth.startAddingAccount()
+        auth.login("bilal@example.com", "pw")
+        fake.delayMs = 150
+        // Settings leaves the screen as soon as the session state changes, which cancels its coroutine.
+        val fromSettings = launch { auth.logout() }
+        auth.state.first { it == SessionState.Restoring }
+        fromSettings.cancel()
+        fromSettings.join()
+        fake.delayMs = 0
+        assertEquals("u-ayesha", auth.signedInId())
+        // The replaced refresh token was saved, so the account can still be used later.
+        assertTrue(tokens.refreshToken()!! in fake.liveRefresh.keys)
+    }
+
+    @Test fun `changing the password keeps this phone signed in and the other accounts untouched`() = runTest {
+        val (auth, tokens) = repository()
+        auth.login("ayesha@example.com", "pw")
+        auth.startAddingAccount()
+        auth.login("bilal@example.com", "pw")
+
+        val wrong = auth.changePassword("wrong", "NewPassw0rd1")
+        assertEquals("INVALID_CREDENTIALS", wrong.exceptionOrNull()!!.appError().code)
+
+        assertTrue(auth.changePassword("pw", "NewPassw0rd1").isSuccess)
+        assertEquals("u-bilal", auth.signedInId())
+        assertEquals(setOf("u-bilal", "u-ayesha"), auth.accounts.value.map { it.id }.toSet())
+        assertEquals("u-bilal", fake.liveRefresh[tokens.refreshToken()!!]) // a new session, not the one the server ended
+        assertTrue(auth.switchTo("u-ayesha").isSuccess)
+        assertTrue(auth.switchTo("u-bilal").isSuccess)
+    }
+
+    @Test fun `an expired access token is renewed before the password is changed`() = runTest {
+        val (auth, tokens) = repository()
+        auth.login("bilal@example.com", "pw")
+        tokens.setAccessToken("expired")
+        assertTrue(auth.changePassword("pw", "NewPassw0rd1").isSuccess)
+        assertEquals("u-bilal", auth.signedInId())
+    }
+
+    @Test fun `deleting the account removes it from the phone and the next one takes over`() = runTest {
+        val (auth, _) = repository()
+        auth.login("bilal@example.com", "pw")
+        auth.startAddingAccount()
+        auth.login("ayesha@example.com", "pw")
+        assertTrue(auth.deleteAccount().isSuccess)
+        assertTrue("u-ayesha" in fake.deleted)
+        assertEquals("u-bilal", auth.signedInId())
+        assertEquals(listOf("u-bilal"), auth.accounts.value.map { it.id })
+    }
+
+    @Test fun `a failed deletion leaves the account signed in`() = runTest {
+        val (auth, tokens) = repository()
+        auth.login("ayesha@example.com", "pw")
+        server.dispatcher = object : Dispatcher() { override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(503) }
+        assertTrue(auth.deleteAccount().isFailure)
+        assertEquals("u-ayesha", auth.signedInId())
+        assertEquals("u-ayesha", tokens.activeAccountId())
+    }
+
+    @Test fun `a new name shows in the app and in the account switcher`() = runTest {
+        val (auth, _) = repository()
+        auth.login("bilal@example.com", "pw")
+        assertTrue(auth.updateOwnDetails(" Bilal A. ", "Senior Recruiter").isSuccess)
+        assertEquals("Bilal A.", (auth.state.value as SessionState.SignedIn).me.name)
+        assertEquals("Bilal A.", auth.accounts.value.single().name)
     }
 
     @Test fun `sign out of all accounts ends every session`() = runTest {

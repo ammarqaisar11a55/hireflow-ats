@@ -1,0 +1,25 @@
+{
+ "data": {
+  "id": "6b1cfdf94004a4976a5c3635",
+  "name": "hr_admin 2",
+  "email": "hr_admin2@test.local",
+  "role": "HR_ADMIN",
+  "organizationId": "6b1cfdf94004a4976a5c3633",
+  "title": null,
+  "isVerified": true,
+  "isActive": true,
+  "createdAt": "2026-12-12T07:55:37.317Z",
+  "lastLoginAt": "2026-12-12T07:55:37.409Z",
+  "organization": {
+   "id": "6b1cfdf94004a4976a5c3633",
+   "name": "Acme Renamed",
+   "slug": "acme-test-1",
+   "timezone": "Asia/Karachi",
+   "settings": {
+    "blindScreening": false,
+    "allowEvaluationVisibilityBeforeSubmit": false
+   }
+  },
+  "home": "/dashboard"
+ }
+}

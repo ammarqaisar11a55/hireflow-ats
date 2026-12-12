@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -35,7 +33,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -47,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -75,6 +71,7 @@ import com.hireflow.ats.ui.components.ReasonDialog
 import com.hireflow.ats.ui.components.SearchField
 import com.hireflow.ats.ui.components.SectionTitle
 import com.hireflow.ats.ui.components.StockCard
+import com.hireflow.ats.ui.components.SwitchRow
 import com.hireflow.ats.ui.components.WebChip
 import com.hireflow.ats.ui.components.loadContent
 import com.hireflow.ats.ui.theme.Hf
@@ -172,21 +169,6 @@ private fun AdminHealth(h: HrAdminHealth) {
     }
 }
 
-@Composable
-private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = Hf.tokens.hitTarget).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Hf.tokens.spaceSm),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            MetaText(body)
-        }
-        Switch(checked = checked, onCheckedChange = null)
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NewOrganizationSheet(vm: OrganizationsViewModel, onDismiss: () -> Unit, onCreated: (String) -> Unit) {
@@ -209,7 +191,7 @@ private fun NewOrganizationSheet(vm: OrganizationsViewModel, onDismiss: () -> Un
             HfTextField(name, { name = it }, "Organization name", error = form.errors.orgName)
             DropdownField("Timezone", tz, zones.map { it to it }, { tz = it })
             MetaText("Interview times are shown in this zone. The HR admin can change it later.")
-            SwitchRow("Start with blind screening", "Candidate names stay hidden from reviewers until someone reveals them, with a reason.", blind) { blind = it }
+            SwitchRow("Start with blind screening", "Candidate names stay hidden from reviewers until someone reveals them, with a reason.", blind, onChange = { blind = it })
             SectionTitle("First HR admin")
             HfTextField(adminName, { adminName = it }, "Full name", error = form.errors.adminName)
             HfTextField(adminEmail, { adminEmail = it }, "Work email", keyboardType = KeyboardType.Email, error = form.errors.adminEmail)

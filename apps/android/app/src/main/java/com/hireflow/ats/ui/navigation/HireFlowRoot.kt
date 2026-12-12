@@ -21,10 +21,12 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
@@ -67,10 +69,18 @@ import com.hireflow.ats.ui.candidate.CandidateHomeScreen
 import com.hireflow.ats.ui.candidate.JobDetailScreen
 import com.hireflow.ats.ui.candidate.JobsScreen
 import com.hireflow.ats.ui.candidate.ProfileScreen
+import com.hireflow.ats.ui.manage.AnalyticsScreen
+import com.hireflow.ats.ui.manage.AuditScreen
+import com.hireflow.ats.ui.manage.MoreScreen
+import com.hireflow.ats.ui.manage.OrganizationSettingsScreen
+import com.hireflow.ats.ui.manage.TeamScreen
+import com.hireflow.ats.ui.manage.canManageOrganization
+import com.hireflow.ats.ui.manage.canSeeTeam
 import com.hireflow.ats.ui.platform.OrganizationDetailScreen
 import com.hireflow.ats.ui.platform.OrganizationsScreen
 import com.hireflow.ats.ui.settings.NotificationsScreen
 import com.hireflow.ats.ui.settings.SettingsScreen
+import com.hireflow.ats.ui.staff.CandidateProfileScreen
 import com.hireflow.ats.ui.staff.EvaluationScreen
 import com.hireflow.ats.ui.staff.StaffApplicationDetailScreen
 import com.hireflow.ats.ui.staff.StaffApplicationsScreen
@@ -97,6 +107,7 @@ private val staffTabs = listOf(
     Tab("candidates", "Candidates", Icons.Outlined.People, Icons.Filled.People),
     Tab("interviews", "Interviews", Icons.Outlined.Event, Icons.Filled.Event),
     Tab("vacancies", "Vacancies", Icons.Outlined.Work, Icons.Filled.Work),
+    Tab("more", "More", Icons.Outlined.MoreHoriz, Icons.Filled.MoreHoriz),
 )
 
 /** Role-based navigation: candidates and staff get different graphs from the same backend session. */
@@ -182,14 +193,22 @@ private fun SignedInNav(me: MeDto, auth: AuthRepository, updates: UpdateViewMode
             composable("overview") { StaffHomeScreen(me, bottomBar, syncState, onOpenApplication = { nav.navigate("staff-application/$it") }, onNotifications = notifications, onSettings = settings) }
             composable("candidates") { StaffApplicationsScreen(me, bottomBar, onOpen = { nav.navigate("staff-application/$it") }) }
             composable("staff-application/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                StaffApplicationDetailScreen(me, onBack = nav::popBackStack, onOpenInterview = { nav.navigate("evaluate/$it") })
+                StaffApplicationDetailScreen(me, onBack = nav::popBackStack, onOpenInterview = { nav.navigate("evaluate/$it") }, onOpenCandidate = { nav.navigate("candidate/$it") })
             }
             composable("interviews") { StaffInterviewsScreen(bottomBar, onOpen = { nav.navigate("evaluate/$it") }) }
             composable("evaluate/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { EvaluationScreen(onBack = nav::popBackStack) }
             composable("vacancies") { VacanciesScreen(me, bottomBar, onOpen = { nav.navigate("vacancy/$it") }, onCreate = { nav.navigate("vacancy-new") }) }
             composable("vacancy/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                VacancyDetailScreen(me, onBack = nav::popBackStack, onEdit = { nav.navigate("vacancy/$it/edit") }, onOpenCandidates = { nav.switchTab("candidates") })
+                VacancyDetailScreen(me, onBack = nav::popBackStack, onEdit = { nav.navigate("vacancy/$it/edit") }, onOpenApplication = { nav.navigate("staff-application/$it") })
             }
+            composable("candidate/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
+                CandidateProfileScreen(onBack = nav::popBackStack, onOpenApplication = { nav.navigate("staff-application/$it") }, onOpenInterview = { nav.navigate("evaluate/$it") })
+            }
+            composable("more") { MoreScreen(me, bottomBar, onOpen = { nav.navigate(it) }) }
+            composable("analytics") { AnalyticsScreen(onBack = nav::popBackStack, onOpenVacancy = { nav.navigate("vacancy/$it") }) }
+            composable("organization-settings") { OrganizationSettingsScreen(me, onBack = nav::popBackStack) }
+            if (canSeeTeam(me.role)) composable("team") { TeamScreen(me, onBack = nav::popBackStack) }
+            if (canManageOrganization(me.role)) composable("audit") { AuditScreen(onBack = nav::popBackStack) }
             if (canManageVacancies(me.role)) {
                 // A new vacancy opens on its own page, ready to publish; an edit returns to the page it came from.
                 val saved: (com.hireflow.ats.data.remote.JobDto, Boolean) -> Unit = { job, created ->

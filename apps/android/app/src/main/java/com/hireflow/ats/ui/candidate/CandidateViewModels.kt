@@ -135,10 +135,36 @@ class ApplicationDetailViewModel @Inject constructor(private val repo: HireFlowR
 
 data class ProfileDraft(
     val name: String = "", val headline: String = "", val summary: String = "", val phone: String = "", val location: String = "",
+    val linkedinUrl: String = "", val portfolioUrl: String = "",
     val skills: List<String> = emptyList(), val experience: List<ExperienceDto> = emptyList(), val education: List<EducationDto> = emptyList(),
 )
 
-data class ProfileUi(val saving: Boolean = false, val saved: Boolean = false, val error: String? = null, val uploading: Boolean = false, val uploadError: String? = null, val resumes: List<ResumeDto> = emptyList(), val lastParsed: ResumeDto? = null)
+/** "linkedin.com/in/me" is what people type; the API needs the full address. Blank stays blank, which clears the link. */
+fun webAddress(typed: String): String = typed.trim().let { if (it.isEmpty() || it.contains("://")) it else "https://$it" }
+
+/** A message when [typed] cannot be a web address, or null when it is fine or blank. */
+fun webAddressError(typed: String): String? {
+    val url = webAddress(typed)
+    if (url.isEmpty()) return null
+    val ok = Regex("^https?://[^\\s/.]+(\\.[^\\s/.]+)+([/?#]\\S*)?$", RegexOption.IGNORE_CASE).matches(url) && url.length <= 300
+    return if (ok) null else "Enter a web address, like linkedin.com/in/your-name"
+}
+
+/**
+ * All four contact fields are always sent, so what is on the screen is what is saved. Leaving the
+ * links out used to erase the ones entered on the website.
+ */
+fun ProfileDraft.toUpdate() = ProfileUpdate(
+    name = name, headline = headline, summary = summary, skills = skills, experience = experience, education = education,
+    contactInformation = ContactDto(phone = phone, location = location, linkedinUrl = webAddress(linkedinUrl), portfolioUrl = webAddress(portfolioUrl)),
+)
+
+fun MyProfileDto.toDraft() = ProfileDraft(
+    name.orEmpty(), headline.orEmpty(), summary.orEmpty(), contactInformation?.phone.orEmpty(), contactInformation?.location.orEmpty(),
+    contactInformation?.linkedinUrl.orEmpty(), contactInformation?.portfolioUrl.orEmpty(), skills, experience, education,
+)
+
+data class ProfileUi(val saving: Boolean = false, val saved: Boolean = false, val error: String? = null, val uploading: Boolean = false, val uploadError: String? = null, val resumes: List<ResumeDto> = emptyList(), val lastParsed: ResumeDto? = null, val openingResume: String? = null)
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(private val repo: HireFlowRepository) : RefreshingViewModel<MyProfileDto>(repo, "candidate") {
@@ -147,15 +173,19 @@ class ProfileViewModel @Inject constructor(private val repo: HireFlowRepository)
     private var dirty = false
     init { refresh(); loadResumes() }
     override suspend fun fetch() = repo.profile().onSuccess { p ->
-        if (!dirty) draft.value = ProfileDraft(p.name.orEmpty(), p.headline.orEmpty(), p.summary.orEmpty(), p.contactInformation?.phone.orEmpty(), p.contactInformation?.location.orEmpty(), p.skills, p.experience, p.education)
+        if (!dirty) draft.value = p.toDraft()
     }
     private fun loadResumes() = viewModelScope.launch { repo.resumes().onSuccess { r -> ui.update { it.copy(resumes = r) } } }
     fun edit(change: (ProfileDraft) -> ProfileDraft) { dirty = true; draft.update(change); ui.update { it.copy(saved = false) } }
     fun save() {
         val d = draft.value
+        if (webAddressError(d.linkedinUrl) != null || webAddressError(d.portfolioUrl) != null) {
+            ui.update { it.copy(error = "Check the LinkedIn and portfolio addresses under Personal details.") }
+            return
+        }
         viewModelScope.launch {
             ui.update { it.copy(saving = true, error = null) }
-            repo.updateProfile(ProfileUpdate(name = d.name, headline = d.headline, summary = d.summary, skills = d.skills, experience = d.experience, education = d.education, contactInformation = ContactDto(phone = d.phone, location = d.location)))
+            repo.updateProfile(d.toUpdate())
                 .onSuccess { p -> dirty = false; _state.value = Load.Ready(p); ui.update { it.copy(saving = false, saved = true) } }
                 .onFailure { e -> ui.update { it.copy(saving = false, error = e.appError().message) } }
         }
@@ -175,6 +205,15 @@ class ProfileViewModel @Inject constructor(private val repo: HireFlowRepository)
         ui.update { it.copy(lastParsed = null) }
     }
     fun dismissParsed() = ui.update { it.copy(lastParsed = null) }
+    /** Opens one of the candidate's own files through a link that works for a few minutes. */
+    fun openResume(id: String, open: (String) -> Unit) {
+        if (ui.value.openingResume != null) return
+        viewModelScope.launch {
+            ui.update { it.copy(openingResume = id, uploadError = null) }
+            repo.resumeLink(id).onSuccess(open).onFailure { e -> ui.update { it.copy(uploadError = e.appError().message) } }
+            ui.update { it.copy(openingResume = null) }
+        }
+    }
     fun deleteResume(id: String) = viewModelScope.launch {
         repo.deleteResume(id).onSuccess { loadResumes(); refresh() }.onFailure { e -> ui.update { it.copy(uploadError = e.appError().message) } }
     }

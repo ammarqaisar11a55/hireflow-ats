@@ -44,10 +44,13 @@ from an authorised person, and lands in the history and the audit log.
 | For | Web | Android |
 | --- | --- | --- |
 | Platform admins | Organizations console: create an organization with its first HR admin, invite, resend and revoke HR admin invitations, deactivate and reactivate HR admins, with counts only (never recruitment data) | The same console: organizations with search, create an organization with its first HR admin, invite, resend and revoke, deactivate and reactivate |
-| HR admins | Dashboard, vacancies, pipeline board, analytics, team invitations, audit log, organization settings (timezone, blind screening) | Overview, candidates, interviews; create, edit, publish, unpublish and archive vacancies |
-| Recruiters | Create and publish vacancies, screen applications with an explainable match, move cards on the Kanban board, schedule interviews, record decisions | Create, edit, publish and archive vacancies, recent applications, candidate profiles, screening, status changes, interview scheduling |
-| Hiring managers | Their assigned vacancies, shortlisted candidates, structured evaluations | Assigned vacancies, shortlisted candidates, interview schedules, evaluation forms |
-| Candidates | Profile, resume upload with parsed details to review, job search, applications, interviews, notifications, withdrawal, account deletion | The same, natively, plus background notifications and in-app updates |
+| HR admins | Dashboard, vacancies, pipeline board, analytics, team invitations, audit log, organization settings (timezone, blind screening) | Overview, everything recruiters do, and under **More**: team (invite, change roles, deactivate), organization settings, analytics and the audit log |
+| Recruiters | Create and publish vacancies, screen applications with an explainable match, move cards on the Kanban board, schedule interviews, record decisions | Create, edit, publish and archive vacancies with search and filters, applicants ranked by match, full candidate profiles with resumes and cover letters, identity reveal with a recorded reason, stage changes, interviews (schedule, reschedule, cancel), decisions, analytics |
+| Hiring managers | Their assigned vacancies, shortlisted candidates, structured evaluations | Assigned vacancies and their applicants, interview schedules with the meeting link, evaluation forms, analytics for their vacancies |
+| Candidates | Profile, resume upload with parsed details to review, job search, applications, interviews, notifications, withdrawal, account deletion | The same, natively (a resume upload offers its skills; roles and education are typed in), plus background notifications and in-app updates |
+
+Two things stay on the website: the drag-and-drop board (the app moves a candidate with **Move stage**) and
+the pages that email links open (accepting an invitation, resetting a password, confirming an email).
 
 Highlights:
 

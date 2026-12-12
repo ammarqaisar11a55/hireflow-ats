@@ -1,0 +1,12 @@
+{
+ "data": {
+  "id": "6b1cfdf94004a4976a5c3633",
+  "name": "Acme Renamed",
+  "slug": "acme-test-1",
+  "timezone": "Asia/Karachi",
+  "settings": {
+   "blindScreening": false,
+   "allowEvaluationVisibilityBeforeSubmit": false
+  }
+ }
+}
