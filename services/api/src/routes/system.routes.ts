@@ -27,7 +27,7 @@ systemRoutes.get('/health', (_req, res) => {
 });
 systemRoutes.get('/health/live', (_req, res) => res.json({ status: 'ok' }));
 
-/** Signed, short-lived download for privately stored files (local storage driver). */
+/** Signed, short-lived download for privately stored files (local and mongodb storage drivers). */
 systemRoutes.get(
   '/files/:token',
   asyncHandler(async (req: Request, res: Response) => {

@@ -18,7 +18,7 @@ decision must carry) is enforced on the server.
        routes -> middleware (auth, RBAC, validation, rate limit) -> controllers -> services
                                |                       |
                             MongoDB             Private file storage
-                    (users, jobs, applications,  (local directory or S3,
+                    (users, jobs, applications,  (directory, MongoDB or S3,
                      interviews, evaluations,     reached only through
                      notifications, audit logs)   short-lived signed links)
 ```
@@ -102,7 +102,8 @@ Mammoth and parsed by a rule-based parser into skills, experience, education and
 the candidate reviews and edits before they are saved to the profile. The file is written to private
 storage under a random key; it is never served from a public path. Downloads go through
 `GET /resumes/{id}/download`, which checks the caller's right to see it and returns a link signed with
-HMAC-SHA256 that expires after five minutes (or an S3 presigned URL).
+HMAC-SHA256 that expires after five minutes (or an S3 presigned URL). On Vercel the private storage is
+the database itself (GridFS, `storage.files` and `storage.chunks`), because functions have no lasting disk.
 
 ### Live updates
 

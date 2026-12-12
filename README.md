@@ -142,7 +142,7 @@ All data shown is fictional demo data from the seed script.
                       |
                    MongoDB
                       |
-       Private resume storage (local or S3)
+       Private resume storage (local, MongoDB or S3)
 ```
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), API: [docs/API.md](docs/API.md) and
@@ -212,7 +212,7 @@ to start with the development secrets. The important ones:
 | `MONGODB_URI` | The one database both clients use |
 | `JWT_ACCESS_SECRET`, `FILE_URL_SECRET` | Sign access tokens and short-lived file links (32+ random characters each) |
 | `CORS_ORIGINS`, `WEB_APP_URL`, `PUBLIC_API_URL` | Allowed browser origins and the URLs put in emails and signed links |
-| `STORAGE_DRIVER` | `local` (private directory) or `s3` (S3 or MinIO) for resumes |
+| `STORAGE_DRIVER` | `local` (private directory), `mongodb` (inside the database, up to `STORAGE_DB_MAX_MB`, default 350) or `s3` (S3 or MinIO) for resumes |
 | `SMTP_SERVICE` or `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Transactional email through nodemailer (`SMTP_SERVICE=gmail` with a Google app password works); unset uses the development mailbox |
 | `REQUIRE_VERIFIED_EMAIL_TO_APPLY` | Candidates confirm their email before applying |
 | `RETENTION_DAYS` | Resumes of fully closed applications are purged after this many days |
@@ -269,8 +269,9 @@ one function that opens the MongoDB connection on first use and reuses it. Set t
 Directory to `services/api`, and add the production settings from `.env.example`: `NODE_ENV=production`,
 an Atlas `MONGODB_URI`, the two secrets, `PUBLIC_API_URL`, `WEB_APP_URL`, `CORS_ORIGINS`,
 `COOKIE_SECURE=true`, `TRUST_PROXY=1`, `ENABLE_SCHEDULER=false`, the `SMTP_*` and `MAIL_FROM` lines, and
-`STORAGE_DRIVER=s3` with a bucket (or `STORAGE_LOCAL_DIR=/tmp/storage` for a demo, where uploads are
-temporary). Both Vercel projects (`hireflow-api`, `hireflow-web`) are connected to this repository: a push to `main` deploys whichever of them changed (a project skips the build when nothing under its folder changed). `vercel deploy --prod` from the repository root still works for a manual deploy. If a network cannot resolve
+`STORAGE_DRIVER=mongodb`. Vercel functions have no lasting disk, so resumes are kept in the same Atlas
+database (the API switches to this by itself on Vercel if the setting says `local`); use `s3` with a bucket
+for large volumes. Both Vercel projects (`hireflow-api`, `hireflow-web`) are connected to this repository: a push to `main` deploys whichever of them changed (a project skips the build when nothing under its folder changed). `vercel deploy --prod` from the repository root still works for a manual deploy. If a network cannot resolve
 `mongodb+srv://` addresses, use the standard `mongodb://host1,host2,host3/...` form Atlas also shows.
 
 The website deploys the same way from `apps/web` (`apps/web/vercel.json`): it is a static Vite build

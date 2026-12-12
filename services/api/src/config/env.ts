@@ -18,7 +18,10 @@ const schema = z.object({
   PUBLIC_API_URL: z.string().url().default('http://localhost:4000'),
   COOKIE_SECURE: bool.default(false),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  /** Where uploaded files are kept: a private directory, the MongoDB database itself, or S3. */
+  STORAGE_DRIVER: z.enum(['local', 'mongodb', 's3']).default('local'),
+  /** mongodb driver: refuse new files beyond this, so uploads can never fill the database (Atlas free tier: 512 MB). */
+  STORAGE_DB_MAX_MB: z.coerce.number().positive().default(350),
   STORAGE_LOCAL_DIR: z.string().default('./storage'),
   S3_BUCKET: z.string().optional(),
   S3_REGION: z.string().default('us-east-1'),
@@ -54,6 +57,8 @@ function load(): Env {
     throw new Error(`Invalid environment configuration: ${issues}`);
   }
   const env = parsed.data;
+  // Vercel functions have no lasting disk: anything written there is gone when the instance stops.
+  if (process.env.VERCEL && env.STORAGE_DRIVER === 'local') env.STORAGE_DRIVER = 'mongodb';
   if (env.NODE_ENV === 'production') {
     if (env.JWT_ACCESS_SECRET.startsWith('dev-only') || env.FILE_URL_SECRET.startsWith('dev-only')) {
       throw new Error('Production requires JWT_ACCESS_SECRET and FILE_URL_SECRET to be set to strong unique values.');

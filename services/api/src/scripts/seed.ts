@@ -40,7 +40,7 @@ async function main() {
     return;
   }
   if (reset) {
-    for (const name of ['applications', 'auditlogs', 'candidateprofiles', 'evaluations', 'interviews', 'jobs', 'notifications', 'organizations', 'resumes', 'users']) {
+    for (const name of ['applications', 'auditlogs', 'candidateprofiles', 'evaluations', 'interviews', 'jobs', 'notifications', 'organizations', 'resumes', 'storage.files', 'storage.chunks', 'users']) {
       await mongoose.connection.db!.collection(name).deleteMany({});
     }
     await mongoose.connection.db!.collection('refreshsessions').deleteMany({});
