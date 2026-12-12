@@ -115,8 +115,14 @@ export async function updateMyProfile(userId: Types.ObjectId, input: Record<stri
     }
     profile.resumeId = (input.resumeId as Types.ObjectId | null) ?? null;
   }
-  for (const key of ['headline', 'summary', 'education', 'experience', 'contactInformation'] as const) {
+  for (const key of ['headline', 'summary', 'education', 'experience'] as const) {
     if (input[key] !== undefined) profile.set(key, input[key]);
+  }
+  // Field by field: a client that does not know a contact field (older Android apps have no LinkedIn
+  // or portfolio) must not erase it. An empty string clears a field.
+  const contact = (input.contactInformation ?? {}) as Record<string, unknown>;
+  for (const key of ['phone', 'location', 'linkedinUrl', 'portfolioUrl'] as const) {
+    if (contact[key] !== undefined) profile.set(`contactInformation.${key}`, contact[key]);
   }
   if (Array.isArray(input.skills)) profile.skills = normalizeSkillsForDisplay(input.skills as string[]);
   await profile.save();
