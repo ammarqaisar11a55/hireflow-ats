@@ -1,0 +1,220 @@
+{
+ "data": {
+  "id": "6b1cfdf94004a4976a5c3688",
+  "status": "APPLIED",
+  "statusLabel": "Applied",
+  "version": 0,
+  "appliedAt": "2026-12-12T07:55:37.643Z",
+  "updatedAt": "2026-12-12T07:55:37.746Z",
+  "attempt": 1,
+  "blind": false,
+  "blindScreeningEnabled": true,
+  "identityReveal": {
+   "revealed": true,
+   "revealedAt": "2026-12-12T07:55:37.695Z",
+   "revealedBy": "recruiter 3",
+   "reason": "Contact needed"
+  },
+  "job": {
+   "id": "6b1cfdf94004a4976a5c3655",
+   "title": "Backend Engineer",
+   "department": null,
+   "status": "PUBLISHED",
+   "requiredSkills": [
+    "TypeScript",
+    "Node.js",
+    "MongoDB",
+    "Docker"
+   ],
+   "niceToHaveSkills": [
+    "Kubernetes"
+   ],
+   "experienceRequirements": {
+    "minYears": 3
+   },
+   "educationRequirements": {
+    "minLevel": "BACHELOR",
+    "fieldsOfStudy": [
+     "Computer Science"
+    ]
+   },
+   "assignedHiringManagers": [
+    {
+     "id": "6b1cfdf94004a4976a5c3639",
+     "name": "hiring_manager 4"
+    }
+   ],
+   "timezone": "Asia/Karachi"
+  },
+  "candidate": {
+   "id": "6b1cfdf94004a4976a5c3657",
+   "referenceId": "CAND-KZEN2Z",
+   "blind": false,
+   "headline": "Backend engineer",
+   "summary": null,
+   "skills": [
+    "TypeScript",
+    "MongoDB"
+   ],
+   "education": [
+    {
+     "institution": "NUST",
+     "degree": "BSCS",
+     "fieldOfStudy": "Computer Science",
+     "level": "BACHELOR",
+     "endYear": 2020,
+     "id": "6b1cfdf94004a4976a5c3667"
+    }
+   ],
+   "experience": [
+    {
+     "company": "Initech",
+     "title": "Engineer",
+     "startDate": "2021-03-01T00:00:00.000Z",
+     "endDate": null,
+     "current": true,
+     "description": "Built APIs",
+     "id": "6b1cfdf94004a4976a5c3668"
+    }
+   ],
+   "hasResume": true,
+   "updatedAt": "2026-12-12T07:55:37.627Z",
+   "name": "Sara Demo",
+   "displayName": "Sara Demo",
+   "email": "sara@demo.test",
+   "isVerified": true,
+   "contactInformation": {
+    "phone": "0300",
+    "linkedinUrl": "https://linkedin.com/in/sara",
+    "location": "Lahore",
+    "portfolioUrl": "https://sara.example"
+   },
+   "resumeId": "6b1cfdf94004a4976a5c3678",
+   "memberSince": "2026-12-12T07:55:37.462Z"
+  },
+  "submitted": {
+   "headline": "Backend engineer",
+   "summary": null,
+   "skills": [
+    "TypeScript",
+    "MongoDB"
+   ],
+   "education": [
+    {
+     "institution": "NUST",
+     "degree": "BSCS",
+     "fieldOfStudy": "Computer Science",
+     "level": "BACHELOR",
+     "endYear": 2020,
+     "_id": "6b1cfdf94004a4976a5c3667"
+    }
+   ],
+   "experience": [
+    {
+     "company": "Initech",
+     "title": "Engineer",
+     "startDate": "2021-03-01T00:00:00.000Z",
+     "endDate": null,
+     "current": true,
+     "description": "Built APIs",
+     "_id": "6b1cfdf94004a4976a5c3668"
+    }
+   ]
+  },
+  "coverLetter": "I would like to join.",
+  "answers": [
+   {
+    "question": "Notice period?",
+    "answer": "One month"
+   }
+  ],
+  "resumeId": "6b1cfdf94004a4976a5c3678",
+  "resumeHidden": false,
+  "screening": {
+   "version": 2,
+   "score": 70,
+   "breakdown": {
+    "skills": {
+     "weight": 0.6,
+     "score": 50,
+     "matched": [
+      "typescript",
+      "mongodb"
+     ],
+     "missing": [
+      "node.js",
+      "docker"
+     ],
+     "niceToHaveMatched": [],
+     "required": [
+      "typescript",
+      "node.js",
+      "mongodb",
+      "docker"
+     ]
+    },
+    "experience": {
+     "weight": 0.25,
+     "score": 100,
+     "candidateYears": 5.8,
+     "requiredYears": 3,
+     "relevantRoles": [
+      "Engineer at Initech"
+     ]
+    },
+    "education": {
+     "weight": 0.15,
+     "score": 100,
+     "candidateLevel": "BACHELOR",
+     "requiredLevel": "BACHELOR",
+     "fieldMatch": true
+    }
+   },
+   "explanation": [
+    "Has 2 of 4 required skills (50% skills score, weight 60%).",
+    "Not listed on the profile: node.js, docker. These may still be present; check the resume and interview.",
+    "About 5.8 years of listed experience against 3 required (100%, weight 25%).",
+    "Roles related to this job: Engineer at Initech.",
+    "Highest listed education is bachelor against a minimum of bachelor (100%, weight 15%)."
+   ],
+   "inputs": {
+    "candidateSkills": [
+     "typescript",
+     "mongodb"
+    ],
+    "requiredSkills": [
+     "typescript",
+     "node.js",
+     "mongodb",
+     "docker"
+    ],
+    "niceToHaveSkills": [
+     "kubernetes"
+    ]
+   },
+   "disclaimer": "Decision support only. This score is calculated from listed skills, experience and education. It never rejects or advances a candidate; a person makes every decision.",
+   "computedAt": "2026-12-12T07:55:37.743Z"
+  },
+  "statusHistory": [
+   {
+    "from": null,
+    "to": "APPLIED",
+    "at": "2026-12-12T07:55:37.643Z",
+    "reason": null,
+    "automatic": false,
+    "changedBy": {
+     "id": null,
+     "name": "Candidate",
+     "role": "CANDIDATE"
+    }
+   }
+  ],
+  "decision": null,
+  "interviews": [],
+  "allowedTransitions": [
+   "UNDER_REVIEW",
+   "SHORTLISTED",
+   "REJECTED"
+  ]
+ }
+}

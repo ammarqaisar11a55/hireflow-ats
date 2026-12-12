@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,7 +95,8 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
     val t = Hf.tokens
     val s = MaterialTheme.colorScheme
     val lockAvailable = remember { AppLock.isAvailable(context) }
-    HfScreen("Settings", onBack = onBack) {
+    val snackbar = remember { SnackbarHostState() }
+    HfScreen("Settings", onBack = onBack, snackbar = snackbar) {
         item {
             StockCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spaceMd)) {
@@ -112,7 +114,9 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
                 }
             }
         }
-        item { SectionTitle("Accounts") }
+        item { SectionTitle("Your account") }
+        item { AccountSettings(me, auth, onMessage = { scope.launch { snackbar.showSnackbar(it) } }) }
+        item { SectionTitle("Accounts on this phone") }
         item {
             val accounts by auth.accounts.collectAsStateWithLifecycle()
             val switcher = LocalAccountSwitcher.current
@@ -178,6 +182,10 @@ fun SettingsScreen(me: MeDto, auth: AuthRepository, updates: UpdateViewModel, on
                     HfButton("Sign out", { scope.launch { busy = true; auth.logout() } }, Modifier.fillMaxWidth(), kind = ButtonKind.Danger, icon = Icons.AutoMirrored.Outlined.Logout, loading = busy)
                 }
             }
+        }
+        if (me.role == "CANDIDATE") {
+            item { SectionTitle("Delete account") }
+            item { DeleteAccountCard(auth) }
         }
     }
 }

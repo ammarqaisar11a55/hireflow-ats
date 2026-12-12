@@ -1,0 +1,58 @@
+{
+ "data": [
+  {
+   "id": "6b1cfdf94004a4976a5c3639",
+   "name": "hiring_manager 4",
+   "email": "hiring_manager4@test.local",
+   "role": "RECRUITER",
+   "organizationId": "6b1cfdf94004a4976a5c3633",
+   "title": null,
+   "isVerified": true,
+   "isActive": false,
+   "createdAt": "2026-12-12T07:55:37.340Z",
+   "lastLoginAt": "2026-12-12T07:55:37.440Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c363b",
+   "name": "hiring_manager 5",
+   "email": "hiring_manager5@test.local",
+   "role": "HIRING_MANAGER",
+   "organizationId": "6b1cfdf94004a4976a5c3633",
+   "title": null,
+   "isVerified": true,
+   "isActive": true,
+   "createdAt": "2026-12-12T07:55:37.348Z",
+   "lastLoginAt": "2026-12-12T07:55:37.448Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c3635",
+   "name": "hr_admin 2",
+   "email": "hr_admin2@test.local",
+   "role": "HR_ADMIN",
+   "organizationId": "6b1cfdf94004a4976a5c3633",
+   "title": null,
+   "isVerified": true,
+   "isActive": true,
+   "createdAt": "2026-12-12T07:55:37.317Z",
+   "lastLoginAt": "2026-12-12T07:55:37.409Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c3637",
+   "name": "recruiter 3",
+   "email": "recruiter3@test.local",
+   "role": "RECRUITER",
+   "organizationId": "6b1cfdf94004a4976a5c3633",
+   "title": null,
+   "isVerified": true,
+   "isActive": true,
+   "createdAt": "2026-12-12T07:55:37.331Z",
+   "lastLoginAt": "2026-12-12T07:55:37.427Z"
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "pageSize": 200,
+  "total": 4,
+  "totalPages": 1
+ }
+}

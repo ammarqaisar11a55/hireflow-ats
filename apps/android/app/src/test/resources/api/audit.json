@@ -1,0 +1,454 @@
+{
+ "data": [
+  {
+   "id": "6b1cfdfa4004a4976a5c376e",
+   "action": "organization.updated",
+   "resourceType": "Organization",
+   "resourceId": "6b1cfdf94004a4976a5c3633",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3635",
+    "name": "hr_admin 2",
+    "role": "HR_ADMIN"
+   },
+   "actorRole": "HR_ADMIN",
+   "previousValues": {
+    "id": "6b1cfdf94004a4976a5c3633",
+    "name": "Acme Test",
+    "slug": "acme-test-1",
+    "timezone": "Asia/Karachi",
+    "settings": {
+     "blindScreening": true,
+     "allowEvaluationVisibilityBeforeSubmit": false
+    }
+   },
+   "newValues": {
+    "id": "6b1cfdf94004a4976a5c3633",
+    "name": "Acme Renamed",
+    "slug": "acme-test-1",
+    "timezone": "Asia/Karachi",
+    "settings": {
+     "blindScreening": false,
+     "allowEvaluationVisibilityBeforeSubmit": false
+    }
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.233Z"
+  },
+  {
+   "id": "6b1cfdfa4004a4976a5c3766",
+   "action": "user.updated",
+   "resourceType": "User",
+   "resourceId": "6b1cfdf94004a4976a5c3639",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3635",
+    "name": "hr_admin 2",
+    "role": "HR_ADMIN"
+   },
+   "actorRole": "HR_ADMIN",
+   "previousValues": {
+    "id": "6b1cfdf94004a4976a5c3639",
+    "name": "hiring_manager 4",
+    "email": "hiring_manager4@test.local",
+    "role": "RECRUITER",
+    "organizationId": "6b1cfdf94004a4976a5c3633",
+    "title": null,
+    "isVerified": true,
+    "isActive": true,
+    "createdAt": "2026-12-12T07:55:37.340Z",
+    "lastLoginAt": "2026-12-12T07:55:37.440Z"
+   },
+   "newValues": {
+    "id": "6b1cfdf94004a4976a5c3639",
+    "name": "hiring_manager 4",
+    "email": "hiring_manager4@test.local",
+    "role": "RECRUITER",
+    "organizationId": "6b1cfdf94004a4976a5c3633",
+    "title": null,
+    "isVerified": true,
+    "isActive": false,
+    "createdAt": "2026-12-12T07:55:37.340Z",
+    "lastLoginAt": "2026-12-12T07:55:37.440Z"
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.214Z"
+  },
+  {
+   "id": "6b1cfdfa4004a4976a5c3760",
+   "action": "user.updated",
+   "resourceType": "User",
+   "resourceId": "6b1cfdf94004a4976a5c3639",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3635",
+    "name": "hr_admin 2",
+    "role": "HR_ADMIN"
+   },
+   "actorRole": "HR_ADMIN",
+   "previousValues": {
+    "id": "6b1cfdf94004a4976a5c3639",
+    "name": "hiring_manager 4",
+    "email": "hiring_manager4@test.local",
+    "role": "HIRING_MANAGER",
+    "organizationId": "6b1cfdf94004a4976a5c3633",
+    "title": null,
+    "isVerified": true,
+    "isActive": true,
+    "createdAt": "2026-12-12T07:55:37.340Z",
+    "lastLoginAt": "2026-12-12T07:55:37.440Z"
+   },
+   "newValues": {
+    "id": "6b1cfdf94004a4976a5c3639",
+    "name": "hiring_manager 4",
+    "email": "hiring_manager4@test.local",
+    "role": "RECRUITER",
+    "organizationId": "6b1cfdf94004a4976a5c3633",
+    "title": null,
+    "isVerified": true,
+    "isActive": true,
+    "createdAt": "2026-12-12T07:55:37.340Z",
+    "lastLoginAt": "2026-12-12T07:55:37.440Z"
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.204Z"
+  },
+  {
+   "id": "6b1cfdfa4004a4976a5c375a",
+   "action": "user.invited",
+   "resourceType": "Invitation",
+   "resourceId": null,
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3635",
+    "name": "hr_admin 2",
+    "role": "HR_ADMIN"
+   },
+   "actorRole": "HR_ADMIN",
+   "previousValues": null,
+   "newValues": {
+    "email": "new@acme.test",
+    "role": "RECRUITER"
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.194Z"
+  },
+  {
+   "id": "6b1cfdfa4004a4976a5c3740",
+   "action": "application.status_changed",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": {
+    "status": "INTERVIEW_SCHEDULED"
+   },
+   "newValues": {
+    "status": "SHORTLISTED",
+    "reason": "Interview cancelled"
+   },
+   "metadata": {
+    "automatic": true,
+    "humanDecision": false
+   },
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.161Z"
+  },
+  {
+   "id": "6b1cfdfa4004a4976a5c3737",
+   "action": "interview.cancelled",
+   "resourceType": "Interview",
+   "resourceId": "6b1cfdf94004a4976a5c36f1",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": {
+    "scheduledAt": "2031-12-20T06:00:00.000Z",
+    "status": "SCHEDULED",
+    "interviewers": [
+     "6b1cfdf94004a4976a5c3639"
+    ],
+    "duration": 45
+   },
+   "newValues": {
+    "scheduledAt": "2031-12-20T06:00:00.000Z",
+    "status": "CANCELLED",
+    "interviewers": [
+     "6b1cfdf94004a4976a5c3639"
+    ],
+    "reason": "Role on hold"
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.144Z"
+  },
+  {
+   "id": "6b1cfdfa4004a4976a5c3710",
+   "action": "interview.rescheduled",
+   "resourceType": "Interview",
+   "resourceId": "6b1cfdf94004a4976a5c36f1",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": {
+    "scheduledAt": "2026-12-13T07:55:37.958Z",
+    "status": "SCHEDULED",
+    "interviewers": [
+     "6b1cfdf94004a4976a5c3639"
+    ],
+    "duration": 60
+   },
+   "newValues": {
+    "scheduledAt": "2031-12-20T06:00:00.000Z",
+    "status": "SCHEDULED",
+    "interviewers": [
+     "6b1cfdf94004a4976a5c3639"
+    ],
+    "reason": "Panel clash"
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:38.055Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c36f8",
+   "action": "application.status_changed",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": {
+    "status": "SHORTLISTED"
+   },
+   "newValues": {
+    "status": "INTERVIEW_SCHEDULED",
+    "reason": "Interview round 1 scheduled"
+   },
+   "metadata": {
+    "automatic": true,
+    "humanDecision": false
+   },
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.999Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c36f3",
+   "action": "interview.scheduled",
+   "resourceType": "Interview",
+   "resourceId": "6b1cfdf94004a4976a5c36f1",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": null,
+   "newValues": {
+    "applicationId": "6b1cfdf94004a4976a5c3688",
+    "scheduledAt": "2026-12-13T07:55:37.958Z",
+    "round": 1
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.992Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c36dc",
+   "action": "application.status_changed",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": {
+    "status": "UNDER_REVIEW"
+   },
+   "newValues": {
+    "status": "SHORTLISTED",
+    "reason": null
+   },
+   "metadata": {
+    "automatic": false,
+    "humanDecision": true
+   },
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.916Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c36c8",
+   "action": "application.status_changed",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": {
+    "status": "APPLIED"
+   },
+   "newValues": {
+    "status": "UNDER_REVIEW",
+    "reason": null
+   },
+   "metadata": {
+    "automatic": false,
+    "humanDecision": true
+   },
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.853Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c36b6",
+   "action": "application.screening_recomputed",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": null,
+   "newValues": {
+    "score": 70
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.763Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c36a5",
+   "action": "application.identity_revealed",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": null,
+   "newValues": {
+    "reason": "Contact needed"
+   },
+   "metadata": {
+    "stage": "APPLIED"
+   },
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.699Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c368a",
+   "action": "application.created",
+   "resourceType": "Application",
+   "resourceId": "6b1cfdf94004a4976a5c3688",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3657",
+    "name": "Candidate",
+    "role": "CANDIDATE"
+   },
+   "actorRole": "CANDIDATE",
+   "previousValues": null,
+   "newValues": {
+    "jobId": "6b1cfdf94004a4976a5c3655",
+    "status": "APPLIED"
+   },
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.645Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c3653",
+   "action": "auth.login",
+   "resourceType": "User",
+   "resourceId": "6b1cfdf94004a4976a5c363b",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c363b",
+    "name": "hiring_manager 5",
+    "role": "HIRING_MANAGER"
+   },
+   "actorRole": "HIRING_MANAGER",
+   "previousValues": null,
+   "newValues": null,
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.452Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c364d",
+   "action": "auth.login",
+   "resourceType": "User",
+   "resourceId": "6b1cfdf94004a4976a5c3639",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3639",
+    "name": "hiring_manager 4",
+    "role": "RECRUITER"
+   },
+   "actorRole": "HIRING_MANAGER",
+   "previousValues": null,
+   "newValues": null,
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.443Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c3647",
+   "action": "auth.login",
+   "resourceType": "User",
+   "resourceId": "6b1cfdf94004a4976a5c3637",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3637",
+    "name": "recruiter 3",
+    "role": "RECRUITER"
+   },
+   "actorRole": "RECRUITER",
+   "previousValues": null,
+   "newValues": null,
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.431Z"
+  },
+  {
+   "id": "6b1cfdf94004a4976a5c3641",
+   "action": "auth.login",
+   "resourceType": "User",
+   "resourceId": "6b1cfdf94004a4976a5c3635",
+   "actor": {
+    "id": "6b1cfdf94004a4976a5c3635",
+    "name": "hr_admin 2",
+    "role": "HR_ADMIN"
+   },
+   "actorRole": "HR_ADMIN",
+   "previousValues": null,
+   "newValues": null,
+   "metadata": null,
+   "ip": "127.0.0.1",
+   "timestamp": "2026-12-12T07:55:37.416Z"
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "pageSize": 50,
+  "total": 18,
+  "totalPages": 1
+ }
+}

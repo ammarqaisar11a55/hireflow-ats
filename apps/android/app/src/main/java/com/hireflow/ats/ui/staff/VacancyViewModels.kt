@@ -3,12 +3,14 @@ package com.hireflow.ats.ui.staff
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hireflow.ats.data.remote.ApplicationListItemDto
 import com.hireflow.ats.data.remote.JobDto
 import com.hireflow.ats.data.remote.UserDto
 import com.hireflow.ats.data.remote.appError
 import com.hireflow.ats.data.repo.HireFlowRepository
 import com.hireflow.ats.ui.candidate.RefreshingViewModel
 import com.hireflow.ats.ui.common.Load
+import com.hireflow.ats.ui.common.toLoad
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -100,8 +102,19 @@ class VacancyDetailViewModel @Inject constructor(
     private val _action = MutableStateFlow(VacancyActionUi())
     val action: StateFlow<VacancyActionUi> = _action
 
+    /** Everyone who applied to this vacancy, best match first. */
+    private val _applicants = MutableStateFlow<Load<List<ApplicationListItemDto>>>(Load.Loading)
+    val applicants: StateFlow<Load<List<ApplicationListItemDto>>> = _applicants
+
     init { refresh() }
-    override suspend fun fetch() = repo.job(jobId)
+    // Read together, so the list and the counts above it agree.
+    override suspend fun fetch() = repo.job(jobId).onSuccess { loadApplicants() }
+
+    fun loadApplicants() = viewModelScope.launch {
+        val r = repo.applicantsByMatch(jobId)
+        // A failed refresh keeps the list that is already shown.
+        if (r.isSuccess || _applicants.value !is Load.Ready) _applicants.value = r.toLoad()
+    }
 
     /** [transition] is publish, unpublish or archive; [done] is the message shown when it succeeds. */
     fun setStatus(transition: String, done: String) = perform(transition) {

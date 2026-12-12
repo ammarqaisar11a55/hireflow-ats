@@ -1,0 +1,122 @@
+{
+ "data": {
+  "id": "6b1cfdf94004a4976a5c36f1",
+  "applicationId": "6b1cfdf94004a4976a5c3688",
+  "job": {
+   "id": "6b1cfdf94004a4976a5c3655",
+   "title": "Backend Engineer",
+   "requiredSkills": [
+    "TypeScript",
+    "Node.js",
+    "MongoDB",
+    "Docker"
+   ]
+  },
+  "round": 1,
+  "title": "Round 1",
+  "scheduledAt": "2031-12-20T06:00:00.000Z",
+  "duration": 45,
+  "interviewType": "VIDEO",
+  "location": null,
+  "meetingUrl": "https://meet.example/abc",
+  "status": "CANCELLED",
+  "interviewers": [
+   {
+    "id": "6b1cfdf94004a4976a5c3639",
+    "name": "hiring_manager 4",
+    "title": null
+   }
+  ],
+  "notes": null,
+  "questions": [],
+  "criteria": [
+   {
+    "key": "technical_skills",
+    "label": "Technical skills",
+    "description": "Depth and accuracy of role-relevant technical knowledge, shown through concrete answers or work samples."
+   },
+   {
+    "key": "communication",
+    "label": "Communication",
+    "description": "Clarity and structure when explaining ideas, listening and responding to questions."
+   },
+   {
+    "key": "problem_solving",
+    "label": "Problem solving",
+    "description": "Approach to unfamiliar problems: breaking them down, reasoning about trade-offs, checking results."
+   },
+   {
+    "key": "relevant_experience",
+    "label": "Relevant experience",
+    "description": "Evidence that past work maps to the responsibilities of this role."
+   },
+   {
+    "key": "job_competency",
+    "label": "Job-specific competency",
+    "description": "The competency this role depends on most, as defined in the job requirements."
+   }
+  ],
+  "rescheduleHistory": [
+   {
+    "from": "2026-12-13T07:55:37.958Z",
+    "to": "2031-12-20T06:00:00.000Z",
+    "by": "6b1cfdf94004a4976a5c3637",
+    "reason": "Panel clash",
+    "at": "2026-12-12T07:55:38.046Z"
+   }
+  ],
+  "cancellationReason": "Role on hold",
+  "scheduledBy": "recruiter 3",
+  "applicationStatus": "SHORTLISTED",
+  "candidate": {
+   "id": "6b1cfdf94004a4976a5c3657",
+   "referenceId": "CAND-KZEN2Z",
+   "blind": false,
+   "headline": "Backend engineer",
+   "summary": null,
+   "skills": [
+    "TypeScript",
+    "MongoDB"
+   ],
+   "education": [
+    {
+     "institution": "NUST",
+     "degree": "BSCS",
+     "fieldOfStudy": "Computer Science",
+     "level": "BACHELOR",
+     "endYear": 2020,
+     "id": "6b1cfdf94004a4976a5c3667"
+    }
+   ],
+   "experience": [
+    {
+     "company": "Initech",
+     "title": "Engineer",
+     "startDate": "2021-03-01T00:00:00.000Z",
+     "endDate": null,
+     "current": true,
+     "description": "Built APIs",
+     "id": "6b1cfdf94004a4976a5c3668"
+    }
+   ],
+   "hasResume": true,
+   "updatedAt": "2026-12-12T07:55:37.627Z",
+   "name": "Sara Demo",
+   "displayName": "Sara Demo",
+   "email": "sara@demo.test",
+   "isVerified": true,
+   "contactInformation": {
+    "phone": "0300",
+    "linkedinUrl": "https://linkedin.com/in/sara",
+    "location": "Lahore",
+    "portfolioUrl": "https://sara.example"
+   },
+   "resumeId": "6b1cfdf94004a4976a5c3678",
+   "memberSince": "2026-12-12T07:55:37.462Z"
+  },
+  "isInterviewer": false,
+  "canManage": true,
+  "myEvaluation": null,
+  "submittedEvaluations": 0
+ }
+}

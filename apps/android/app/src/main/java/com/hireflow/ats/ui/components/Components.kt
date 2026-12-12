@@ -19,19 +19,25 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Cancel
@@ -66,17 +72,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -92,6 +101,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
@@ -531,6 +541,8 @@ fun ReasonDialog(
     onDismiss: () -> Unit,
     reasonRequired: Boolean = false,
     icon: ImageVector? = null,
+    reasonMissing: String = "Write the evidence behind this decision (at least $MIN_REASON characters)",
+    reasonHelp: String = "Kept in the history and audit log.",
 ) {
     var reason by rememberSaveable { mutableStateOf("") }
     var reasonError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -548,7 +560,7 @@ fun ReasonDialog(
                         reasonLabel,
                         singleLine = false,
                         minLines = 3,
-                        help = "Kept in the history and audit log.",
+                        help = reasonHelp,
                         error = reasonError,
                     )
                 }
@@ -558,7 +570,7 @@ fun ReasonDialog(
         confirmButton = {
             HfButton(confirm, {
                 if (reasonRequired && reason.trim().length < MIN_REASON) {
-                    reasonError = "Write the evidence behind this decision (at least $MIN_REASON characters)"
+                    reasonError = reasonMissing
                 } else {
                     onConfirm(reason.trim())
                 }
@@ -626,5 +638,93 @@ fun StageNode(reached: Boolean, current: Boolean, modifier: Modifier = Modifier)
         contentAlignment = Alignment.Center,
     ) {
         if (reached) Icon(if (current) Icons.Outlined.CheckCircle else Icons.Outlined.Check, contentDescription = null, tint = s.onPrimary, modifier = Modifier.size(16.dp))
+    }
+}
+
+/** A title with a line of explanation and a switch; the whole row toggles. */
+@Composable
+fun SwitchRow(title: String, body: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = Hf.tokens.hitTarget).toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Hf.tokens.spaceSm),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            MetaText(body)
+        }
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** One bar: [value] sets its length, [text] is what is written beside it ("12", "3.5 days"). */
+data class BarRow(val label: String, val value: Double, val text: String)
+
+/** Horizontal bars from a zero baseline, the value written beside each bar. */
+@Composable
+fun ValueBars(rows: List<BarRow>, labelWidth: Dp = 140.dp, valueWidth: Dp = 32.dp) {
+    val t = Hf.tokens
+    val max = (rows.maxOfOrNull { it.value } ?: 0.0).takeIf { it > 0 } ?: 1.0
+    StockCard {
+        rows.forEach { r ->
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "${r.label}: ${r.text}" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spaceSm)) {
+                Text(r.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(labelWidth), maxLines = 2)
+                Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                    if (r.value > 0) Box(Modifier.fillMaxHeight().fillMaxWidth((r.value / max).toFloat().coerceIn(0.02f, 1f)).clip(RoundedCornerShape(7.dp)).background(Hf.colors.chart))
+                }
+                Text(r.text, style = MaterialTheme.typography.labelLarge.merge(FigureStyle), modifier = Modifier.width(valueWidth), maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * Opens a web link, a meeting or a resume in the phone's own app for it. False when nothing can open it.
+ * Links can come from other people's profiles, so only web addresses are opened, never other kinds.
+ */
+fun openLink(context: android.content.Context, url: String): Boolean {
+    val uri = android.net.Uri.parse(url.trim())
+    if (uri.scheme?.lowercase() !in setOf("https", "http")) return false
+    return try {
+        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    }
+}
+
+/** Shown when [openLink] returns false. */
+const val NO_APP_FOR_LINK = "No app on this phone can open this link."
+
+/** A form in a bottom sheet: heading, one line of help, the fields, then Cancel and the action. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormSheet(
+    title: String,
+    body: String,
+    confirm: String,
+    busy: Boolean,
+    error: String?,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    kind: ButtonKind = ButtonKind.Primary,
+    confirmEnabled: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val t = Hf.tokens
+    ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding().padding(horizontal = t.spaceLg).padding(bottom = t.spaceLg),
+            verticalArrangement = Arrangement.spacedBy(t.spaceSm),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            MetaText(body)
+            content()
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(t.spaceSm, Alignment.End)) {
+                HfButton("Cancel", onDismiss, kind = ButtonKind.Quiet, enabled = !busy)
+                HfButton(confirm, onConfirm, kind = kind, loading = busy, enabled = confirmEnabled)
+            }
+        }
     }
 }

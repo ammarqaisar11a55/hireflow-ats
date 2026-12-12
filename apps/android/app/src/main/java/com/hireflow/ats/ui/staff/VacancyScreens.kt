@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hireflow.ats.data.remote.JobDto
 import com.hireflow.ats.data.remote.MeDto
 import com.hireflow.ats.domain.Labels
+import com.hireflow.ats.domain.Pipeline
 import com.hireflow.ats.ui.common.Dates
 import com.hireflow.ats.ui.common.Load
 import com.hireflow.ats.ui.components.ButtonKind
@@ -83,11 +85,12 @@ fun VacancyDetailScreen(
     me: MeDto,
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
-    onOpenCandidates: () -> Unit,
+    onOpenApplication: (String) -> Unit,
     vm: VacancyDetailViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val action by vm.action.collectAsStateWithLifecycle()
+    val applicants by vm.applicants.collectAsStateWithLifecycle()
     val transient by vm.transientError.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirm by remember { mutableStateOf<String?>(null) } // "archive" or "delete"
@@ -121,7 +124,20 @@ fun VacancyDetailScreen(
             }
             action.error?.let { item { ErrorState(it, onRetry = null) } }
             if (manage) item { VacancyActions(j, action.busy, onEdit = { onEdit(j.id) }, onTransition = { key, done -> vm.clearActionError(); vm.setStatus(key, done) }, onConfirm = { confirm = it }) }
-            item { HfButton("View candidates", onOpenCandidates, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary, icon = Icons.Outlined.People) }
+            if (j.pipeline.values.sum() > 0) {
+                item { SectionTitle("Pipeline") }
+                item { PipelineBars(Pipeline.stages.filter { it != "WITHDRAWN" }.map { Triple(it, Pipeline.label(it), j.pipeline[it] ?: 0) }) }
+            }
+            item { SectionTitle("Applicants by match") }
+            item { MetaText("The score assists review; people decide.") }
+            when (val list = applicants) {
+                Load.Loading -> item { MetaText("Loading applicants…") }
+                is Load.Failed -> item { ErrorState(list.error.message, onRetry = { vm.loadApplicants() }, offline = list.error.offline) }
+                is Load.Ready -> {
+                    if (list.data.isEmpty()) item { MetaText(if (j.status == "PUBLISHED") "No applications yet. They appear here as candidates apply." else "No applications yet. Publish the vacancy so candidates can apply.") }
+                    items(list.data, key = { "applicant-${it.id}" }) { a -> ApplicationRow(a.candidate?.displayName ?: "Candidate", a.job.title, a.status, a.matchScore, a.updatedAt, a.blind) { onOpenApplication(a.id) } }
+                }
+            }
             item { SectionTitle("Description") }
             item { StockCard { Text(j.description, style = MaterialTheme.typography.bodyMedium) } }
             if (j.requirements.isNotEmpty()) {
@@ -260,7 +276,7 @@ fun VacancyFormScreen(onBack: () -> Unit, onSaved: (JobDto, created: Boolean) ->
                         MetaText("Assigned managers see this vacancy and its applicants, and evaluate candidates.")
                         when {
                             ui.managersLoading -> MetaText("Loading hiring managers…")
-                            ui.managers.isEmpty() -> MetaText("No hiring managers yet. Invite them from Team on the website.")
+                            ui.managers.isEmpty() -> MetaText("No hiring managers yet. An HR admin can invite them under More, Team.")
                             else -> ui.managers.forEach { m ->
                                 val checked = m.id in f.hiringManagers
                                 Row(

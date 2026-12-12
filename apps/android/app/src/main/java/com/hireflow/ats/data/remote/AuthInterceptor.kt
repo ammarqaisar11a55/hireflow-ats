@@ -41,7 +41,10 @@ class TokenAuthenticator @Inject constructor(
     private val events: SessionEvents,
 ) : Authenticator {
     override fun authenticate(route: Route?, response: Response): Request? {
-        if (response.request.url.encodedPath.contains("/auth/")) return null
+        // Sign-in, refresh and the like carry no session to renew. These two do, so an expired access
+        // token is renewed for them as for any other request.
+        val path = response.request.url.encodedPath
+        if (path.contains("/auth/") && !path.endsWith("/auth/change-password") && !path.endsWith("/auth/resend-verification")) return null
         if (responseCount(response) >= 2) return null
         val failedToken = response.request.header("Authorization")?.removePrefix("Bearer ")
         return when (val result = runBlocking { refresher.refresh(failedToken) }) {

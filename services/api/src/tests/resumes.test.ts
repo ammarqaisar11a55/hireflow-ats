@@ -71,6 +71,20 @@ describe('resume storage and privacy', () => {
     expect(del.status).toBe(409);
   });
 
+  it('keeps contact details a client does not send, and clears the ones sent empty', async () => {
+    const cand = await createUser('CANDIDATE', null);
+    const token = await tokenFor(cand.email);
+    const save = (contactInformation: Record<string, string>) => request(app).patch('/api/v1/candidates/me').set(bearer(token)).send({ contactInformation });
+    // The website saves all four; Android 1.4.0 and earlier knew only phone and location.
+    await save({ phone: '0300 1234567', location: 'Lahore', linkedinUrl: 'https://linkedin.com/in/demo', portfolioUrl: 'https://demo.example' });
+    const fromPhone = await save({ phone: '0300 7654321', location: 'Karachi' });
+    expect(fromPhone.status).toBe(200);
+    expect(fromPhone.body.data.contactInformation).toMatchObject({ phone: '0300 7654321', location: 'Karachi', linkedinUrl: 'https://linkedin.com/in/demo', portfolioUrl: 'https://demo.example' });
+    const cleared = await save({ linkedinUrl: '' });
+    expect(cleared.body.data.contactInformation.linkedinUrl || null).toBeNull();
+    expect(cleared.body.data.contactInformation.portfolioUrl).toBe('https://demo.example');
+  });
+
   it('lets candidates erase their account and data', async () => {
     const cand = await createUser('CANDIDATE', null);
     const token = await tokenFor(cand.email);

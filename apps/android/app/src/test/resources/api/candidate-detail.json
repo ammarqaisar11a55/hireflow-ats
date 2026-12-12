@@ -1,0 +1,174 @@
+{
+ "data": {
+  "id": "6b1cfdf94004a4976a5c3657",
+  "referenceId": "CAND-KZEN2Z",
+  "blind": false,
+  "headline": "Backend engineer",
+  "summary": null,
+  "skills": [
+   "TypeScript",
+   "MongoDB"
+  ],
+  "education": [
+   {
+    "institution": "NUST",
+    "degree": "BSCS",
+    "fieldOfStudy": "Computer Science",
+    "level": "BACHELOR",
+    "endYear": 2020,
+    "id": "6b1cfdf94004a4976a5c3667"
+   }
+  ],
+  "experience": [
+   {
+    "company": "Initech",
+    "title": "Engineer",
+    "startDate": "2021-03-01T00:00:00.000Z",
+    "endDate": null,
+    "current": true,
+    "description": "Built APIs",
+    "id": "6b1cfdf94004a4976a5c3668"
+   }
+  ],
+  "hasResume": true,
+  "updatedAt": "2026-12-12T07:55:37.627Z",
+  "name": "Sara Demo",
+  "displayName": "Sara Demo",
+  "email": "sara@demo.test",
+  "isVerified": true,
+  "contactInformation": {
+   "phone": "0300",
+   "linkedinUrl": "https://linkedin.com/in/sara",
+   "location": "Lahore",
+   "portfolioUrl": "https://sara.example"
+  },
+  "resumeId": "6b1cfdf94004a4976a5c3678",
+  "memberSince": "2026-12-12T07:55:37.462Z",
+  "resume": {
+   "id": "6b1cfdf94004a4976a5c3678",
+   "originalFilename": "cv.pdf",
+   "mimeType": "application/pdf",
+   "fileSize": 1142,
+   "uploadedAt": "2026-12-12T07:55:37.623Z",
+   "parseStatus": "PARSED",
+   "parsedData": {
+    "name": "Sara Malik",
+    "email": "sara.malik@example.com",
+    "phone": "+92 321 5550199",
+    "links": [
+     "linkedin.com/in/saramalik-demo"
+    ],
+    "skills": [
+     "typescript",
+     "node.js",
+     "mongodb",
+     "docker",
+     "kubernetes",
+     "rest",
+     "javascript"
+    ],
+    "education": [
+     {
+      "institution": "National University of Sciences and Technology",
+      "degree": "Bachelor of Science in Computer Science",
+      "fieldOfStudy": "Science in Computer Science",
+      "level": "BACHELOR",
+      "startYear": 2014,
+      "endYear": 2018,
+      "source": "Bachelor of Science in Computer Science National University of Sciences and Technology, 2014 - 2018"
+     }
+    ],
+    "experience": [
+     {
+      "title": "Senior Backend Engineer",
+      "company": "Indus Cloud Systems",
+      "startDate": "2021-01-01T00:00:00.000Z",
+      "endDate": null,
+      "current": true,
+      "source": "Senior Backend Engineer at Indus Cloud Systems / Jan 2021 - Present"
+     },
+     {
+      "title": "Software Engineer",
+      "company": "Ravi Analytics",
+      "startDate": "2018-06-01T00:00:00.000Z",
+      "endDate": "2020-12-01T00:00:00.000Z",
+      "current": false,
+      "source": "Software Engineer | Ravi Analytics / Jun 2018 - Dec 2020"
+     }
+    ],
+    "organizations": [
+     "Indus Cloud Systems",
+     "Ravi Analytics"
+    ],
+    "sectionsFound": [
+     "summary",
+     "experience",
+     "education",
+     "skills"
+    ],
+    "warnings": []
+   }
+  },
+  "applications": [
+   {
+    "id": "6b1cfdf94004a4976a5c3688",
+    "job": {
+     "id": "6b1cfdf94004a4976a5c3655",
+     "title": "Backend Engineer",
+     "status": "PUBLISHED",
+     "department": null
+    },
+    "status": "INTERVIEW_SCHEDULED",
+    "appliedAt": "2026-12-12T07:55:37.643Z",
+    "updatedAt": "2026-12-12T07:55:37.997Z",
+    "matchScore": 70,
+    "statusHistory": [
+     {
+      "from": null,
+      "to": "APPLIED",
+      "at": "2026-12-12T07:55:37.643Z",
+      "automatic": false
+     },
+     {
+      "from": "APPLIED",
+      "to": "UNDER_REVIEW",
+      "at": "2026-12-12T07:55:37.839Z",
+      "automatic": false
+     },
+     {
+      "from": "UNDER_REVIEW",
+      "to": "SHORTLISTED",
+      "at": "2026-12-12T07:55:37.909Z",
+      "automatic": false
+     },
+     {
+      "from": "SHORTLISTED",
+      "to": "INTERVIEW_SCHEDULED",
+      "at": "2026-12-12T07:55:37.996Z",
+      "reason": "Interview round 1 scheduled",
+      "automatic": true
+     }
+    ],
+    "blind": false
+   }
+  ],
+  "interviews": [
+   {
+    "id": "6b1cfdf94004a4976a5c36f1",
+    "applicationId": "6b1cfdf94004a4976a5c3688",
+    "round": 1,
+    "title": "Round 1",
+    "scheduledAt": "2031-12-20T06:00:00.000Z",
+    "duration": 45,
+    "interviewType": "VIDEO",
+    "status": "SCHEDULED",
+    "interviewers": [
+     {
+      "id": "6b1cfdf94004a4976a5c3639",
+      "name": "hiring_manager 4"
+     }
+    ]
+   }
+  ]
+ }
+}

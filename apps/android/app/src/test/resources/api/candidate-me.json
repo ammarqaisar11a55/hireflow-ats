@@ -1,0 +1,89 @@
+{
+ "data": {
+  "id": "6b1cfdf94004a4976a5c3657",
+  "referenceId": "CAND-KZEN2Z",
+  "blind": false,
+  "headline": "Backend engineer",
+  "summary": null,
+  "skills": [
+   "TypeScript",
+   "MongoDB"
+  ],
+  "education": [
+   {
+    "institution": "NUST",
+    "degree": "BSCS",
+    "fieldOfStudy": "Computer Science",
+    "level": "BACHELOR",
+    "endYear": 2020,
+    "id": "6b1cfdf94004a4976a5c3667"
+   }
+  ],
+  "experience": [
+   {
+    "company": "Initech",
+    "title": "Engineer",
+    "startDate": "2021-03-01T00:00:00.000Z",
+    "endDate": null,
+    "current": true,
+    "description": "Built APIs",
+    "id": "6b1cfdf94004a4976a5c3668"
+   }
+  ],
+  "hasResume": false,
+  "updatedAt": "2026-12-12T07:55:37.487Z",
+  "name": "Sara Demo",
+  "displayName": "Sara Demo",
+  "email": "sara@demo.test",
+  "isVerified": true,
+  "contactInformation": {
+   "phone": "0300",
+   "linkedinUrl": "https://linkedin.com/in/sara",
+   "location": "Lahore",
+   "portfolioUrl": "https://sara.example"
+  },
+  "resumeId": null,
+  "memberSince": "2026-12-12T07:55:37.462Z",
+  "resume": null,
+  "completeness": {
+   "percent": 57,
+   "checks": [
+    {
+     "key": "headline",
+     "label": "Add a headline",
+     "done": true
+    },
+    {
+     "key": "summary",
+     "label": "Write a short summary",
+     "done": false
+    },
+    {
+     "key": "skills",
+     "label": "List at least three skills",
+     "done": false
+    },
+    {
+     "key": "experience",
+     "label": "Add your work experience",
+     "done": true
+    },
+    {
+     "key": "education",
+     "label": "Add your education",
+     "done": true
+    },
+    {
+     "key": "phone",
+     "label": "Add a phone number",
+     "done": true
+    },
+    {
+     "key": "resume",
+     "label": "Upload a resume",
+     "done": false
+    }
+   ]
+  }
+ }
+}

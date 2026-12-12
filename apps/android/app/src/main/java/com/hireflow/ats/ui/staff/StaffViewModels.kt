@@ -3,6 +3,7 @@ package com.hireflow.ats.ui.staff
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.hireflow.ats.data.remote.ApplicationListItemDto
+import com.hireflow.ats.data.remote.CandidateDetailDto
 import com.hireflow.ats.data.remote.EvaluationGroupDto
 import com.hireflow.ats.data.remote.InterviewDetailDto
 import com.hireflow.ats.data.remote.InterviewListItemDto
@@ -45,13 +46,21 @@ class StaffHomeViewModel @Inject constructor(private val repo: HireFlowRepositor
 class StaffApplicationsViewModel @Inject constructor(private val repo: HireFlowRepository) : RefreshingViewModel<List<ApplicationListItemDto>>(repo, "application", "candidate") {
     val filter = MutableStateFlow(Pipeline.activeFilter)
     val query = MutableStateFlow("")
-    init { refresh() }
-    override suspend fun fetch() = repo.staffApplications(filter.value, query.value)
+    /** One vacancy, or null for all of them. */
+    val jobId = MutableStateFlow<String?>(null)
+    val jobs = MutableStateFlow<List<JobDto>>(emptyList())
+    init {
+        refresh()
+        viewModelScope.launch { repo.staffJobs().onSuccess { jobs.value = it } }
+    }
+    override suspend fun fetch() = repo.staffApplications(filter.value, query.value, jobId.value)
+    fun setJob(id: String?) { jobId.value = id; _state.value = Load.Loading; refresh() }
     fun setFilter(f: String) { filter.value = f; _state.value = Load.Loading; refresh() }
     fun setQuery(q: String) { query.value = q }
 }
 
-data class DetailUi(val busy: Boolean = false, val error: String? = null, val staff: List<UserDto> = emptyList(), val scheduling: Boolean = false, val scheduleError: String? = null)
+data class DetailUi(val busy: Boolean = false, val error: String? = null, val staff: List<UserDto> = emptyList(), val scheduling: Boolean = false, val scheduleError: String? = null,
+    val revealing: Boolean = false, val revealError: String? = null, val recomputing: Boolean = false, val openingResume: Boolean = false)
 
 @HiltViewModel
 class StaffApplicationDetailViewModel @Inject constructor(private val repo: HireFlowRepository, saved: SavedStateHandle) : RefreshingViewModel<StaffApplicationDetailDto>(repo, "application", "interview", "candidate", "evaluation") {
@@ -85,7 +94,38 @@ class StaffApplicationDetailViewModel @Inject constructor(private val repo: Hire
                 .onFailure { e -> ui.update { it.copy(scheduling = false, scheduleError = e.appError().message) } }
         }
     }
-    fun clearErrors() = ui.update { it.copy(error = null, scheduleError = null) }
+
+    /** Shows who the candidate is, for everyone reviewing this application. The reason goes to the audit log. */
+    fun reveal(reason: String, onDone: () -> Unit) {
+        viewModelScope.launch {
+            ui.update { it.copy(revealing = true, revealError = null) }
+            repo.revealIdentity(id, reason)
+                .onSuccess { _state.value = Load.Ready(it); ui.update { u -> u.copy(revealing = false) }; onDone() }
+                .onFailure { e -> ui.update { it.copy(revealing = false, revealError = e.appError().message) } }
+        }
+    }
+
+    /** Scores the candidate again from their profile and the vacancy as they are now. */
+    fun recompute() {
+        if (ui.value.recomputing) return
+        viewModelScope.launch {
+            ui.update { it.copy(recomputing = true, error = null) }
+            repo.recomputeScreening(id).onSuccess { _state.value = Load.Ready(it) }.onFailure { e -> ui.update { it.copy(error = e.appError().message) } }
+            ui.update { it.copy(recomputing = false) }
+        }
+    }
+
+    /** Asks for a link that works for a few minutes; the server records who opened the file. */
+    fun openResume(resumeId: String, open: (String) -> Unit) {
+        if (ui.value.openingResume) return
+        viewModelScope.launch {
+            ui.update { it.copy(openingResume = true, error = null) }
+            repo.resumeLink(resumeId).onSuccess(open).onFailure { e -> ui.update { it.copy(error = e.appError().message) } }
+            ui.update { it.copy(openingResume = false) }
+        }
+    }
+    fun showError(message: String) = ui.update { it.copy(error = message) }
+    fun clearErrors() = ui.update { it.copy(error = null, scheduleError = null, revealError = null) }
 }
 
 @HiltViewModel
@@ -157,11 +197,60 @@ class EvaluationViewModel @Inject constructor(private val repo: HireFlowReposito
         }
     }
 
-    fun markCompleted() = viewModelScope.launch { repo.completeInterview(id).onSuccess { refresh() }.onFailure { e -> form.update { it.copy(failure = e.appError().message) } } }
+    /** What is being done to the interview itself, apart from the evaluation form. */
+    val change = MutableStateFlow(InterviewChangeUi())
+
+    /** [status] is COMPLETED, NO_SHOW or CANCELLED. */
+    fun setStatus(status: String, reason: String? = null, onDone: () -> Unit = {}) = update(status, onDone) { repo.setInterviewStatus(id, status, reason) }
+    fun reschedule(scheduledAt: String, duration: Int, reason: String, onDone: () -> Unit) = update("RESCHEDULE", onDone) { repo.rescheduleInterview(id, scheduledAt, duration, reason) }
+
+    private fun update(key: String, onDone: () -> Unit, block: suspend () -> Result<InterviewDetailDto>) {
+        if (change.value.busy != null) return
+        viewModelScope.launch {
+            change.value = InterviewChangeUi(busy = key)
+            block()
+                .onSuccess { change.value = InterviewChangeUi(); refresh(); onDone() }
+                .onFailure { e -> change.value = InterviewChangeUi(error = e.appError().message) }
+        }
+    }
+    fun showChangeError(message: String) { change.value = InterviewChangeUi(error = message) }
+    fun clearChangeError() = change.update { it.copy(error = null) }
+}
+
+data class InterviewChangeUi(val busy: String? = null, val error: String? = null)
+
+/** A candidate across all their applications to this organization. */
+@HiltViewModel
+class CandidateProfileViewModel @Inject constructor(private val repo: HireFlowRepository, saved: SavedStateHandle) : RefreshingViewModel<CandidateDetailDto>(repo, "candidate", "application", "interview") {
+    private val id: String = checkNotNull(saved["id"])
+    val openingResume = MutableStateFlow(false)
+    val resumeError = MutableStateFlow<String?>(null)
+    init { refresh() }
+    override suspend fun fetch() = repo.candidate(id)
+    fun openResume(resumeId: String, open: (String) -> Unit) {
+        if (openingResume.value) return
+        viewModelScope.launch {
+            openingResume.value = true
+            resumeError.value = null
+            repo.resumeLink(resumeId).onSuccess(open).onFailure { resumeError.value = it.appError().message }
+            openingResume.value = false
+        }
+    }
 }
 
 @HiltViewModel
 class VacanciesViewModel @Inject constructor(private val repo: HireFlowRepository) : RefreshingViewModel<List<JobDto>>(repo, "job", "application") {
+    val query = MutableStateFlow("")
+    /** Null shows every vacancy that is not archived, as on the website. */
+    val status = MutableStateFlow<String?>(null)
+    val employment = MutableStateFlow<String?>(null)
+    val sort = MutableStateFlow("newest")
+    val filtered get() = query.value.isNotBlank() || status.value != null || employment.value != null
     init { refresh() }
-    override suspend fun fetch() = repo.staffJobs()
+    override suspend fun fetch() = repo.staffJobs(query.value, status.value, employment.value, sort.value)
+    fun setQuery(q: String) { query.value = q }
+    fun setStatus(v: String?) { status.value = v; reload() }
+    fun setEmployment(v: String?) { employment.value = v; reload() }
+    fun setSort(v: String) { sort.value = v; reload() }
+    private fun reload() { _state.value = Load.Loading; refresh() }
 }

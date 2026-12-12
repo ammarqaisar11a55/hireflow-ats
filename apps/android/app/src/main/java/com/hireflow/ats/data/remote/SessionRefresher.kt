@@ -1,8 +1,10 @@
 package com.hireflow.ats.data.remote
 
 import com.hireflow.ats.data.local.TokenStore
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -34,12 +36,17 @@ class SessionRefresher @Inject constructor(
     /**
      * @param staleAccessToken the access token the caller found unusable, or null when it had none.
      * If the current token differs from it, someone else already refreshed and that token is returned.
+     *
+     * Not cancellable: the server replaces the single-use token as soon as it answers, so stopping
+     * before the new one is saved would sign the user out.
      */
-    suspend fun refresh(staleAccessToken: String?): RefreshResult = mutex.withLock {
+    suspend fun refresh(staleAccessToken: String?): RefreshResult = withContext(NonCancellable) { mutex.withLock { rotate(staleAccessToken) } }
+
+    private suspend fun rotate(staleAccessToken: String?): RefreshResult {
         val current = tokens.accessToken
-        if (current != null && current != staleAccessToken) return@withLock RefreshResult.Success(current)
-        val refresh = tokens.refreshToken() ?: return@withLock RefreshResult.NoSession
-        runCatching { refreshApi.get().refresh(RefreshRequest(refresh)).data }.fold(
+        if (current != null && current != staleAccessToken) return RefreshResult.Success(current)
+        val refresh = tokens.refreshToken() ?: return RefreshResult.NoSession
+        return runCatching { refreshApi.get().refresh(RefreshRequest(refresh)).data }.fold(
             onSuccess = { session ->
                 tokens.setAccessToken(session.accessToken)
                 session.refreshToken?.let { tokens.saveRefreshToken(it) }
